@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="theme-brown theme-v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הת"ש שלי – מרכז פרט גולני</title>
+<meta name="theme-color" content="#6b5244">
+<meta name="description" content="כל הבקשות והזכויות בנושא תנאי שירות לחיילי גולני – חובה וקבע">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הת&quot;ש שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<!--
+  ============================================================
+  כל התוכן של האפליקציה נמצא כאן.
+  track: "סדיר" / "קבע" / "שניהם"
+  questions: שאלות מנחות. "pass" = התשובה שצריך לענות כדי לעמוד בקריטריון ("כן" או "לא").
+  submitUrl: קישור להגשה של הבקשה הספציפית. אם ריק: בסדיר – tashTouchUrl (ת"ש בטאץ'), בקבע – kevaUrl.
+  ============================================================
+-->
+
+
+<link rel="stylesheet" href="styles.css?v=4276be2ea8">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <button class="hbtn" id="a11yToggle" aria-expanded="false" aria-controls="a11yPanel">נגישות</button>
+      <span class="bar-name" aria-hidden="true">הת"ש שלי</span>
+      <div class="seg" id="segTrack" role="group" aria-label="סוג השירות"><button type="button" data-seg="סדיר" aria-pressed="false">חובה</button><button type="button" data-seg="קבע" aria-pressed="false">קבע</button></div>
+      <div class="brand">
+        <img class="logo" src="img/i-eadbd2c7e7.webp" alt="">
+        <span class="unit">מרכז פרט גולני</span>
+      </div>
+      <h1>הת"ש שלי</h1>
+      <p class="sub">אילו בקשות אפשר להגיש, ומה צריך להביא לכל אחת</p>
+    </div>
+    <section class="panel" id="a11yPanel" aria-label="הגדרות נגישות">
+      <h2>הגדרות נגישות</h2>
+      <div class="row" role="group" aria-label="גודל טקסט">
+        <span>גודל טקסט:</span>
+        <button class="chipbtn" data-scale="1" aria-pressed="true">רגיל</button>
+        <button class="chipbtn" data-scale="1.15" aria-pressed="false">גדול</button>
+        <button class="chipbtn" data-scale="1.3" aria-pressed="false">גדול מאוד</button>
+      </div>
+      <div class="row"><button class="chipbtn" id="hcBtn" aria-pressed="false">ניגודיות גבוהה</button></div>
+    </section>
+  </div>
+</header>
+
+<main class="wrap" id="main" tabindex="-1">
+  <aside class="install" id="installBox" hidden aria-label="התקנת האפליקציה">
+    <img src="icon-192.png" alt="" onerror="this.style.display='none'">
+    <div class="it">
+      <b>להתקין את "הת"ש שלי" בטלפון</b>
+      <p id="installTxt">כך האפליקציה תופיע במסך הבית ותיפתח בלחיצה אחת, גם בלי קליטה.</p>
+      <button class="ibtn" id="installBtn" hidden>התקנה</button>
+      <ol id="installIOS" hidden>
+        <li>פתח/י את האתר ב-<b style="display:inline">Safari</b>.</li>
+        <li>לחץ/י על כפתור השיתוף (ריבוע עם חץ למעלה).</li>
+        <li>בחר/י <b style="display:inline">"הוספה למסך הבית"</b> ואז "הוסף".</li>
+      </ol>
+      <ol id="installOther" hidden>
+        <li>פתח/י את תפריט הדפדפן (⋮).</li>
+        <li>בחר/י <b style="display:inline">"התקנת אפליקציה"</b> או <b style="display:inline">"הוספה למסך הבית"</b>.</li>
+      </ol>
+    </div>
+    <button class="x" id="installX" aria-label="סגירה">×</button>
+  </aside>
+
+  <!-- מסך פתיחה -->
+  <section class="welcome" id="welcome" hidden>
+    <div id="step1">
+      <div class="start-hero"><img src="img/i-598e28a4fd.webp" alt=""><div class="over"><img src="img/i-486c798418.webp" alt="סמל מרכז פרט גולני"><p class="start-unit">מרכז פרט גולני</p><p class="start-name">הת"ש שלי</p><p class="start-sub">כל הבקשות והזכויות שלך, במקום אחד</p></div></div>
+      <button class="join" id="joinBtn">גם אני בגולני</button>
+    </div>
+    <div id="step2" hidden>
+      <div class="hello" id="hello">
+        <h2 id="wTitle" tabindex="-1">שלום גולנצ׳יק/ית! 👋</h2>
+        <p class="hello-lead">יש לנו מידע בשבילך.</p>
+        <p>כאן תמצא/י את <b>כל הבקשות והזכויות שמגיעות לך</b>, במקום אחד ובשפה פשוטה. בלי לחפש, בלי לנחש ובלי לרוץ בין משרדים.</p>
+        <ul class="hello-list">
+          <li><span aria-hidden="true">📋</span><span><b>מה כל בקשה נותנת</b> ומי זכאי/ת לה</span></li>
+          <li><span aria-hidden="true">✅</span><span><b>בדיקה מהירה</b> בכמה שאלות אם זה מתאים לך</span></li>
+          <li><span aria-hidden="true">📎</span><span><b>רשימת אישורים</b> שאפשר לסמן תוך כדי</span></li>
+          <li><span aria-hidden="true">🚀</span><span><b>קישור ישיר להגשה</b> כשהכל מוכן</span></li>
+        </ul>
+        <p class="hello-end">מגיע לך לדעת מה מגיע לך, ואנחנו כאן בשבילך.<br><b>מרכז פרט גולני</b></p>
+      </div>
+      <h2 class="pick-title" id="pickTitle" tabindex="-1">אז בוא/י נתחיל. מה סוג השירות שלך?</h2>
+      <button class="choice" data-pick="סדיר"><b>חובה</b></button>
+      <button class="choice" data-pick="קבע"><b>קבע</b></button>
+    </div>
+  </section>
+
+  <!-- רשימת הבקשות -->
+  <section id="app" hidden>
+    <div class="who">
+      <span>מוצג עבור: <b id="whoLabel"></b></span>
+      <button class="linkbtn" id="switchBtn">החלפה</button>
+    </div>
+    <nav class="quick" id="quick" hidden aria-label="קיצורים לת״ש בטאץ׳"></nav>
+
+    <section class="needs" id="needsBox" aria-labelledby="needsTitle">
+      <h2 id="needsTitle"><button type="button" class="needs-toggle" id="needsToggle" aria-expanded="false" aria-controls="needsBody"><span aria-hidden="true">💬</span><span><b>לא בטוח/ה מה לבקש?</b><small>כתבו במילים שלכם מה קורה, ונמצא את הבקשות שמתאימות</small></span><span class="chev" aria-hidden="true">⌄</span></button></h2>
+      <div id="needsBody" hidden>
+      <p class="needs-sub">כתבו במילים שלכם מה קורה או במה צריך עזרה, ונציג את הבקשות שיכולות לעזור.</p>
+      <form id="needsForm">
+        <label for="needsText" class="sr">תיאור הצורך</label>
+        <textarea id="needsText" rows="2" placeholder="למשל: אמא שלי חולה ואני צריך להיות יותר בבית"></textarea>
+        <button type="submit" class="cta needs-go">מצא/י לי בקשות</button>
+      </form>
+      <div class="needs-chips" id="needsChips" role="group" aria-label="צרכים נפוצים"></div>
+      <p class="needs-priv">מה שכותבים כאן נשאר רק בטלפון שלך ולא נשלח לשום מקום.</p>
+      </div>
+    </section>
+    <div class="needs-res" id="needsRes" hidden aria-live="polite"></div>
+
+    <div class="search">
+      <label for="q" class="sr">חיפוש בקשה או מסמך</label>
+      <input id="q" type="search" placeholder="חיפוש בקשה, זכות או מסמך…" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </div>
+    <div class="topic-head" id="topicHead" hidden>
+      <button type="button" class="back" id="backBtn"><span aria-hidden="true">→</span> כל הנושאים</button>
+      <h2 id="topicTitle" tabindex="-1"></h2>
+    </div>
+    <h2 class="topics-title" id="topicsTitle">בחר/י נושא</h2>
+    <div class="topics" id="topics" role="list" aria-labelledby="topicsTitle"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <section id="list" aria-label="רשימת בקשות"></section>
+
+    <section class="box" id="updatesBox" aria-labelledby="updTitle">
+      <h2 id="updTitle">עדכוני מדיניות</h2>
+      <div id="updates"></div>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <section class="contact" aria-labelledby="contactTitle">
+    <h2 id="contactTitle">צריכים עזרה?</h2>
+    <p>לכל שאלה או עזרה אפשר לפנות למרכז פרט גולני או לסגל הת"ש ביחידה.</p>
+    <div class="c-links">
+      <a class="c-btn" href="https://wa.me/972529411561" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> וואטסאפ</a>
+      <a class="c-btn" href="tel:+972529411561"><span aria-hidden="true">📞</span> התקשרות</a>
+      <a class="c-btn" href="mailto:pratgolani@gmail.com"><span aria-hidden="true">✉️</span> מייל</a>
+      <a class="c-btn" href="https://www.instagram.com/prat_golani/" target="_blank" rel="noopener"><span aria-hidden="true">📷</span> אינסטגרם</a>
+    </div>
+    <p class="c-text">טלפון / וואטסאפ: <span dir="ltr">052-9411561</span><br>מייל: <span dir="ltr">pratgolani@gmail.com</span><br>אינסטגרם: <span dir="ltr">@prat_golani</span></p>
+  </section>
+  <p id="lastUpd"></p>
+  <p>המידע באפליקציה נועד לעזור בהתמצאות. לפני הגשה כדאי לוודא את הפרטים מול גורם הת"ש ביחידה.</p>
+</footer>
+
+<div class="fsheet" id="fsheet" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+  <div class="fs-box">
+    <h2 id="fsTitle"></h2>
+    <p>אפשר לשמור את הטופס בטלפון, להדפיס אותו או לשלוח אותו בוואטסאפ ובמייל.</p>
+    <button type="button" class="fs-btn primary" id="fsShare">📤 שמירה / הדפסה / שליחה</button>
+    <button type="button" class="fs-btn" id="fsView">👁 צפייה בטופס</button>
+    <button type="button" class="fs-btn fs-close" id="fsClose">סגירה</button>
+  </div>
+</div>
+<div class="fview" id="fview" hidden role="dialog" aria-modal="true" aria-label="צפייה בטופס">
+  <div class="fv-bar"><button type="button" id="fvClose">✕ סגירה</button><b id="fvTitle"></b><button type="button" id="fvShare">📤 שמירה</button></div>
+  <iframe id="fvFrame" title="טופס"></iframe>
+</div>
+<script src="app.js?v=4276be2ea8" defer></script>
+</body>
+</html>
