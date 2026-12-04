@@ -916,7 +916,7 @@ function sanitizeData(d){
   function fail(){ if(done) return; done = true; window.__tashFail(); }
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות מציגים הודעה עם "לנסות שוב"
   var timer = setTimeout(fail, 15000);
-  fetch('data.json?v=fecfea4f5e').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
+  fetch('data.json?v=4b2ed3c379').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
     if(done) return;
     clearTimeout(timer);
     if(!data || !Array.isArray(data.requests) || !data.requests.length){ console.error('data.json: no requests'); fail(); return; }
