@@ -24,7 +24,7 @@
 -->
 
 
-<link rel="stylesheet" href="styles.css?v=4276be2ea8">
+<link rel="stylesheet" href="styles.css?v=2208a6234b">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -74,6 +74,9 @@
     </div>
     <button class="x" id="installX" aria-label="סגירה">×</button>
   </aside>
+
+  <div class="boot-loading" id="bootLoading" role="status"><span class="spin" aria-hidden="true"></span>טוען…</div>
+  <noscript><div class="load-err"><p>כדי להשתמש באפליקציה צריך להפעיל JavaScript בדפדפן.</p></div></noscript>
 
   <!-- מסך פתיחה -->
   <section class="welcome" id="welcome" hidden>
@@ -173,6 +176,8 @@
   <div class="fv-bar"><button type="button" id="fvClose">✕ סגירה</button><b id="fvTitle"></b><button type="button" id="fvShare">📤 שמירה</button></div>
   <iframe id="fvFrame" title="טופס"></iframe>
 </div>
-<script src="app.js?v=4276be2ea8" defer></script>
+<script src="firebase-config.js?v=2208a6234b" defer></script>
+<script src="app.js?v=2208a6234b" defer></script>
+<script type="module" src="cloud.js?v=2208a6234b"></script>
 </body>
 </html>
