@@ -703,3 +703,14 @@
 
   .load-err{margin:1rem 0;padding:1rem;border-radius:14px;background:#fff3e0;border:1.5px solid #c98a2b;text-align:center}
   .load-err button{margin-top:.5rem;min-height:44px;padding:0 1.2rem;border-radius:12px;border:0;background:#6b5244;color:#fff;font:inherit;font-weight:700}
+
+/* טעינה ראשונית – כדי שלא יוצג מסך ריק */
+.boot-loading{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:40vh;font-weight:700;color:#6b5244}
+.boot-loading .spin{width:22px;height:22px;border-radius:50%;border:3px solid currentColor;border-top-color:transparent;animation:tash-spin .9s linear infinite}
+@keyframes tash-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.boot-loading .spin{animation:none}}
+
+/* שורת שמירה בענן */
+.cloud{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;margin:.25rem 0 .75rem;font-size:.9rem;color:#5b4a3f}
+.cloud .linkbtn{font-size:.9rem}
+.hc .cloud{color:inherit}
