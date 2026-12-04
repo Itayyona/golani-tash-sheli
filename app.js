@@ -633,29 +633,20 @@ window.__tashBoot = function(data){
 
   var start = location.hash==='#keva' ? 'קבע' : location.hash==='#sadir' ? 'סדיר' : null; // תמיד פותחים במסך "גם אני בגולני"
   if(start==='סדיר' || start==='קבע') pick(start); else showWelcome();
-  // התקנה בטלפון (PWA)
+  // שמירה כסימניה בדפדפן (לא התקנה כאפליקציה)
   (function(){
     var box=document.getElementById('installBox'); if(!box) return;
+    // הדפדפן לא יציע "התקנת אפליקציה"
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); });
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
-    var dismissed = load('tash-install-x', false);
-    var installable = (/^https:/.test(location.protocol) || location.hostname==='localhost');
-    if(standalone || dismissed || !installable) return;
+    if(standalone || load('tash-bm-x', false)) return;
     var ua=navigator.userAgent||'', ios=/iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
-    var deferred=null;
-    function show(){ box.hidden=false; }
-    if(ios){ document.getElementById('installIOS').hidden=false; show(); }
-    window.addEventListener('beforeinstallprompt', function(e){
-      e.preventDefault(); deferred=e;
-      document.getElementById('installOther').hidden=true;
-      document.getElementById('installBtn').hidden=false; show();
-    });
-    setTimeout(function(){ if(!deferred && !ios && /android/i.test(ua)){ document.getElementById('installOther').hidden=false; show(); } }, 2500);
-    document.getElementById('installBtn').addEventListener('click', function(){
-      if(!deferred) return; deferred.prompt();
-      deferred.userChoice.then(function(){ deferred=null; box.hidden=true; });
-    });
-    window.addEventListener('appinstalled', function(){ box.hidden=true; });
-    document.getElementById('installX').addEventListener('click', function(){ box.hidden=true; save('tash-install-x', true); });
+    var android=/android/i.test(ua);
+    var el=document.getElementById(ios?'bmIOS':android?'bmAndroid':'bmDesktop');
+    if(!ios && !android && /Mac/.test(navigator.platform||ua)){ var k=document.getElementById('bmKeys'); if(k) k.textContent='⌘+D'; }
+    if(el) el.hidden=false;
+    box.hidden=false;
+    document.getElementById('installX').addEventListener('click', function(){ box.hidden=true; save('tash-bm-x', true, true); });
   })();
   if('serviceWorker' in navigator && (/^https:/.test(location.protocol) || location.hostname==='localhost')){
     var regSW = function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); };
@@ -925,7 +916,7 @@ function sanitizeData(d){
   function fail(){ if(done) return; done = true; window.__tashFail(); }
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות מציגים הודעה עם "לנסות שוב"
   var timer = setTimeout(fail, 15000);
-  fetch('data.json?v=2208a6234b').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
+  fetch('data.json?v=fecfea4f5e').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
     if(done) return;
     clearTimeout(timer);
     if(!data || !Array.isArray(data.requests) || !data.requests.length){ console.error('data.json: no requests'); fail(); return; }

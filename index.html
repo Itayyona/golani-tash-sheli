@@ -24,7 +24,7 @@
 -->
 
 
-<link rel="stylesheet" href="styles.css?v=2208a6234b">
+<link rel="stylesheet" href="styles.css?v=fecfea4f5e">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -56,20 +56,22 @@
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
-  <aside class="install" id="installBox" hidden aria-label="התקנת האפליקציה">
+  <aside class="install" id="installBox" hidden aria-label="שמירת האתר כסימניה">
     <img src="icon-192.png" alt="" onerror="this.style.display='none'">
     <div class="it">
-      <b>להתקין את "הת"ש שלי" בטלפון</b>
-      <p id="installTxt">כך האפליקציה תופיע במסך הבית ותיפתח בלחיצה אחת, גם בלי קליטה.</p>
-      <button class="ibtn" id="installBtn" hidden>התקנה</button>
-      <ol id="installIOS" hidden>
-        <li>פתח/י את האתר ב-<b style="display:inline">Safari</b>.</li>
-        <li>לחץ/י על כפתור השיתוף (ריבוע עם חץ למעלה).</li>
-        <li>בחר/י <b style="display:inline">"הוספה למסך הבית"</b> ואז "הוסף".</li>
+      <b>לשמור את "הת"ש שלי" כסימניה</b>
+      <p id="installTxt">כך תמצא/י את האתר בלחיצה אחת, ישר מהדפדפן.</p>
+      <ol id="bmIOS" hidden>
+        <li>לחץ/י על כפתור השיתוף בספארי (ריבוע עם חץ למעלה).</li>
+        <li>בחר/י <b style="display:inline">"הוספת סימניה"</b>.</li>
+        <li>לחץ/י <b style="display:inline">"שמירה"</b>.</li>
       </ol>
-      <ol id="installOther" hidden>
-        <li>פתח/י את תפריט הדפדפן (⋮).</li>
-        <li>בחר/י <b style="display:inline">"התקנת אפליקציה"</b> או <b style="display:inline">"הוספה למסך הבית"</b>.</li>
+      <ol id="bmAndroid" hidden>
+        <li>פתח/י את תפריט הדפדפן (⋮) למעלה.</li>
+        <li>לחץ/י על הכוכב ☆ כדי לשמור סימניה.</li>
+      </ol>
+      <ol id="bmDesktop" hidden>
+        <li>לחץ/י <b style="display:inline" dir="ltr" id="bmKeys">Ctrl+D</b> או על הכוכב ☆ בשורת הכתובת.</li>
       </ol>
     </div>
     <button class="x" id="installX" aria-label="סגירה">×</button>
@@ -176,8 +178,8 @@
   <div class="fv-bar"><button type="button" id="fvClose">✕ סגירה</button><b id="fvTitle"></b><button type="button" id="fvShare">📤 שמירה</button></div>
   <iframe id="fvFrame" title="טופס"></iframe>
 </div>
-<script src="firebase-config.js?v=2208a6234b" defer></script>
-<script src="app.js?v=2208a6234b" defer></script>
-<script type="module" src="cloud.js?v=2208a6234b"></script>
+<script src="firebase-config.js?v=fecfea4f5e" defer></script>
+<script src="app.js?v=fecfea4f5e" defer></script>
+<script type="module" src="cloud.js?v=fecfea4f5e"></script>
 </body>
 </html>
