@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=c173b1931e')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=c173b1931e&t=' + Date.now()); }); })
+  get('data.json?v=6b4dcd45f3')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=6b4dcd45f3&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1288,7 +1288,7 @@ function sanitizeData(d){
       sl.push({c:'s-khaki',t:'צריכים עזרה?',x:'מרכז פרט גולני וסגל הת"ש ביחידה כאן בשבילכם.',img:'phone',act:'help'});
       ban.innerHTML='<div class="g-ban-track">'+sl.map(function(o,i){
         return '<button type="button" class="g-slide '+o.c+'" data-act="'+o.act+'" aria-label="'+(i+1)+' מתוך '+sl.length+': '+o.t.replace(/"/g,'&quot;')+'">'+
-          '<span class="g-sl-tx"><b>'+o.t+'</b><span>'+o.x+'</span></span><span class="g-sl-img" style="background-image:url(img/scene-'+o.img+'.svg)" aria-hidden="true"></span></button>';
+          '<span class="g-sl-tx"><b>'+o.t+'</b><span>'+o.x+'</span></span><span class="g-sl-img" style="background-image:url(img/t-'+o.img+'.webp)" aria-hidden="true"></span></button>';
       }).join('')+'</div><div class="g-dots">'+sl.map(function(o,i){ return '<button type="button" data-i="'+i+'" aria-label="באנר '+(i+1)+'"></button>'; }).join('')+'</div>';
       var tr=ban.querySelector('.g-ban-track'), dots=[].slice.call(ban.querySelectorAll('.g-dots button')), idx=0;
       function mark(){ dots.forEach(function(d,i){ d.setAttribute('aria-current', i===idx?'true':'false'); }); }

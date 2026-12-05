@@ -1116,3 +1116,32 @@ html.theme-olive:not(.hc) .g-slide.s-khaki{background:var(--g-cream) !important;
 html.theme-olive:not(.hc) .needs,html.theme-olive:not(.hc) section:has(> #contactTitle){background:var(--g-cream) !important;border:1px solid #E2D5BF !important}
 html.theme-olive:not(.hc) .g-tabs button[aria-current="page"]{background:var(--g-olive) !important;color:var(--g-cream) !important}
 html.theme-olive:not(.hc) .g-tabs button[aria-current="page"] .g-ic{color:var(--g-cream) !important}
+
+/* ===== אריחי נושאים מרובעים עם ציור בסגנון תמונת הפתיחה ===== */
+html.theme-olive:not(.hc) #topics .topic:not(.sec),html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2),html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)){grid-column:span 1 !important;flex-direction:column !important;align-items:stretch !important;padding:.5rem .5rem 2.6rem !important}
+html.theme-olive:not(.hc) #topics .topic:not(.sec) .ti,html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2) .ti,html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)) .ti{width:100% !important;flex:none !important;height:auto !important;aspect-ratio:4/3;background-size:cover !important;background-position:center !important;border-radius:16px !important}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2) .tn{font-size:1.08rem !important}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)) .tc{position:absolute !important;padding:0 !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash) .ti{aspect-ratio:4/3;height:auto !important;background-size:cover !important;background-position:center !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="finance"] .ti{background-image:url(img/t-finance.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="family_pay"] .ti{background-image:url(img/t-family_pay.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="leave"] .ti{background-image:url(img/t-leave.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="lone"] .ti{background-image:url(img/t-lone.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="housing"] .ti{background-image:url(img/t-housing.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="night"] .ti{background-image:url(img/t-night.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="ease"] .ti{background-image:url(img/t-ease.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="work"] .ti{background-image:url(img/t-work.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="signpost"] .ti{background-image:url(img/t-signpost.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="family"] .ti{background-image:url(img/t-family.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="baby"] .ti{background-image:url(img/t-baby.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="howto"] .ti{background-image:url(img/t-howto.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="refund"] .ti{background-image:url(img/t-refund.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="bear"] .ti{background-image:url(img/t-bear.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="tax"] .ti{background-image:url(img/t-tax.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="gear"] .ti{background-image:url(img/t-gear.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="camp"] .ti{background-image:url(img/t-camp.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="car"] .ti{background-image:url(img/t-car.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="wreath"] .ti{background-image:url(img/t-wreath.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="phone"] .ti{background-image:url(img/t-phone.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="faq"] .ti{background-image:url(img/t-faq.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="rings"] .ti{background-image:url(img/t-rings.webp) !important}
