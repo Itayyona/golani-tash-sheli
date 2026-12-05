@@ -778,160 +778,22 @@
 .calc-r b{font-weight:800}
 .calc-n{font-size:.9rem;color:var(--muted);margin:0}
 /* ===== עיצוב גולני – ירוק זית (נוצר אוטומטית מצבעי העיצוב הקודם) ===== */
-html.theme-olive:not(.hc){--bg:#efe7d9;--ink:#2f3424;--muted:#625f50;--line:#d9d4c2;--brand:#38452b;--brand-dark:#2b3521;--accent:#929779;--accent-soft:#ebe8dc;--head:#ebe8dc;--warn:#7a5a17}
-html.theme-olive:not(.hc) .brand .unit{color:#2b3521}
-html.theme-olive:not(.hc) .join{box-shadow:0 6px 18px rgba(56,69,43,.25)}
-html.theme-olive:not(.hc) .who{box-shadow:0 4px 14px rgba(56,69,43,.07)}
-html.theme-olive:not(.hc) .topic-intro{border:1.5px solid var(--line,#ddd8c8);border-inline-start:5px solid var(--brand,#4a5836)}
-html.theme-olive:not(.hc) .install{box-shadow:0 4px 14px rgba(56,69,43,.08)}
-html.theme-olive:not(.hc) .hello{box-shadow:0 8px 24px rgba(56,69,43,.12)}
-html.theme-olive:not(.hc) .formdl{border:2px solid var(--accent,#4a5836)}
-html.theme-olive:not(.hc) .formdl .ic{background:var(--accent,#4a5836)}
-html.theme-olive:not(.hc) .fsheet .fs-box{background:#faf8f3}
-html.theme-olive:not(.hc) .fsheet h2{color:#2f3a24}
-html.theme-olive:not(.hc) .fsheet p{color:#5e6150}
-html.theme-olive:not(.hc) .fsheet .fs-btn{border:2px solid #4a5836;color:#2f3a24}
-html.theme-olive:not(.hc) .fsheet .fs-btn.primary{background:#4a5836;color:#faf8f3}
-html.theme-olive:not(.hc) .fsheet .fs-close{color:#5e6150}
-html.theme-olive:not(.hc) .fview .fv-bar{background:#4a5836;color:#faf8f3}
-html.theme-olive:not(.hc) .fview .fv-bar button{border:1.5px solid #faf8f3;color:#faf8f3}
-html.theme-olive:not(.hc) .formwarn{background:#f1eedf}
-html.theme-olive:not(.hc) .howbox{background:#f0f1e7;border:1.5px solid #cdd0b8}
-html.theme-olive:not(.hc) .card-b .howbox-h{color:#2b3521}
-html.theme-olive:not(.hc) .hb-opt{border:1px solid #e1e3d2}
-html.theme-olive:not(.hc) .card-b h4.hb-t{color:#2f3424}
+html.theme-olive:not(.hc) .join{box-shadow:0 6px 18px rgba(107,82,68,.25)}
+html.theme-olive:not(.hc) .who{box-shadow:0 4px 14px rgba(107,82,68,.07)}
+html.theme-olive:not(.hc) .install{box-shadow:0 4px 14px rgba(107,82,68,.08)}
+html.theme-olive:not(.hc) .hello{box-shadow:0 8px 24px rgba(107,82,68,.12)}
+html.theme-olive:not(.hc) .howbox{background:#f5eee0;border:1.5px solid #d6c9ab}
+html.theme-olive:not(.hc) .card-b .howbox-h{color:#3e2c1f}
+html.theme-olive:not(.hc) .hb-opt{border:1px solid #e6dcc6}
 html.theme-olive:not(.hc) .hb-n{background:#4a5836}
-html.theme-olive:not(.hc) .hb-centers .hb-lead{color:#2f3424}
-html.theme-olive:not(.hc) .hb-wa:focus-visible, html.theme-olive:not(.hc) .hb-centers a:focus-visible{outline:3px solid #2f3424}
-html.theme-olive:not(.hc) .hb-centers li{border:1px solid #e1e3d2;background:#fbfbf6}
-html.theme-olive:not(.hc) .hb-centers b{color:#2f3424}
-html.theme-olive:not(.hc) .hb-centers span{color:#4d5340}
-html.theme-olive:not(.hc) .hb-centers a{background:#4a5836;color:#faf8f3}
-html.theme-olive:not(.hc) .card-b h5.cond-sub{color:var(--brand-dark,#2b3521)}
-html.theme-olive:not(.hc) .pr-card{background:#fffffb}
-html.theme-olive:not(.hc) .pr-fighter{--tone-soft:#f1ead9}
-html.theme-olive:not(.hc) .card-b .rich-items li{background:#fffffb}
-html.theme-olive:not(.hc) .ri-amt{background:#f1ead9}
-html.theme-olive:not(.hc) .plain-h{color:var(--brand-dark,#2f3a24)}
-html.theme-olive:not(.hc) .card-b .tbl-h, html.theme-olive:not(.hc) .tbl-h{background:#4a5836;color:#faf8f3}
-html.theme-olive:not(.hc) .subt{color:var(--brand-dark,#2f3a24)}
-html.theme-olive:not(.hc) .copy-top{border:2px solid var(--brand,#4a5836);color:var(--brand-dark,#2f3a24)}
-html.theme-olive:not(.hc) .route{background:#eef0e4;color:#2b3521;border:1px solid #cfd3bc;border-inline-start:4px solid #929779}
-html.theme-olive:not(.hc) .route b{color:#2b3521}
-html.theme-olive:not(.hc) .route.r-open{background:#f1f2e8;border-inline-start-color:#a9ad92}
-html.theme-olive:not(.hc) .route.r-staff{background:#e8ebdb;border-inline-start-color:#5e6b45}
-html.theme-olive:not(.hc) .route.r-auto, html.theme-olive:not(.hc) .route.r-other, html.theme-olive:not(.hc) .route.r-info{background:#f3f3ec;border-color:#dcdccd;border-inline-start-color:#b3b49c}
-html.theme-brown.theme-olive:not(.hc){--bg:#efe7d9;--surface:#faf8f3;--ink:#2f3424;--muted:#625f50;--line:#cdc3ad;--brand:#4a5836;--brand-dark:#2f3a24;--brand-ink:#faf8f3;--accent:#929779;--accent-soft:#ebe8dc;--warn:#7a5a17}
-html.theme-brown.theme-olive:not(.hc) body{background:#efe7d9 url(img/i-95100a5a4d.webp) center top/100% auto repeat-y}
-html.theme-brown.theme-olive:not(.hc) h1{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .brand .unit{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .sub{color:#4d5340}
-html.theme-brown.theme-olive:not(.hc) .join{background:#4a5836;color:#faf8f3;box-shadow:0 6px 0 #2f3a24, 0 10px 18px rgba(74,54,39,.25)}
-html.theme-brown.theme-olive:not(.hc) .join:active{box-shadow:0 3px 0 #2f3a24}
-html.theme-brown.theme-olive:not(.hc) .cta{background:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .cta.sec{color:#4a5836;border:3px solid #4a5836}
-html.theme-brown.theme-olive:not(.hc) .choice{background:rgba(250,248,243,.75);border:3px solid #4a5836}
-html.theme-brown.theme-olive:not(.hc) .choice b{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .choice:hover{background:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .choice:hover b{color:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .hello{background:rgba(250,248,243,.9);border:3px solid #4a5836}
-html.theme-brown.theme-olive:not(.hc) .hello h2{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .hello .hello-lead{color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .hello-list li{background:#efe7d9}
-html.theme-brown.theme-olive:not(.hc) .pick-title{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .grp{background:#4a5836;color:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .grp span{background:#faf8f3;color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .card{background:rgba(250,248,243,.92);border:2px solid #4a5836}
-html.theme-brown.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:#4a5836;color:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .card-h[aria-expanded="true"] .tag{background:#faf8f3;color:#2f3a24;border-color:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .card-h[aria-expanded="true"] .why{color:#ebe8dc}
-html.theme-brown.theme-olive:not(.hc) .tag{background:#ebe8dc;border-color:#cdc3ad}
-html.theme-brown.theme-olive:not(.hc) .sec-h{border-bottom-color:#cdc3ad;color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .callout{background:#ebe8dc;border-inline-start-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .callout b.k{color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .crit li{background:#faf8f3;border-color:#cdc3ad}
-html.theme-brown.theme-olive:not(.hc) .crit li::before{border-color:#4a5836;color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .docs li, html.theme-brown.theme-olive:not(.hc) .fact, html.theme-brown.theme-olive:not(.hc) .howto{background:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .needs{background:rgba(250,248,243,.92);border:3px solid #4a5836}
-html.theme-brown.theme-olive:not(.hc) .needs h2{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .needs textarea, html.theme-brown.theme-olive:not(.hc) .search input{background:#faf8f3;border-color:#c7b69d}
-html.theme-brown.theme-olive:not(.hc) .needs-chips button{background:#ebe8dc;color:#2f3a24;border-color:#cdc3ad}
-html.theme-brown.theme-olive:not(.hc) .topic{background:#faf8f3;border-color:#c7b69d;box-shadow:0 2px 0 rgba(56,69,43,.12)}
-html.theme-brown.theme-olive:not(.hc) .topic:hover, html.theme-brown.theme-olive:not(.hc) .topic:focus-visible{border-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .topic .tn{color:#38452b}
-html.theme-brown.theme-olive:not(.hc) .topic.wide{background:#4a5836;border-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .topic.wide .tn, html.theme-brown.theme-olive:not(.hc) .topic.wide .tc{color:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .topics-title, html.theme-brown.theme-olive:not(.hc) .topic-head h2{color:#38452b}
-html.theme-brown.theme-olive:not(.hc) .back{background:#faf8f3;border-color:#c7b69d;color:#38452b}
-html.theme-brown.theme-olive:not(.hc) .topic.sec-tash{background:#4a5836;border-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .topic.sec-tash .tn, html.theme-brown.theme-olive:not(.hc) .topic.sec-tash .tc{color:#faf8f3}
-html.theme-brown.theme-olive:not(.hc) .topic.sec-pop, html.theme-brown.theme-olive:not(.hc) .topic.sec-lone{border:2px solid #7d806a}
-html.theme-brown.theme-olive:not(.hc) .topic.sec-pop .ts, html.theme-brown.theme-olive:not(.hc) .topic.sec-lone .ts{color:#6c6f5b}
-html.theme-brown.theme-olive:not(.hc) .topic.sec-more{background:#faf8f3;border:2px solid #7d806a}
-html.theme-brown.theme-olive:not(.hc) .topic.sec-more .ts{color:#6c6f5b}
-html.theme-brown.theme-olive:not(.hc) .cat{background:#faf8f3;border-color:#c7b69d}
-html.theme-brown.theme-olive:not(.hc) .cat[aria-pressed="true"]{background:#4a5836;color:#faf8f3;border-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .who, html.theme-brown.theme-olive:not(.hc) .box, html.theme-brown.theme-olive:not(.hc) .contact, html.theme-brown.theme-olive:not(.hc) .install{background:rgba(250,248,243,.92);border:2px solid #4a5836}
-html.theme-brown.theme-olive:not(.hc) .contact h2{color:#2f3a24}
-html.theme-brown.theme-olive:not(.hc) .c-btn{background:#4a5836;color:#faf8f3;border-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .hbtn{background:#faf8f3;color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .quiz{border-color:#4a5836}
-html.theme-brown.theme-olive:not(.hc) .bar i{background:#4a5836}
-html.theme-olive:not(.hc) .start-hero .start-unit{color:#4a5836}
-html.theme-olive:not(.hc) .start-hero .start-name{color:#2f3a24}
-html.theme-olive:not(.hc) .start-hero .start-sub{color:#4d5340}
-html.theme-v2.theme-olive:not(.hc){--bg:#efe7d9;--surface:#faf8f3;--ink:#2f3424;--muted:#625f50;--line:rgba(56,69,43,.22);--brand:#4a5836;--brand-dark:#2b3521;--accent:#929779;--accent-soft:#ebe8dc}
-html.theme-v2.theme-olive:not(.hc) body:not(.at-start) header{background:rgba(239,231,217,.82)}
-html.theme-v2.theme-olive:not(.hc) body.in-app .seg{background:rgba(56,69,43,.12)}
-html.theme-v2.theme-olive:not(.hc) .seg button[aria-pressed="true"]{box-shadow:0 1px 3px rgba(43,53,33,.18)}
-html.theme-v2.theme-olive:not(.hc) .search input{box-shadow:inset 0 1px 2px rgba(43,53,33,.06)}
-html.theme-v2.theme-olive:not(.hc) .search input:focus{box-shadow:0 0 0 3px rgba(56,69,43,.18)}
-html.theme-v2.theme-olive:not(.hc) .topic.sec-tash{background:#38452b;background-image:radial-gradient(120% 90% at 100% 0,#4a5836 0,#38452b 60%)}
-html.theme-v2.theme-olive:not(.hc) .topic.sec-tash .tn{color:#faf8f3}
-html.theme-v2.theme-olive:not(.hc) .topic.sec-tash .ts{color:#e2dccb}
-html.theme-v2.theme-olive:not(.hc) .topic.sec-tash .tc{color:#faf8f3}
-html.theme-v2.theme-olive:not(.hc) .topic.sec-pop, html.theme-v2.theme-olive:not(.hc) .topic.sec-lone, html.theme-v2.theme-olive:not(.hc) .topic.sec-more{border:1.5px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .topic:not(.sec){box-shadow:0 1px 0 rgba(43,53,33,.05)}
-html.theme-v2.theme-olive:not(.hc) .topic:not(.sec) .ti{background:#efe7d9}
-html.theme-v2.theme-olive:not(.hc) .topic:not(.sec):hover{border-color:#4a5836;background:#fdfcf8}
-html.theme-v2.theme-olive:not(.hc) .topic:focus-visible{outline:3px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .grp{border-bottom:1.5px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .card{box-shadow:0 1px 0 rgba(43,53,33,.05)}
-html.theme-v2.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:#38452b}
-html.theme-v2.theme-olive:not(.hc) .card-h[aria-expanded="true"] h3{color:#faf8f3}
-html.theme-v2.theme-olive:not(.hc) .card-h[aria-expanded="true"] .subt{color:#e2dccb}
-html.theme-v2.theme-olive:not(.hc) ul.crit li::before{background:#4a5836}
-html.theme-v2.theme-olive:not(.hc) ol.crit li::before{background:#efe7d9}
-html.theme-v2.theme-olive:not(.hc) .docs li{background:#fdfcf8}
-html.theme-v2.theme-olive:not(.hc) .condbox{background:rgba(239,231,217,.5)}
-html.theme-v2.theme-olive:not(.hc) .join{box-shadow:0 10px 24px rgba(43,53,33,.25)}
-html.theme-v2.theme-olive:not(.hc) .join:active{box-shadow:0 4px 12px rgba(43,53,33,.25)}
-html.theme-v2.theme-olive:not(.hc) .choice{border:1.5px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .choice[data-pick="סדיר"]{background:#38452b;border-color:#38452b}
-html.theme-v2.theme-olive:not(.hc) .choice[data-pick="סדיר"] b{color:#faf8f3}
-html.theme-v2.theme-olive:not(.hc) .quick a{border:1.5px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .qa-c{color:#4a5836;box-shadow:0 1px 0 rgba(43,53,33,.06)}
-html.theme-v2.theme-olive:not(.hc) .qa-i:focus-visible .qa-c{outline:3px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .card-b > .sec.acc{background:#fdfcf8;box-shadow:0 2px 10px rgba(43,53,33,.07)}
-html.theme-v2.theme-olive:not(.hc) .acc-h:focus-visible{outline:3px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) .acc-i{background:#efe7d9;color:#4a5836}
-html.theme-v2.theme-olive:not(.hc) .acc-chev{color:#4a5836}
-html.theme-v2.theme-olive:not(.hc) .crumbs button:focus-visible{outline:3px solid #4a5836}
-html.theme-v2.theme-olive:not(.hc) body.has-fab .fab{background:rgba(43,53,33,.92);box-shadow:0 8px 24px rgba(43,53,33,.3)}
-html.theme-v2.theme-olive:not(.hc) .fab button{color:#faf8f3}
-html.theme-v2.theme-olive:not(.hc) .fab button:focus-visible{outline:3px solid #faf8f3}
-html.theme-v2.theme-olive:not(.hc) body.at-start .start-hero .start-unit{color:#4a5836}
-html.theme-v2.theme-olive:not(.hc) body.at-start .start-hero .start-sub{color:#38452b}
-html.theme-v2.theme-olive:not(.hc) body.at-start #step1 .join{background:#38452b;box-shadow:0 14px 30px rgba(43,53,33,.32)}
-html.theme-v2.theme-olive:not(.hc) .mq{background:#38452b}
-html.theme-v2.theme-olive:not(.hc) .mq-i{color:#faf8f3}
-html.theme-v2.theme-olive:not(.hc) .fe-i{background:#efe7d9;color:#4a5836}
-html.theme-olive:not(.hc) .load-err button{background:#4a5836}
-html.theme-olive:not(.hc) .load-err .load-err-sub button{color:#4a5836}
-html.theme-olive:not(.hc) .boot-loading{color:#4a5836}
+html.theme-olive:not(.hc) .hb-centers li{border:1px solid #e6dcc6;background:#fdfaf3}
+html.theme-olive:not(.hc) .route{background:#f4ecda;color:#3e2c1f;border:1px solid #e0d1b1;border-inline-start:4px solid #6f7a50}
+html.theme-olive:not(.hc) .route b{color:#38452b}
+html.theme-olive:not(.hc) .route.r-open{background:#f6efe0;border-inline-start-color:#a9a37f}
+html.theme-olive:not(.hc) .route.r-staff{background:#efe6d2;border-inline-start-color:#4a5836}
+html.theme-olive:not(.hc) .route.r-auto, html.theme-olive:not(.hc) .route.r-other, html.theme-olive:not(.hc) .route.r-info{background:#f6f1e6;border-color:#e3d8c2;border-inline-start-color:#b8ad8e}
 
 /* ===== עיצוב גולני – קישוטים: ענף זית, משיכות מכחול וגבעות ===== */
-html.theme-olive:not(.hc) body{background-color:#efe7d9;background-blend-mode:soft-light}
 /* סרגל עליון ירוק */
 html.theme-olive:not(.hc) body:not(.at-start) header{background:rgba(56,69,43,.96) !important;border-bottom:0 !important;box-shadow:0 2px 10px rgba(43,53,33,.25)}
 html.theme-olive:not(.hc) body:not(.at-start) .bar-name{color:#faf8f3 !important}
@@ -941,20 +803,20 @@ html.theme-olive:not(.hc) body.in-app .seg button{color:#efe7d9 !important}
 html.theme-olive:not(.hc) body.in-app .seg button[aria-pressed="true"]{background:#faf8f3 !important;color:#38452b !important}
 html.theme-olive:not(.hc) body:not(.at-start) header .top .hbtn{background:transparent !important;color:#faf8f3 !important;border-color:rgba(250,248,243,.55) !important}
 /* כותרות גדולות עם משיכת מכחול בחאקי */
-html.theme-olive:not(.hc) .topics-title,html.theme-olive:not(.hc) .topic-head h2,html.theme-olive:not(.hc) .feats-h{color:#38452b !important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 14%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23c7b69d%22 d=%22M2 8 C40 3 110 3 196 5 C199 6 198 10 194 10 C120 11 50 12 4 12 C0 12 0 9 2 8Z%22/%3E%3C/svg%3E") no-repeat right bottom/min(240px,75%) 12px;padding-bottom:.45rem}
+html.theme-olive:not(.hc) .topics-title,html.theme-olive:not(.hc) .topic-head h2,html.theme-olive:not(.hc) .feats-h{color:#4a3627 !important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 14%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23c7b69d%22 d=%22M2 8 C40 3 110 3 196 5 C199 6 198 10 194 10 C120 11 50 12 4 12 C0 12 0 9 2 8Z%22/%3E%3C/svg%3E") no-repeat right bottom/min(240px,75%) 12px;padding-bottom:.45rem}
 html.theme-olive:not(.hc) #topicsTitle{position:relative}
 /* הבלוק הגדול "בקשות ת"ש וסיוע" – ירוק עמוק עם ענף זית */
 html.theme-olive:not(.hc) .topic.sec-tash{background:linear-gradient(145deg,#425135,#2f3a24) !important;position:relative;overflow:hidden}
 html.theme-olive:not(.hc) .topic.sec-tash .tn,html.theme-olive:not(.hc) .topic.sec-tash .ts{position:relative;z-index:1}
 /* אייקונים בעיגולי זית */
-html.theme-olive:not(.hc) .topic:not(.sec) .ti,html.theme-olive:not(.hc) .acc-i,html.theme-olive:not(.hc) .fe-i,html.theme-olive:not(.hc) .qa-c{background:#e7e8dc !important;color:#38452b !important;border-color:#c9cbb5 !important}
+html.theme-olive:not(.hc) .topic:not(.sec) .ti,html.theme-olive:not(.hc) .acc-i,html.theme-olive:not(.hc) .fe-i,html.theme-olive:not(.hc) .qa-c{background:#efe6d2 !important;color:#38452b !important;border-color:#d8c9a8 !important}
 /* כרטיס פתוח – ירוק */
 html.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:#38452b !important}
 /* כפתורים ראשיים */
 html.theme-olive:not(.hc) .cta,html.theme-olive:not(.hc) .join,html.theme-olive:not(.hc) .fab,html.theme-olive:not(.hc) .faq-tab[aria-pressed="true"]{background:#38452b !important;border-color:#38452b !important}
 html.theme-olive:not(.hc) .mq{background:#38452b !important}
 /* כותרת קבוצה עם קו מכחול */
-html.theme-olive:not(.hc) .grp{color:#38452b !important;border-bottom:0 !important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 14%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23c7b69d%22 d=%22M2 8 C40 3 110 3 196 5 C199 6 198 10 194 10 C120 11 50 12 4 12 C0 12 0 9 2 8Z%22/%3E%3C/svg%3E") no-repeat right bottom/100% 8px;padding-bottom:.4rem}
+html.theme-olive:not(.hc) .grp{color:#4a3627 !important;border-bottom:0 !important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 14%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23c7b69d%22 d=%22M2 8 C40 3 110 3 196 5 C199 6 198 10 194 10 C120 11 50 12 4 12 C0 12 0 9 2 8Z%22/%3E%3C/svg%3E") no-repeat right bottom/100% 8px;padding-bottom:.4rem}
 /* פתיח השאלות הנפוצות עם ענף */
 html.theme-olive:not(.hc) .faq-intro{position:relative;overflow:hidden}
 html.theme-olive:not(.hc) .faq-intro::after{content:"";position:absolute;inset-inline-end:-14px;bottom:-10px;width:130px;height:62px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 170 80%22 opacity=%221%22%3E%3Cpath d=%22M8.0,62.0 26.8,53.4 45.5,45.4 64.2,38.5 83.0,33.0 101.8,29.0 120.5,26.4 139.2,24.9 158.0,24.0%22 fill=%22none%22 stroke=%22%2338452b%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cg fill=%22%2338452b%22 fill-opacity=%22.22%22 stroke=%22%2338452b%22 stroke-width=%221.4%22%3E%3Cellipse cx=%2229.5%22 cy=%2244.8%22 rx=%228.2%22 ry=%222.7%22 transform=%22rotate(-72.6 29.5 44.8)%22/%3E%3Cellipse cx=%2235.0%22 cy=%2257.0%22 rx=%228.2%22 ry=%222.7%22 transform=%22rotate(23.4 35.0 57.0)%22/%3E%3Cellipse cx=%2248.3%22 cy=%2237.2%22 rx=%227.9%22 ry=%222.6%22 transform=%22rotate(-71.1 48.3 37.2)%22/%3E%3Cellipse cx=%2253.4%22 cy=%2249.1%22 rx=%227.9%22 ry=%222.6%22 transform=%22rotate(24.9 53.4 49.1)%22/%3E%3Cellipse cx=%2267.3%22 cy=%2230.7%22 rx=%227.6%22 ry=%222.5%22 transform=%22rotate(-68.3 67.3 30.7)%22/%3E%3Cellipse cx=%2271.6%22 cy=%2242.4%22 rx=%227.6%22 ry=%222.5%22 transform=%22rotate(27.7 71.6 42.4)%22/%3E%3Cellipse cx=%2286.5%22 cy=%2225.8%22 rx=%227.3%22 ry=%222.4%22 transform=%22rotate(-64.4 86.5 25.8)%22/%3E%3Cellipse cx=%2289.8%22 cy=%2237.2%22 rx=%227.3%22 ry=%222.4%22 transform=%22rotate(31.6 89.8 37.2)%22/%3E%3Cellipse cx=%22105.6%22 cy=%2222.3%22 rx=%227.0%22 ry=%222.3%22 transform=%22rotate(-60.0 105.6 22.3)%22/%3E%3Cellipse cx=%22108.0%22 cy=%2233.5%22 rx=%227.0%22 ry=%222.3%22 transform=%22rotate(36.0 108.0 33.5)%22/%3E%3Cellipse cx=%22124.6%22 cy=%2220.3%22 rx=%226.7%22 ry=%222.2%22 transform=%22rotate(-55.8 124.6 20.3)%22/%3E%3Cellipse cx=%22126.1%22 cy=%2231.2%22 rx=%226.7%22 ry=%222.2%22 transform=%22rotate(40.2 126.1 31.2)%22/%3E%3Cellipse cx=%22143.5%22 cy=%2219.3%22 rx=%226.4%22 ry=%222.1%22 transform=%22rotate(-52.6 143.5 19.3)%22/%3E%3Cellipse cx=%22144.4%22 cy=%2229.8%22 rx=%226.4%22 ry=%222.1%22 transform=%22rotate(43.4 144.4 29.8)%22/%3E%3Cellipse cx=%22162.2%22 cy=%2218.8%22 rx=%226.1%22 ry=%222.0%22 transform=%22rotate(-50.8 162.2 18.8)%22/%3E%3C/g%3E%3Cellipse cx=%2264.2%22 cy=%2245.5%22 rx=%223.2%22 ry=%224.2%22 fill=%22%234a5836%22 stroke=%22none%22/%3E%3Cellipse cx=%22120.5%22 cy=%2233.4%22 rx=%223.2%22 ry=%224.2%22 fill=%22%234a5836%22 stroke=%22none%22/%3E%3C/svg%3E") no-repeat center/contain;opacity:.18;pointer-events:none;transform:scaleX(-1)}
@@ -979,10 +841,13 @@ html.theme-olive:not(.hc) .g-under{display:block;width:120px;height:10px;margin:
 html.theme-olive:not(.hc) .g-hero .search{position:relative;z-index:1;margin:0 !important}
 html.theme-olive:not(.hc) .g-hero .search input{background:#faf8f3 !important;border:0 !important;border-radius:999px !important;box-shadow:0 4px 14px rgba(0,0,0,.22) !important;min-height:54px;font-size:1.02rem}
 /* כותרת עמוד: רצועת נוף ירוקה, כמו בהשראה */
-html.theme-olive:not(.hc) #topicHead:not([hidden]){position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;margin:.1rem -.25rem 1.1rem;padding:.9rem 1.1rem 1rem;border-radius:24px;overflow:hidden;background:#2f3a24;box-shadow:0 8px 22px rgba(43,53,33,.22)}
+html.theme-olive:not(.hc) #topicHead:not([hidden]){position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:160px;margin:.1rem -.25rem 1.1rem;padding:.9rem 1.1rem 1rem;border-radius:24px;overflow:hidden;background:#3a3826;box-shadow:0 8px 22px rgba(43,53,33,.22)}
 html.theme-olive:not(.hc) #topicHead:not([hidden])::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(180deg,rgba(20,26,14,.4) 0%,rgba(20,26,14,0) 30%,rgba(47,58,36,.6) 62%,#2f3a24 100%),url(img/i-598e28a4fd.webp) center 72%/cover no-repeat;
-  filter:contrast(1.12) saturate(1.2)}
+  background:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-path.svg) center bottom/cover no-repeat}
+html.theme-olive:not(.hc) #topicHead[data-scene="olive"]::before{background-image:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-olive.svg)}
+html.theme-olive:not(.hc) #topicHead[data-scene="pines"]::before{background-image:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-pines.svg)}
+html.theme-olive:not(.hc) #topicHead[data-scene="valley"]::before{background-image:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-valley.svg)}
+html.theme-olive:not(.hc) #topicHead[data-scene="photo"]::before{background-image:linear-gradient(180deg,rgba(20,26,14,.35) 0%,rgba(20,26,14,0) 30%,rgba(47,58,36,.55) 62%,#2f3a24 100%),url(img/i-598e28a4fd.webp);background-position:center 72%;filter:contrast(1.12) saturate(1.2)}
 html.theme-olive:not(.hc) #topicHead h2{color:#faf8f3 !important;background:none !important;padding-bottom:0 !important;text-shadow:0 2px 8px rgba(0,0,0,.35);margin:0}
 html.theme-olive:not(.hc) #topicHead .g-hi{color:#faf8f3}
 html.theme-olive:not(.hc) #topicHead h2 span[aria-hidden]:not(.g-hi){filter:none}
@@ -992,12 +857,12 @@ html.theme-olive:not(.hc) #topicHead .crumbs button,html.theme-olive:not(.hc) #t
 /* רשימות נושאים: שורות אווריריות עם אייקון וחץ, כמו בהשראה */
 html.theme-olive:not(.hc) #topics{display:flex !important;flex-direction:column;gap:.6rem !important}
 html.theme-olive:not(.hc) #topics .topic{position:relative;display:grid !important;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:.85rem;row-gap:.1rem;align-items:center;
-  min-height:76px !important;padding:.75rem 1rem .75rem 2.6rem !important;border-radius:18px !important;border:1px solid rgba(56,69,43,.14) !important;
-  background:#faf8f3 !important;box-shadow:0 2px 8px rgba(43,53,33,.06) !important;text-align:start;color:#2f3424}
-html.theme-olive:not(.hc) #topics .topic::before{content:"";position:absolute;inset-inline-end:1.05rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-top:2.4px solid #6c6f5b;border-left:2.4px solid #6c6f5b;transform:rotate(-45deg);border-radius:1px}
-html.theme-olive:not(.hc) #topics .topic .ti{grid-row:1 / span 2;width:52px !important;height:52px !important;border-radius:16px !important;display:grid !important;place-items:center;background:#e9ecdf !important;border:0 !important;margin:0 !important}
-html.theme-olive:not(.hc) #topics .topic .tn{font-size:1.08rem !important;font-weight:800 !important;color:#2b3521 !important;line-height:1.3;font-family:inherit !important}
-html.theme-olive:not(.hc) #topics .topic .tc,html.theme-olive:not(.hc) #topics .topic .ts{font-size:.86rem !important;color:#625f50 !important;background:none !important;padding:0 !important;border:0 !important;position:static !important;font-weight:600}
+  min-height:76px !important;padding:.75rem 1rem .75rem 2.6rem !important;border-radius:18px !important;border:1px solid rgba(107,82,68,.18) !important;
+  background:#fbf6ec !important;box-shadow:0 2px 8px rgba(62,44,31,.07) !important;text-align:start;color:#3a2a1d}
+html.theme-olive:not(.hc) #topics .topic::before{content:"";position:absolute;inset-inline-end:1.05rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-top:2.4px solid #8a6d55;border-left:2.4px solid #8a6d55;transform:rotate(-45deg);border-radius:1px}
+html.theme-olive:not(.hc) #topics .topic .ti{grid-row:1 / span 2;width:52px !important;height:52px !important;border-radius:16px !important;display:grid !important;place-items:center;background:#efe6d2 !important;border:0 !important;margin:0 !important}
+html.theme-olive:not(.hc) #topics .topic .tn{font-size:1.08rem !important;font-weight:800 !important;color:#3e2c1f !important;line-height:1.3;font-family:inherit !important}
+html.theme-olive:not(.hc) #topics .topic .tc,html.theme-olive:not(.hc) #topics .topic .ts{font-size:.86rem !important;color:#6e5c49 !important;background:none !important;padding:0 !important;border:0 !important;position:static !important;font-weight:600}
 html.theme-olive:not(.hc) #topics .topic .tx{display:flex;flex-direction:column;gap:.15rem;grid-row:1 / span 2}
 html.theme-olive:not(.hc) #topics .topic.sec{min-height:92px !important}
 html.theme-olive:not(.hc) #topics .topic.sec .tx ~ .tc{display:none !important}
@@ -1008,10 +873,10 @@ html.theme-olive:not(.hc) #topics .topic.sec-tash .ti{background:rgba(250,248,24
 html.theme-olive:not(.hc) #topics .topic:active{transform:scale(.99)}
 html.theme-olive:not(.hc) #topics .topic:focus-visible{outline:3px solid #38452b;outline-offset:2px}
 /* בקשה פתוחה: כותרת בהירה ונוחה לקריאה */
-html.theme-olive:not(.hc) .card{border-radius:20px !important;border:1px solid rgba(56,69,43,.14) !important;box-shadow:0 2px 10px rgba(43,53,33,.06) !important}
-html.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:#e9ecdf !important;color:#2b3521 !important}
-html.theme-olive:not(.hc) .card-h[aria-expanded="true"] h3{color:#2b3521 !important}
-html.theme-olive:not(.hc) .card-h[aria-expanded="true"] .subt{color:#4d5340 !important}
+html.theme-olive:not(.hc) .card{border-radius:20px !important;border:1px solid rgba(107,82,68,.18) !important;box-shadow:0 2px 10px rgba(62,44,31,.07) !important}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:#f1e7d2 !important;color:#3e2c1f !important;border-bottom:3px solid #38452b}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"] h3{color:#3e2c1f !important}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"] .subt{color:#6e5c49 !important}
 html.theme-olive:not(.hc) .card-h .chev,html.theme-olive:not(.hc) .card-h svg{color:#38452b}
 /* הסרגל העליון: נגישות עברה לסרגל התחתון */
 html.theme-olive:not(.hc) body:not(.at-start) header .top .hbtn{display:none !important}

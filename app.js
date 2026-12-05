@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=90be89f6f9')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=90be89f6f9&t=' + Date.now()); }); })
+  get('data.json?v=a11831cc48')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=a11831cc48&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1155,7 +1155,6 @@ function sanitizeData(d){
       setTimeout(function(){ try{ if(localStorage.getItem(BK) !== text) localStorage.setItem(BK, text); }catch(e){} }, 3000);
     }).catch(function(e){ console.error(e); clearTimeout(timer); fail(); });
 })();
-
 
 /* ---------- עיצוב גולני: באנר פתיחה, אייקונים קוויים לנושאים וסרגל ניווט תחתון ---------- */
 (function(){
@@ -1238,6 +1237,18 @@ function sanitizeData(d){
       else if(g==='a11y'){ var a=document.getElementById('a11yToggle'); window.scrollTo(0,0); if(a){ if(a.getAttribute('aria-expanded')!=='true') a.click(); a.focus(); } }
       else if(g==='contact'){ var c=document.getElementById('contactTitle'); if(c){ c.scrollIntoView({block:'center',behavior:'smooth'}); } }
     });
+    /* איור לכל עמוד, לפי הנושא */
+    var th=document.getElementById('topicHead');
+    var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
+             [/הלנה|דיור|רכב|נסיע|הקלות/,'path'],[/חופש|נופש|עבודה|תחומים|אתרים|נוספ/,'pines'],[/בקשות ת"ש/,'photo']];
+    function pickScene(){
+      if(!th) return;
+      var t=(document.getElementById('topicTitle')||{}).textContent||'', k='path';
+      for(var i=0;i<SCN.length;i++){ if(SCN[i][0].test(t)){ k=SCN[i][1]; break; } }
+      if(th.dataset.scene!==k) th.dataset.scene=k;
+    }
+    var tt2=document.getElementById('topicTitle'); if(tt2) new MutationObserver(pickScene).observe(tt2,{childList:true,subtree:true,characterData:true});
+    pickScene();
     function sync(){
       var m=document.body.getAttribute('data-mode')||'home', inApp=!app.hidden;
       document.documentElement.classList.toggle('theme-olive', inApp);   /* מסך הפתיחה נשאר בדיוק כמו שהוא */
