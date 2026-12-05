@@ -279,6 +279,11 @@
   .formdl:hover,.formdl:focus-visible{background:var(--accent-soft)}
   .formdl .ic{flex:none;width:2.2rem;height:2.2rem;border-radius:8px;background:var(--accent,#6b5244);color:#fff;display:grid;place-items:center;font-size:1.1rem}
   .formdl .fn{display:block;font-weight:700;line-height:1.35}
+  .formdl .fnote{display:block;font-size:.92rem;line-height:1.45;color:var(--ink);margin:.2rem 0 .15rem;font-weight:400}
+  .crit .sl{display:block;margin-top:.2rem}
+  .crit .sl-h{font-weight:800;color:var(--ink);margin-top:.3rem}
+  .crit .sl-k{font-weight:800;color:var(--ink)}
+  .howto .openb{font-weight:800;color:var(--ink)}
   .formdl small{display:block;color:var(--muted);font-size:.88rem;margin-top:.1rem}
   .formdl .dl{margin-inline-start:auto;flex:none;font-weight:700;font-size:.92rem;white-space:nowrap}
   .fsheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,12,.55)}

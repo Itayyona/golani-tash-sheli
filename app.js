@@ -299,9 +299,62 @@ window.__tashBoot = function(data){
     if(/(,|\sאו|ובנוסף|למשל|כגון|נחשבים)$/.test(s.slice(0,best))) return null;
     return [s.slice(0,best), s.slice(best+sep.length)];
   }
+  // תת-כותרות בתוך פריט: "כותרת – טקסט" / "כותרת: טקסט" בכל משפט הופכים ל"כותרת:" מודגשת בשורה משלה
+  function subSplit(s){
+    var best=-1, sep='';
+    [' – ', ': '].forEach(function(x){
+      var i=s.indexOf(x);
+      if(i>1 && i<=34 && (best<0||i<best)){
+        var before=s.slice(0,i);
+        var open=(before.match(/\(/g)||[]).length, close=(before.match(/\)/g)||[]).length;
+        if(open===close && !(x===': ' && /\d$/.test(before))){ best=i; sep=x; }
+      }
+    });
+    if(best<0) return null;
+    var lab=s.slice(0,best), rest=s.slice(best+sep.length);
+    if(!rest.replace(/[\s.;]/g,'')) return null;
+    if(/(,|\sאו|\sו|ובנוסף|למשל|כגון|נחשבים|כולל|של|עם|על|את|גם|רק)$/.test(lab)) return null;
+    if(sep===' – ' && /^(מי ש|כל מי|אם |כאשר|כש|אפשר|ניתן|יש |אין |הבקשה|ההטבה|הזכאות)/.test(lab)) return null;
+    return [lab, rest];
+  }
+  function subSegs(s){
+    var out=[], last=0, depth=0;
+    for(var i=0;i<s.length;i++){
+      var ch=s.charAt(i);
+      if(ch==='(') depth++; else if(ch===')') depth=Math.max(0,depth-1);
+      else if((ch==='.'||ch===';') && depth===0 && s.charAt(i+1)===' '){ out.push(s.slice(last,i+1)); last=i+2; }
+    }
+    if(last<s.length) out.push(s.slice(last));
+    return out.map(function(x){ return x.trim(); }).filter(Boolean).map(function(seg){
+      var labels=[], t=seg, m;
+      while(labels.length<2 && (m=subSplit(t))){ labels.push(m[0]); t=m[1]; }
+      return {labels:labels, text:t};
+    });
+  }
+  function subFmt(s){
+    var segs=subSegs(String(s||''));
+    if(!segs.some(function(x){ return x.labels.length; })) return hl(s);
+    var out='', plainOpen=false;
+    segs.forEach(function(x){
+      var t=x.text.replace(/;\s*$/,'');
+      if(x.labels.length){
+        if(plainOpen){ out+='</span>'; plainOpen=false; }
+        if(x.labels.length>1) out+='<span class="sl sl-h">'+hl(x.labels[0])+'</span>';
+        out+='<span class="sl"><b class="sl-k">'+hl(x.labels[x.labels.length-1])+':</b> '+hl(t)+'</span>';
+      } else {
+        if(plainOpen) out+=' '+hl(t); else { out+='<span class="sl">'+hl(t); plainOpen=true; }
+      }
+    });
+    if(plainOpen) out+='</span>';
+    return out;
+  }
   function critItem(x){
     var sp = splitLead(x);
-    return '<li>'+(sp ? '<span class="lead">'+hl(sp[0])+'</span>'+hl(sp[1]) : hl(x))+'</li>';
+    return '<li>'+(sp ? '<span class="lead">'+hl(sp[0])+'</span>'+subFmt(sp[1]) : subFmt(x))+'</li>';
+  }
+  // "פותחים בקשה בת"ש בטאץ'" / "לא פותחים..." – מודגש
+  function boldOpen(h){
+    return h.replace(/((?:לא )?פותחים(?: את)?(?: ה?בקשה)? בת&quot;ש בטאץ&#39;(?: בלבד)?)/g, '<b class="openb">$1</b>');
   }
   function secH(n, title){ return '<h3 class="plain-h">'+esc(title)+'</h3>'; }
 
@@ -406,11 +459,11 @@ window.__tashBoot = function(data){
     if(r.forms && r.forms.length){
       var anyCmd = r.forms.some(function(f){ return f.cmd; });
       h += '<section class="sec">'+secH(++sn,'טפסים למילוי – להורדה')+
-        '<p>'+(r.forms.length===1?'זה הטופס שצריך למלא לבקשה הזו:':'אלה הטפסים שצריך למלא לבקשה הזו:')+'</p>'+
-        (r.formsNote?'<p class="formwarn">⚠️ <b>'+esc(r.formsNote)+'</b></p>':'')+
+        (r.formsNote?'<p class="formwarn">⚠️ <b>'+esc(r.formsNote)+'</b></p>':'<p>'+(r.forms.length===1?'זה הטופס שצריך למלא לבקשה הזו:':'אלה הטפסים שצריך למלא לבקשה הזו:')+'</p>')+
         '<ul class="forms">'+r.forms.map(function(f){
           return '<li><a class="formdl" href="'+esc(f.url)+'" data-name="'+esc(f.dl)+'" target="_blank" rel="noopener">'+
             '<span class="ic" aria-hidden="true">📄</span><span><span class="fn">'+esc(f.name)+'</span>'+
+            (f.note?'<span class="fnote">'+hl(f.note)+'</span>':'')+
             '<small>'+(f.who?'ממלא/ת: '+esc(f.who):'ממלא/ת: את/ה')+' · PDF</small></span>'+
             '<span class="dl">פתיחה ⬇</span></a></li>';
         }).join('')+'</ul>'+
@@ -420,7 +473,7 @@ window.__tashBoot = function(data){
     }
     if(r.submitTo || (r.steps && r.steps.length) || r.processingTime || r.validity){
       h += '<section class="sec">'+secH(++sn,'למי מגישים ואיך');
-      if(r.submitTo) h += '<p class="howto">'+hl(r.submitTo)+'</p>';
+      if(r.submitTo) h += '<p class="howto">'+boldOpen(hl(r.submitTo))+'</p>';
       if(r.steps && r.steps.length) h += '<ol class="crit">'+r.steps.map(critItem).join('')+'</ol>';
       if(r.processingTime || r.validity){
         h += '<div class="facts">'+
@@ -949,8 +1002,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=f9208e1951')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f9208e1951&t=' + Date.now()); }); })
+  get('data.json?v=d1800562d4')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=d1800562d4&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
