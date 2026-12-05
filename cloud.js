@@ -65,6 +65,7 @@ function setUI(state, user) {
 }
 
 async function main() {
+  if (window.TASH_CLOUD_OFF === true) return; // מתג חירום ב-firebase-config.js – עובדים מקומית בלבד
   if (!isObj(CONFIG) || !CONFIG.apiKey || !CONFIG.projectId) return; // לא הוגדר – עובדים מקומית בלבד
   await waitForApp();
   buildUI();
@@ -74,8 +75,9 @@ async function main() {
   try { fb = await import('./vendor/firebase-13.4.0.js'); }
   catch (e) { console.warn('Firebase לא נטען', e); setUI('off'); return; }
 
-  var app = fb.initializeApp(CONFIG);
-  var auth = fb.getAuth(app);
+  var app, auth;
+  try { app = fb.initializeApp(CONFIG); auth = fb.getAuth(app); }
+  catch (e) { console.warn('Firebase init נכשל', e); setUI('off'); return; }
   var db;
   try {
     db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) });
@@ -92,6 +94,9 @@ async function main() {
 
   var store = window.__tashStore;
   var user = null, unsub = null, pushTimer = null, lastStatus = 'anon';
+  var paused = false; // נגמרה המכסה / אין הרשאה – מפסיקים לנסות עד הטעינה הבאה, הכל נשאר בטלפון
+  var fails = 0;
+  function isHardError(e) { var c = (e && e.code) || ''; return /resource-exhausted|permission-denied|unauthenticated|quota/i.test(c + ' ' + ((e && e.message) || '')); }
 
   function status(s) { lastStatus = s; setUI(s, user); }
 
@@ -102,7 +107,7 @@ async function main() {
   }
 
   function push() {
-    if (!user) return;
+    if (!user || paused) return;
     clearTimeout(pushTimer);
     var local = snapshotLocal(), uid = user.uid;
     status(navigator.onLine === false ? 'offline' : 'saving');
@@ -111,17 +116,20 @@ async function main() {
       v: 1, updatedAt: fb.serverTimestamp()
     }).then(function () {
       if (!user || user.uid !== uid) return;
+      fails = 0;
       lsSet(LS_BASE, local.checks); lsSet(LS_UID, uid);
       status(user.isAnonymous ? 'anon' : 'google');
     }).catch(function (e) {
       console.warn('שמירה בענן נכשלה', e);
+      fails++;
+      if (isHardError(e) || fails >= 3) paused = true;
       status('error');
     });
   }
   function schedulePush() { clearTimeout(pushTimer); pushTimer = setTimeout(push, PUSH_DELAY); }
 
   // app.js קורא לזה בכל שינוי (סימון מסמך, גודל טקסט, ניגודיות, סוג שירות)
-  window.__tashCloud = { changed: function () { if (user) schedulePush(); } };
+  window.__tashCloud = { changed: function () { try { if (user && !paused) schedulePush(); } catch (e) {} } };
 
   function listen(u) {
     if (unsub) { unsub(); unsub = null; }

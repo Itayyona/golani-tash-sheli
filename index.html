@@ -24,7 +24,7 @@
 -->
 
 
-<link rel="stylesheet" href="styles.css?v=4b2ed3c379">
+<link rel="stylesheet" href="styles.css?v=f9208e1951">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -178,8 +178,27 @@
   <div class="fv-bar"><button type="button" id="fvClose">✕ סגירה</button><b id="fvTitle"></b><button type="button" id="fvShare">📤 שמירה</button></div>
   <iframe id="fvFrame" title="טופס"></iframe>
 </div>
-<script src="firebase-config.js?v=4b2ed3c379" defer></script>
-<script src="app.js?v=4b2ed3c379" defer></script>
-<script type="module" src="cloud.js?v=4b2ed3c379"></script>
+<script>
+/* שומר אחרון: אם app.js בכלל לא נטען (שגיאת רשת/שרת), אחרי 20 שניות מוצגת הודעה עם כפתור במקום "טוען…" לנצח */
+setTimeout(function(){
+  try{
+    if(window.__tashBooted || window.__tashFail || document.querySelector('.load-err')) return;
+    var ld = document.getElementById('bootLoading'); if(ld) ld.remove();
+    var m = document.querySelector('main') || document.body, d = document.createElement('div');
+    d.className = 'load-err'; d.setAttribute('role','alert');
+    d.innerHTML = '<p>לא הצלחנו לטעון את האתר. בדקו שיש חיבור לאינטרנט ונסו שוב.</p><button type="button">לנסות שוב</button>';
+    d.querySelector('button').onclick = function(){
+      var go = function(){ location.replace(location.pathname + '?r=' + Date.now()); }, jobs = [];
+      try{ if(window.caches) jobs.push(caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })); }catch(e){}
+      try{ if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){ return Promise.all(r.map(function(x){ return x.unregister(); })); })); }catch(e){}
+      setTimeout(go, 2500); Promise.all(jobs).then(go, go);
+    };
+    m.insertBefore(d, m.firstChild);
+  }catch(e){}
+}, 20000);
+</script>
+<script src="firebase-config.js?v=f9208e1951" defer></script>
+<script src="app.js?v=f9208e1951" defer></script>
+<script type="module" src="cloud.js?v=f9208e1951"></script>
 </body>
 </html>
