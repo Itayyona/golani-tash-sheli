@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=173809814a')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=173809814a&t=' + Date.now()); }); })
+  get('data.json?v=7787260595')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=7787260595&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1190,6 +1190,11 @@ function sanitizeData(d){
     pin:'<path d="M12 21s-6-5.5-6-10.5a6 6 0 0 1 12 0C18 15.5 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
     monitor:'<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>',
     sign:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 16.5 1.5-1 4-4-1.2-1.2-4 4z"/>',
+    truck:'<path d="M3 6.5h11v9H3zM14 9.5h3.5l3 3.2v2.8H14z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/>',
+    star:'<path d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/>',
+    ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H10"/>',
+    lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     phone:'<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'
   };
   function ic(k){ return S+(G[k]||G.grid)+'</svg>'; }
@@ -1304,6 +1309,88 @@ function sanitizeData(d){
     topics.parentNode.insertBefore(ban, topics.nextSibling);
     buildBan();
     var upd=document.getElementById('updates'); if(upd) new MutationObserver(buildBan).observe(upd,{childList:true});
+    /* ===== קבע בטאץ' – מרכז פעולות (רק בממשק הקבע) ===== */
+    var KTD=(window.__tashData||{}).kevaTouch;
+    if(KTD && KTD.items){
+      var FAVK='tash-kt-fav', fav={};
+      try{ fav=JSON.parse(localStorage.getItem(FAVK)||'{}')||{}; }catch(e){ fav={}; }
+      function saveFav(){ try{ localStorage.setItem(FAVK, JSON.stringify(fav)); }catch(e){} }
+      function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      var reqs={}; ((window.__tashData||{}).requests||[]).forEach(function(r){ reqs[r.id]=r; });
+      var firstOf={}; KTD.items.forEach(function(it){ if(!firstOf[it.req]) firstOf[it.req]=it.id; });
+      var kt=document.createElement('section'); kt.id='gKT'; kt.hidden=true; kt.setAttribute('aria-labelledby','gKTTitle');
+      kt.innerHTML='<div class="kt-head"><nav class="crumbs kt-crumbs" aria-label="איפה אני"><button type="button" data-kt-close>ראשי</button> › <span>קבע בטאץ\'</span></nav>'+
+        '<h2 id="gKTTitle" tabindex="-1">קבע בטאץ\' <span class="g-hi" aria-hidden="true">'+ic('link')+'</span></h2>'+
+        '<p class="kt-lead">קיצורי דרך לבקשות ולשירותים של משרתי הקבע. המידע נמצא כאן באפליקציה, והבקשה עצמה מוגשת באתר הרשמי.</p></div>'+
+        '<p class="kt-lock"><span aria-hidden="true">'+ic('lock')+'</span>כל הפעולות נפתחות באתרים הרשמיים של צה"ל ודורשות הזדהות שם. האפליקציה לא מבקשת פרטי התחברות.</p>'+
+        '<label class="kt-search"><span class="sr">חיפוש פעולה בקבע בטאץ\'</span><span aria-hidden="true">'+ic('search')+'</span><input type="search" id="ktQ" placeholder="חיפוש: משכורת, מעבר דירה, גן…" autocomplete="off"></label>'+
+        '<div class="kt-chips" role="group" aria-label="סינון לפי נושא"></div><p class="kt-count" aria-live="polite"></p><div class="kt-list"></div>'+
+        '<p class="kt-src">מקור: '+esc(KTD.source)+'. נבדק: '+esc(String(KTD.checked||'').split('-').reverse().map(function(x){return String(+x);}).join('.'))+'.</p>';
+      var chips=kt.querySelector('.kt-chips'), list=kt.querySelector('.kt-list'), q=kt.querySelector('#ktQ'), cnt=kt.querySelector('.kt-count');
+      var CAT='הכל', ALLC=['הכל'].concat(KTD.cats).concat(['מרכזי סיוע למשפחות']);
+      chips.innerHTML=ALLC.map(function(c){ return '<button type="button" aria-pressed="'+(c==='הכל')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
+      function norm(t){ return String(t||'').replace(/["'״׳]/g,'').toLowerCase(); }
+      function card(it){
+        var r=reqs[it.req], sum=r&&r.summary&&firstOf[it.req]===it.id?'<p class="kt-sum">'+esc(r.summary)+'</p>':'', on=!!fav[it.id];
+        return '<article class="kt-card"><div class="kt-top"><span class="kt-ic" aria-hidden="true">'+ic(it.icon)+'</span><h4>'+esc(it.name)+'</h4>'+
+          '<button type="button" class="kt-fav" data-fav="'+esc(it.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'הסרה מהמועדפים':'שמירה במועדפים')+': '+esc(it.name)+'">'+ic('star')+'</button></div>'+sum+
+          '<div class="kt-act">'+(r?'<button type="button" class="kt-info" data-faq-open="'+esc(it.req)+'">למידע</button>':'')+
+          '<a class="kt-go" href="'+esc(it.url)+'" target="_blank" rel="noopener" aria-label="למימוש: '+esc(it.name)+' (אתר חיצוני, נדרשת הזדהות)">למימוש <span aria-hidden="true">'+ic('ext')+'</span></a></div></article>';
+      }
+      function centersHTML(qq){
+        var out='';
+        KTD.centers.forEach(function(c){
+          var sv=c.services.filter(function(s){ return !qq || norm(c.name+' '+s.name).indexOf(qq)>-1; });
+          if(!sv.length) return;
+          out+='<article class="kt-center"><h4>'+esc(c.name)+'</h4><ul>'+sv.map(function(s){
+            return '<li><span>'+esc(s.name)+'</span><span class="kt-act">'+(reqs[s.req]?'<button type="button" class="kt-info" data-faq-open="'+esc(s.req)+'">למידע</button>':'')+
+              '<a class="kt-go" href="'+esc(s.url)+'" target="_blank" rel="noopener" aria-label="למימוש: '+esc(s.name)+' – '+esc(c.name)+' (אתר חיצוני, נדרשת הזדהות)">למימוש <span aria-hidden="true">'+ic('ext')+'</span></a></span></li>';
+          }).join('')+'</ul></article>';
+        });
+        return out;
+      }
+      function draw(){
+        var qq=norm(q.value.trim()), n=0, h='';
+        var items=KTD.items.filter(function(it){ return !qq || norm(it.name+' '+it.cat+' '+(it.alt||[]).join(' ')).indexOf(qq)>-1; });
+        var favs=items.filter(function(it){ return fav[it.id]; });
+        if(favs.length && CAT==='הכל' && !qq){ h+='<section class="kt-grp kt-favs"><h3>המועדפים שלי</h3><div class="kt-grid">'+favs.map(card).join('')+'</div></section>'; }
+        KTD.cats.forEach(function(c){
+          if(CAT!=='הכל' && CAT!==c) return;
+          var g=items.filter(function(it){ return it.cat===c; }); if(!g.length) return; n+=g.length;
+          h+='<section class="kt-grp"><h3>'+esc(c)+'</h3><div class="kt-grid">'+g.map(card).join('')+'</div></section>';
+        });
+        if(CAT==='הכל' || CAT==='מרכזי סיוע למשפחות'){
+          var ch=centersHTML(qq); if(ch){ h+='<section class="kt-grp"><h3>מרכזי סיוע למשפחות</h3><p class="kt-note">שלושה מרכזים מציעים שירותים דומים. כל מרכז מיועד לאוכלוסייה אחרת – כדאי לקרוא את המידע לפני ההגשה.</p>'+ch+'</section>'; n+=1; }
+        }
+        list.innerHTML=h || '<p class="kt-empty">לא מצאנו פעולה בשם הזה. נסו מילה אחרת, או חפשו בכל האפליקציה בשורת החיפוש בעמוד הבית.</p>';
+        cnt.textContent = qq ? (n? 'נמצאו תוצאות לחיפוש':'') : '';
+      }
+      chips.addEventListener('click', function(e){ var b=e.target.closest('[data-c]'); if(!b) return; CAT=b.dataset.c; chips.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); }); draw(); });
+      q.addEventListener('input', draw);
+      list.addEventListener('click', function(e){
+        var f=e.target.closest('[data-fav]'); if(f){ var id=f.dataset.fav; if(fav[id]) delete fav[id]; else fav[id]=1; saveFav(); draw(); var nb=list.querySelector('[data-fav="'+id+'"]'); if(nb) nb.focus(); return; }
+        if(e.target.closest('[data-faq-open]')) closeKT(true);
+      });
+      app.insertBefore(kt, app.firstChild);
+      function openKT(){
+        draw(); kt.hidden=false; document.body.classList.add('kt-open'); window.scrollTo(0,0);
+        try{ history.pushState({kt:1},''); }catch(e){}
+        var t=document.getElementById('gKTTitle'); if(t) t.focus({preventScroll:true});
+      }
+      function closeKT(silent){ if(kt.hidden) return; kt.hidden=true; document.body.classList.remove('kt-open'); }
+      window.__tashKT=openKT;
+      kt.addEventListener('click', function(e){ if(e.target.closest('[data-kt-close]')){ closeKT(); goHomeKT(); } });
+      function goHomeKT(){ var h=fab.querySelector('[data-f="home"]'); if(h && document.body.getAttribute('data-mode')!=='home') h.click(); window.scrollTo(0,0); }
+      window.addEventListener('popstate', function(){ if(!kt.hidden) closeKT(); });
+      tabs.addEventListener('click', function(){ closeKT(); }, true);
+      /* כפתור "קבע בטאץ'" בפעולות המהירות פותח את המרכז (במקום לצאת מהאפליקציה) */
+      document.addEventListener('click', function(e){
+        var a=e.target.closest && e.target.closest('.qa a.qa-i'); if(!a) return;
+        if(a.textContent.indexOf("קבע בטאץ")>-1){ e.preventDefault(); openKT(); }
+      });
+      new MutationObserver(function(){ closeKT(); }).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+      document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.seg')) closeKT(); });
+    }
     /* מספר הבקשות בתוך כותרת העמוד */
     var thc=document.getElementById('topicHead'), cnt=document.getElementById('count');
     if(thc && cnt){ var cc=document.createElement('span'); cc.className='g-th-count'; thc.appendChild(cc);
