@@ -320,12 +320,11 @@
   .faq-t-c{flex:none;min-width:1.8rem;height:1.8rem;border-radius:999px;background:var(--line);display:grid;place-items:center;font-size:.9rem}
   details.faq-t>.faq-g{padding:0 .7rem .7rem}
   .qm{font-size:.95em}
-  .qa-qm{font-size:1.35rem;line-height:1}
   .start-faq{margin:1.2rem 0 .4rem}
   .sf-row{display:flex;flex-direction:column;gap:.5rem}
-  .sf-b{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;font:inherit;font-weight:800;font-size:1.05rem;text-align:start;padding:.95rem 1.1rem;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:52px}
+  .sf-b{display:flex;align-items:center;justify-content:flex-start;gap:.8rem;width:100%;font:inherit;font-weight:800;font-size:1.05rem;text-align:start;padding:.95rem 1.1rem;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:52px}
   .sf-b:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-  .sf-b .qm{font-size:1.3rem}
+  .sf-b .fe-i{flex:none}
   .formdl small{display:block;color:var(--muted);font-size:.88rem;margin-top:.1rem}
   .formdl .dl{margin-inline-start:auto;flex:none;font-weight:700;font-size:.92rem;white-space:nowrap}
   .fsheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,12,.55)}

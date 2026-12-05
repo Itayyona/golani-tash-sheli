@@ -649,14 +649,15 @@ window.__tashBoot = function(data){
     out += '<p class="faq-hint">לוחצים על נושא ונפתחות כל השאלות שלו:</p>';
     topics.forEach(function(t){
       var items = all.filter(function(f){ return f.topic===t; });
-      var ic = ICONS[t] || ICONS[(items[0].cats||[])[0]] || '❓';
+      var c0 = (items[0].cats||[])[0], TI = data.topicIcons||{};
+      var ic = ICONS[t] || TI[t] || TI[c0] || ICONS[c0] || '📌';
       out += '<details class="faq-t"><summary><span class="faq-t-n"><span aria-hidden="true">'+ic+'</span> '+esc(t)+'</span><span class="faq-t-c">'+items.length+'</span></summary><div class="faq-g">'+items.map(faqItem).join('')+'</div></details>';
     });
     return out;
   }
   function faqForTopic(c){
     var items = faqList().filter(function(f){ return Array.isArray(f.cats) && f.cats.indexOf(c)>-1; });
-    return items.length ? '<section class="faq-topic" aria-label="שאלות נפוצות בנושא"><h2 class="grp">שאלות נפוצות <span class="qm" aria-hidden="true">❓</span> <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div></section>' : '';
+    return items.length ? '<section class="faq-topic" aria-label="שאלות נפוצות בנושא"><h2 class="grp">שאלות נפוצות <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div></section>' : '';
   }
   function openFaq(){
     state.faq = true; state.cat = null; state.sec = null; state.needIds = null; state.q = ''; document.getElementById('q').value = '';
@@ -903,6 +904,7 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
 
   /* ---------- פעולות בגישה מהירה (בהשראת אתר המילואים) ---------- */
   var IC = {
+    q:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.7.35-1.2 1-1.2 1.8v.5"/><path d="M12 16.9h.01"/>',
     gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0"/>',
     inbox:'<path d="M4 4h16v12h-5l-1 3h-4l-1-3H4zM8 9h8M8 12h5"/>',
     chat:'<path d="M5 5h14v10H9l-4 4z"/><path d="M9 9.5h6M9 12h4"/>',
@@ -923,7 +925,7 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
     var ql=document.querySelectorAll('#quick a');
     ql.forEach(function(a,i){ var t=a.textContent, ic=t.indexOf('ההטבות')>-1?'gift':(t.indexOf('הבקשות')>-1?'inbox':'route'); items.push('<a class="qa-i" href="'+escA(a.getAttribute('href'))+'" target="_blank" rel="noopener"><span class="qa-c">'+svg(ic)+'</span><span class="qa-t">'+escA(t)+'</span></a>'); });
     items.push('<button type="button" class="qa-i" data-qa="needs"><span class="qa-c">'+svg('chat')+'</span><span class="qa-t">לא בטוח/ה מה לבקש?</span></button>');
-    items.push('<button type="button" class="qa-i" data-qa="faq"><span class="qa-c qa-qm" aria-hidden="true">❓</span><span class="qa-t">שאלות נפוצות</span></button>');
+    items.push('<button type="button" class="qa-i" data-qa="faq"><span class="qa-c">'+svg('q')+'</span><span class="qa-t">שאלות נפוצות</span></button>');
     items.push('<button type="button" class="qa-i" data-qa="help"><span class="qa-c">'+svg('phone')+'</span><span class="qa-t">צריכים עזרה?</span></button>');
     qa.innerHTML='<h2 class="qa-h">פעולות בגישה מהירה</h2><div class="qa-row">'+items.join('')+'</div>';
     qa.querySelectorAll('[data-qa]').forEach(function(b){ b.addEventListener('click', function(){
@@ -1030,8 +1032,8 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
       feats.map(function(f){ return '<li><span class="fe-i">'+svg(f[0])+'</span><span class="fe-t"><b>'+f[1]+'</b><span>'+f[2]+'</span></span></li>'; }).join('')+
       '</ul></section>'+
       '<section class="start-faq" aria-label="שאלות נפוצות"><h2 class="feats-h">יש לך שאלה?</h2>'+
-      '<div class="sf-row"><button type="button" class="sf-b" data-start-faq="סדיר"><span class="sf-t">שאלות נפוצות – חובה</span><span class="qm" aria-hidden="true">❓</span></button>'+
-      '<button type="button" class="sf-b" data-start-faq="קבע"><span class="sf-t">שאלות נפוצות – קבע</span><span class="qm" aria-hidden="true">❓</span></button></div></section>';
+      '<div class="sf-row"><button type="button" class="sf-b" data-start-faq="סדיר"><span class="fe-i">'+svg('q')+'</span><span class="sf-t">שאלות נפוצות – חובה</span></button>'+
+      '<button type="button" class="sf-b" data-start-faq="קבע"><span class="fe-i">'+svg('q')+'</span><span class="sf-t">שאלות נפוצות – קבע</span></button></div></section>';
     wrap.querySelectorAll('[data-start-faq]').forEach(function(b){ b.addEventListener('click', function(){
       if(window.__tashPick) window.__tashPick(b.getAttribute('data-start-faq'));
       if(window.__tashFaq) window.__tashFaq();
@@ -1140,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=e4f986a243')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e4f986a243&t=' + Date.now()); }); })
+  get('data.json?v=369c2e3a5d')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=369c2e3a5d&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
