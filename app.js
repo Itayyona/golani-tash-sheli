@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=f2cb0abe28')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f2cb0abe28&t=' + Date.now()); }); })
+  get('data.json?v=ac00e6de43')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=ac00e6de43&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1183,6 +1183,8 @@ function sanitizeData(d){
     back:'<path d="m9 6 6 6-6 6"/>',
     q:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.7.35-1.2 1-1.2 1.8v.5"/><path d="M12 16.9h.01"/>',
     a11y:'<circle cx="12" cy="4.6" r="1.8"/><path d="M5 8.6l7 1.4 7-1.4M12 10v4.4M12 14.4 9 21M12 14.4l3 6.6"/>',
+    search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     phone:'<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'
   };
   function ic(k){ return S+(G[k]||G.grid)+'</svg>'; }
@@ -1241,17 +1243,52 @@ function sanitizeData(d){
     var ls=document.getElementById('list'); if(ls) new MutationObserver(iconize).observe(ls,{childList:true});
     /* סרגל ניווט תחתון */
     var tabs=document.createElement('nav'); tabs.className='g-tabs'; tabs.setAttribute('aria-label','ניווט ראשי');
-    var T=[['back','חזרה','back'],['home','ראשי','home'],['faq','שאלות','q'],['a11y','נגישות','a11y'],['contact','צור קשר','phone']];
+    var T=[['home','בית','home'],['rights','זכויות','doc'],['search','חיפוש','search'],['updates','עדכונים','bell'],['contact','יצירת קשר','phone']];
     tabs.innerHTML=T.map(function(t){ return '<button type="button" data-g="'+t[0]+'"><span class="g-ic">'+ic(t[2])+'</span><span class="g-lb">'+t[1]+'</span></button>'; }).join('');
     document.body.appendChild(tabs);
     tabs.addEventListener('click', function(e){
       var b=e.target.closest('[data-g]'); if(!b) return; var g=b.dataset.g;
-      if(g==='back'){ var x=fab.querySelector('[data-f="back"]'); if(x) x.click(); }
-      else if(g==='home'){ var h=fab.querySelector('[data-f="home"]'); if(h) h.click(); window.scrollTo(0,0); }
-      else if(g==='faq'){ if(window.__tashFaq) window.__tashFaq(); }
-      else if(g==='a11y'){ var a=document.getElementById('a11yToggle'); window.scrollTo(0,0); if(a){ if(a.getAttribute('aria-expanded')!=='true') a.click(); a.focus(); } }
+      function goHome(){ var h=fab.querySelector('[data-f="home"]'); if(h && document.body.getAttribute('data-mode')!=='home') h.click(); }
+      if(g==='home'){ goHome(); window.scrollTo(0,0); }
+      else if(g==='rights'){ goHome(); var sc=document.querySelector('#topics .topic.sec'); if(sc) sc.click(); window.scrollTo(0,0); }
+      else if(g==='search'){ goHome(); window.scrollTo(0,0); var inp=hero.querySelector('input'); if(inp) setTimeout(function(){ inp.focus(); },60); }
+      else if(g==='updates'){ goHome(); setTimeout(function(){ var bn=document.querySelector('.g-ban'); if(bn){ bn.scrollIntoView({block:'center',behavior:'smooth'}); var t=bn.querySelector('.g-slide'); if(t) t.focus({preventScroll:true}); } },80); }
       else if(g==='contact'){ var c=document.getElementById('contactTitle'); if(c){ c.scrollIntoView({block:'center',behavior:'smooth'}); } }
     });
+    /* באנרים מתחלפים: עדכונים (אם יש) ועוד דברים שימושיים באפליקציה */
+    var ban=document.createElement('section'); ban.className='g-ban'; ban.setAttribute('aria-label','עדכונים ומידע');
+    function buildBan(){
+      var sl=[];
+      document.querySelectorAll('#updates .upd').forEach(function(u){
+        var b=u.querySelector('b'), p=u.querySelector('p');
+        sl.push({c:'s-dark',t:b?b.textContent:'עדכון',x:p?p.textContent:'',img:'signpost',act:'none'});
+      });
+      sl.push({c:'s-dark',t:'שאלות נפוצות',x:'תשובות קצרות לשאלות שחוזרות על עצמן – לחובה ולקבע.',img:'faq',act:'faq'});
+      sl.push({c:'s-beige',t:'לא בטוח/ה מה לבקש?',x:'כתבו במילים שלכם מה קורה, ונמצא את הבקשות שמתאימות.',img:'signpost',act:'needs'});
+      sl.push({c:'s-khaki',t:'צריכים עזרה?',x:'מרכז פרט גולני וסגל הת"ש ביחידה כאן בשבילכם.',img:'phone',act:'help'});
+      ban.innerHTML='<div class="g-ban-track">'+sl.map(function(o,i){
+        return '<button type="button" class="g-slide '+o.c+'" data-act="'+o.act+'" aria-label="'+(i+1)+' מתוך '+sl.length+': '+o.t.replace(/"/g,'&quot;')+'">'+
+          '<span class="g-sl-tx"><b>'+o.t+'</b><span>'+o.x+'</span></span><span class="g-sl-img" style="background-image:url(img/scene-'+o.img+'.svg)" aria-hidden="true"></span></button>';
+      }).join('')+'</div><div class="g-dots">'+sl.map(function(o,i){ return '<button type="button" data-i="'+i+'" aria-label="באנר '+(i+1)+'"></button>'; }).join('')+'</div>';
+      var tr=ban.querySelector('.g-ban-track'), dots=[].slice.call(ban.querySelectorAll('.g-dots button')), idx=0;
+      function mark(){ dots.forEach(function(d,i){ d.setAttribute('aria-current', i===idx?'true':'false'); }); }
+      function go(i){ idx=(i+sl.length)%sl.length; var el=tr.children[idx]; tr.scrollTo({left:el.offsetLeft-tr.offsetLeft - (tr.clientWidth-el.clientWidth)/2, behavior:'smooth'}); mark(); }
+      dots.forEach(function(d){ d.addEventListener('click', function(){ go(+d.dataset.i); }); });
+      tr.addEventListener('scroll', function(){ var w=tr.children[0].clientWidth+12; var i=Math.round(Math.abs(tr.scrollLeft)/w); if(i!==idx){ idx=Math.min(i,sl.length-1); mark(); } }, {passive:true});
+      tr.querySelectorAll('.g-slide').forEach(function(b){ b.addEventListener('click', function(){
+        var a=b.dataset.act, q=document.querySelector('.qa [data-qa="'+a+'"]');
+        if(a==='faq' && window.__tashFaq) window.__tashFaq(); else if(q) q.click();
+      }); });
+      mark();
+      var paused=false; ['pointerdown','focusin','mouseenter'].forEach(function(ev){ ban.addEventListener(ev, function(){ paused=true; }); });
+      var still=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(ban._t) clearInterval(ban._t);
+      if(!still) ban._t=setInterval(function(){ if(!paused && !document.hidden && document.body.getAttribute('data-mode')==='home' && ban.getBoundingClientRect().top<innerHeight) go(idx+1); }, 6000);
+    }
+    var qaNav=document.querySelector('#app .qa');
+    if(qaNav) qaNav.parentNode.insertBefore(ban, qaNav.nextSibling); else app.appendChild(ban);
+    buildBan();
+    var upd=document.getElementById('updates'); if(upd) new MutationObserver(buildBan).observe(upd,{childList:true});
     /* איור לכל עמוד, לפי הנושא */
     var th=document.getElementById('topicHead');
     var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
@@ -1269,9 +1306,8 @@ function sanitizeData(d){
       document.documentElement.classList.toggle('theme-olive', inApp);   /* מסך הפתיחה נשאר בדיוק כמו שהוא */
       document.body.classList.toggle('has-gtabs', inApp);
       tabs.hidden=!inApp;
-      tabs.querySelector('[data-g="back"]').disabled = (m==='home');
       tabs.querySelectorAll('[data-g]').forEach(function(b){ b.removeAttribute('aria-current'); });
-      var cur = m==='home' ? 'home' : (m==='faq' ? 'faq' : null);
+      var cur = m==='home' ? 'home' : (m==='search' ? 'search' : (m==='faq' ? null : 'rights'));
       if(cur) tabs.querySelector('[data-g="'+cur+'"]').setAttribute('aria-current','page');
     }
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode']});

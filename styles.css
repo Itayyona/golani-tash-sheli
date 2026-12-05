@@ -934,3 +934,86 @@ html.hc .g-tabs button{background:#000;color:#fff;border:1px solid #fff;min-heig
 html.hc .g-tabs svg{width:22px;height:22px}
 html.hc body.has-gtabs{padding-bottom:84px}
 html.hc .fab{display:none !important}
+
+/* ===== שפה עיצובית: חום גולני #493C2E · זית #778064 · חאקי #B3A084 · בז' #E9DFCF · שמנת #FAF7F0 ===== */
+html.theme-olive:not(.hc){--bg:#FAF7F0;--ink:#493C2E;--muted:#6f6352;--line:#E9DFCF;--brand:#493C2E;--brand-dark:#3a3024;--accent:#778064;--accent-soft:#E9DFCF;--head:#E9DFCF}
+html.theme-olive:not(.hc) body{background:#FAF7F0 none !important;color:#493C2E}
+/* סרגל עליון חום, נגישות חוזרת לסרגל העליון */
+html.theme-olive:not(.hc) body:not(.at-start) header{background:#493C2E !important;box-shadow:none !important}
+html.theme-olive:not(.hc) body.in-app .seg{background:rgba(250,247,240,.14) !important}
+html.theme-olive:not(.hc) body.in-app .seg button[aria-pressed="true"]{background:#FAF7F0 !important;color:#493C2E !important}
+html.theme-olive:not(.hc) body:not(.at-start) header .top .hbtn{display:inline-flex !important;background:transparent !important;color:#FAF7F0 !important;border:1px solid rgba(250,247,240,.45) !important;box-shadow:none !important}
+/* באנר פתיחה – התמונה נשארת, בגווני חום */
+html.theme-olive:not(.hc) .g-hero{background:#3a3024 !important;box-shadow:none !important;border-radius:26px}
+html.theme-olive:not(.hc) .g-hero .search input{box-shadow:0 2px 10px rgba(0,0,0,.18) !important}
+/* פעולות מהירות – בלי מסגרות וצלליות */
+html.theme-olive:not(.hc) .qa-h,html.theme-olive:not(.hc) .topics-title,html.theme-olive:not(.hc) .feats-h,html.theme-olive:not(.hc) .grp{color:#493C2E !important}
+html.theme-olive:not(.hc) .qa-c{background:#E9DFCF !important;border:0 !important;box-shadow:none !important;color:#5f6750 !important}
+html.theme-olive:not(.hc) .qa-c svg{color:#5f6750}
+html.theme-olive:not(.hc) .qa-t{color:#493C2E !important}
+/* ===== באנרים מתחלפים ===== */
+html.theme-olive:not(.hc) #app > .g-ban{order:4;margin:.4rem -.25rem 1.4rem}
+html.theme-olive:not(.hc) #app > .qa{order:4}
+html.theme-olive:not(.hc) body:not([data-mode="home"]) .g-ban{display:none !important}
+html.theme-olive:not(.hc) #updatesBox{display:none !important}
+html.theme-olive:not(.hc) .g-ban-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+html.theme-olive:not(.hc) .g-ban-track::-webkit-scrollbar{display:none}
+html.theme-olive:not(.hc) .g-slide{flex:0 0 calc(100% - 4px);scroll-snap-align:center;display:grid;grid-template-columns:1fr 118px;align-items:center;gap:.9rem;
+  min-height:132px;padding:1rem 1.1rem;border:0;border-radius:22px;font:inherit;text-align:start;cursor:pointer}
+html.theme-olive:not(.hc) .g-slide b{display:block;font-size:1.2rem;font-weight:800;line-height:1.25;margin-bottom:.3rem}
+html.theme-olive:not(.hc) .g-slide .g-sl-tx > span{display:block;font-size:.93rem;line-height:1.45}
+html.theme-olive:not(.hc) .g-sl-img{height:100px;border-radius:16px;background-color:#FAF7F0;background-size:cover;background-position:50% 70%;background-repeat:no-repeat}
+html.theme-olive:not(.hc) .g-slide.s-dark{background:#493C2E;color:#FAF7F0}
+html.theme-olive:not(.hc) .g-slide.s-beige{background:#E9DFCF;color:#493C2E}
+html.theme-olive:not(.hc) .g-slide.s-khaki{background:#DCCFB8;color:#493C2E}
+html.theme-olive:not(.hc) .g-slide:focus-visible{outline:3px solid #778064;outline-offset:2px}
+html.theme-olive:not(.hc) .g-dots{display:flex;justify-content:center;gap:2px;margin-top:.5rem}
+html.theme-olive:not(.hc) .g-dots button{width:26px;height:22px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+html.theme-olive:not(.hc) .g-dots button::after{content:"";width:8px;height:8px;border-radius:99px;background:#B3A084;transition:width .2s}
+html.theme-olive:not(.hc) .g-dots button[aria-current="true"]::after{width:20px;background:#493C2E}
+/* ===== נושאים: אריחים בגדלים משתנים, עם איור לכל עולם תוכן ===== */
+html.theme-olive:not(.hc) #topics{display:grid !important;grid-template-columns:1fr 1fr;gap:.8rem !important}
+html.theme-olive:not(.hc) #topics .topic,html.theme-olive:not(.hc) #topics .topic[data-scene]{grid-column:span 1;display:flex !important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.55rem;
+  min-height:0 !important;padding:.55rem .55rem .85rem !important;border:0 !important;box-shadow:none !important;background:#F1EADF !important;border-radius:22px !important;text-align:start}
+html.theme-olive:not(.hc) #topics .topic::before{display:none !important}
+html.theme-olive:not(.hc) #topics .topic .ti,html.theme-olive:not(.hc) #topics .topic[data-scene] .ti{width:100% !important;height:92px !important;border-radius:16px !important;background-size:cover !important;background-position:50% 72% !important;box-shadow:none !important}
+html.theme-olive:not(.hc) #topics .topic .tx{display:flex;flex-direction:column;gap:.1rem;padding:0 .35rem}
+html.theme-olive:not(.hc) #topics .topic .tn{font-size:1.02rem !important;font-weight:800 !important;color:#493C2E !important;line-height:1.3}
+html.theme-olive:not(.hc) #topics .topic .tc,html.theme-olive:not(.hc) #topics .topic .ts{font-size:.84rem !important;color:#6f6352 !important;padding:0 .35rem !important}
+html.theme-olive:not(.hc) #topics .topic .tx .tc,html.theme-olive:not(.hc) #topics .topic .tx .ts{padding:0 !important}
+/* שני הנושאים הראשונים – גדולים */
+html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2){grid-column:span 2}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2) .ti{height:136px !important}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2) .tn{font-size:1.2rem !important}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)){grid-column:span 2;flex-direction:row;align-items:center}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)) .ti{width:42% !important;flex:0 0 42%}
+/* מסך ראשי: בקשות ת"ש – כרטיס ראשי גדול; אוכלוסיות – משני */
+html.theme-olive:not(.hc) #topics .topic.sec{grid-column:span 2;min-height:0 !important}
+html.theme-olive:not(.hc) #topics .topic.sec .ts{display:none !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash{background:#493C2E !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .tn{color:#FAF7F0 !important;font-size:1.35rem !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .ti{height:150px !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash){flex-direction:row;align-items:center;padding:.55rem !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash) .ti{width:40% !important;flex:0 0 40%;height:84px !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash) .tn{font-size:1.08rem !important}
+html.theme-olive:not(.hc) #topics .topic:focus-visible{outline:3px solid #778064 !important;outline-offset:3px}
+/* "לא בטוח/ה מה לבקש" ו"צריכים עזרה" – רקע בז' בלי מסגרות */
+html.theme-olive:not(.hc) .needs,html.theme-olive:not(.hc) .help,html.theme-olive:not(.hc) #contactTitle ~ *{box-shadow:none !important}
+html.theme-olive:not(.hc) .needs{background:#E9DFCF !important;border:0 !important;border-radius:22px !important}
+html.theme-olive:not(.hc) section:has(> #contactTitle){background:#E9DFCF !important;border:0 !important;box-shadow:none !important;border-radius:22px !important}
+html.theme-olive:not(.hc) .cta,html.theme-olive:not(.hc) .join,html.theme-olive:not(.hc) .faq-tab[aria-pressed="true"],html.theme-olive:not(.hc) .mq{background:#493C2E !important;border-color:#493C2E !important;color:#FAF7F0 !important}
+/* כותרת עמוד: הנוף בגווני חום */
+html.theme-olive:not(.hc) #topicHead:not([hidden]){background:#3a3024 !important;box-shadow:none !important}
+/* כרטיסי בקשה: נקיים, בלי מסגרות */
+html.theme-olive:not(.hc) .card{border:0 !important;box-shadow:none !important;background:#F1EADF !important;border-radius:20px !important}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:#E9DFCF !important;color:#493C2E !important;border-bottom:3px solid #778064 !important}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"] h3{color:#493C2E !important}
+html.theme-olive:not(.hc) .card-h .chev,html.theme-olive:not(.hc) .card-h svg{color:#5f6750}
+html.theme-olive:not(.hc) .acc-i,html.theme-olive:not(.hc) .fe-i{background:#E9DFCF !important;color:#5f6750 !important;border:0 !important}
+html.theme-olive:not(.hc) .faq-t,html.theme-olive:not(.hc) .faq-intro{box-shadow:none !important;border:0 !important;background:#F1EADF !important}
+/* סרגל ניווט תחתון: בית · זכויות · חיפוש · עדכונים · יצירת קשר */
+html.theme-olive:not(.hc) .g-tabs{background:rgba(250,247,240,.97) !important;border-top:1px solid #E9DFCF !important;box-shadow:none !important}
+html.theme-olive:not(.hc) .g-tabs button{color:#6f6352 !important;font-size:.78rem !important}
+html.theme-olive:not(.hc) .g-tabs button[aria-current="page"]{background:#E9DFCF !important;color:#493C2E !important}
+html.theme-olive:not(.hc) .g-tabs button[aria-current="page"] .g-ic{color:#5f6750}
+html.theme-olive:not(.hc) .g-hi{color:#5f6750}
