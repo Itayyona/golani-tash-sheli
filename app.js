@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=7e20f453df')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=7e20f453df&t=' + Date.now()); }); })
+  get('data.json?v=0dddf72321')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=0dddf72321&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1154,4 +1154,102 @@ function sanitizeData(d){
       // שומרים עותק לפעם הבאה (ברקע, כדי לא לעכב את הפתיחה)
       setTimeout(function(){ try{ if(localStorage.getItem(BK) !== text) localStorage.setItem(BK, text); }catch(e){} }, 3000);
     }).catch(function(e){ console.error(e); clearTimeout(timer); fail(); });
+})();
+
+/* ---------- עיצוב גולני: באנר פתיחה, אייקונים קוויים לנושאים וסרגל ניווט תחתון ---------- */
+(function(){
+  if(!document.documentElement.classList.contains('theme-olive')) return;
+  var S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var G={
+    doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 16h5"/>',
+    coins:'<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/><path d="M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',
+    card:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M15.5 15h2.5"/>',
+    calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    people:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.2c2.6-.3 4.5 1.3 4.9 4.3"/>',
+    home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+    homeheart:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M12 17.6s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7z"/>',
+    bed:'<path d="M3 18V7M3 13h18v5M21 13v-1a3 3 0 0 0-3-3h-7v4"/><circle cx="7" cy="10.5" r="1.8"/>',
+    briefcase:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/>',
+    grid:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+    heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.1 4.1 0 0 1 12 7.6 4.1 4.1 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    car:'<path d="M5 15.5v-4L7 7h10l2 4.5v4"/><rect x="3.5" y="11.5" width="17" height="5" rx="1.5"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/>',
+    receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    bag:'<path d="M6.5 8.5a5.5 5.5 0 0 1 11 0V20h-11z"/><path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8M6.5 13h11"/>',
+    link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    shield:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    medal:'<circle cx="12" cy="15" r="5"/><path d="M8.6 11.2 6 3h4l2 5 2-5h4l-2.6 8.2"/>',
+    hourglass:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+    cap:'<path d="m3 9 9-4 9 4-9 4z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/>',
+    back:'<path d="m9 6 6 6-6 6"/>',
+    q:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.7.35-1.2 1-1.2 1.8v.5"/><path d="M12 16.9h.01"/>',
+    a11y:'<circle cx="12" cy="4.6" r="1.8"/><path d="M5 8.6l7 1.4 7-1.4M12 10v4.4M12 14.4 9 21M12 14.4l3 6.6"/>',
+    phone:'<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'
+  };
+  function ic(k){ return S+(G[k]||G.grid)+'</svg>'; }
+  var MAP=[['איך מגישים','doc'],['בקשות ת"ש וסיוע','doc'],['אוכלוסיות מיוחדות','shield'],['בודד/ה הנכנס','medal'],['תשלומי','card'],['סיוע','coins'],['כלכלי','coins'],['חופש','calendar'],['בודד','people'],
+    ['הלנה','bed'],['דיור','home'],['הקלות','homeheart'],['עבודה','briefcase'],['תחומים','grid'],['היריון','heart'],['נשוי','heart'],['הורות','people'],
+    ['משפחה','people'],['נופש','sun'],['רכב','car'],['נסיע','car'],['בייביסיטר','heart'],['החזר','receipt'],['קרן','receipt'],['מס ושכר','receipt'],
+    ['נקודות','bag'],['אתרים','link'],['אוכלוסיות','shield'],['קיצור','hourglass'],['לימוד','cap'],['שיניים','heart'],['ציוד','bag']];
+  var SEC={tash:'doc',pop:'shield',more:'grid'};
+  function iconize(){
+    document.querySelectorAll('#topics .topic').forEach(function(b){
+      var ti=b.querySelector('.ti'); if(!ti || ti.dataset.g) return;
+      var k=null;
+      if(b.classList.contains('sec')) k=SEC[b.dataset.sec];
+      if(!k){ var n=(b.querySelector('.tn')||b).textContent; for(var i=0;i<MAP.length;i++){ if(n.indexOf(MAP[i][0])>-1){ k=MAP[i][1]; break; } } }
+      ti.innerHTML=ic(k||'grid'); ti.dataset.g='1';
+    });
+    /* גם בכותרת הנושא ובנושאי השאלות הנפוצות – אותם אייקונים קוויים במקום אימוג'י */
+    var spans=[].slice.call(document.querySelectorAll('#topicTitle > span[aria-hidden], .faq-t-n > span[aria-hidden]'));
+    spans.forEach(function(sp){
+      if(sp.dataset.g) return;
+      if(sp.textContent.indexOf('❓')>-1) return;
+      var n=(sp.parentNode.textContent||''), k=null;
+      for(var i=0;i<MAP.length;i++){ if(n.indexOf(MAP[i][0])>-1){ k=MAP[i][1]; break; } }
+      if(!k && /בקשות ת"ש וסיוע/.test(n)) k='doc';
+      sp.innerHTML=ic(k||'grid'); sp.dataset.g='1'; sp.classList.add('g-hi');
+    });
+  }
+  function init(){
+    var app=document.getElementById('app'), topics=document.getElementById('topics'), search=document.querySelector('#app .search');
+    var fab=document.querySelector('.fab');
+    if(!app || !topics || !search || !fab || !window.__tashPick){ return setTimeout(init, 120); }
+    /* באנר הפתיחה של המסך הראשי */
+    var hero=document.createElement('section'); hero.className='g-hero'; hero.setAttribute('aria-label','חיפוש');
+    var logo=document.querySelector('header .brand .logo');
+    hero.innerHTML='<span class="g-branch" aria-hidden="true"></span>'+(logo?'<img class="g-logo" src="'+logo.getAttribute('src')+'" alt="">':'')+
+      '<p class="g-kicker">גולני – הת"ש שלי</p><h2 class="g-title">מה תרצו לדעת היום?</h2>';
+    app.insertBefore(hero, search); hero.appendChild(search);
+    /* אייקונים קוויים */
+    iconize(); new MutationObserver(iconize).observe(topics,{childList:true,subtree:false});
+    var tt=document.getElementById('topicTitle'); if(tt) new MutationObserver(iconize).observe(tt,{childList:true,subtree:true,characterData:true});
+    var ls=document.getElementById('list'); if(ls) new MutationObserver(iconize).observe(ls,{childList:true});
+    /* סרגל ניווט תחתון */
+    var tabs=document.createElement('nav'); tabs.className='g-tabs'; tabs.setAttribute('aria-label','ניווט ראשי');
+    var T=[['back','חזרה','back'],['home','ראשי','home'],['faq','שאלות','q'],['a11y','נגישות','a11y'],['contact','צור קשר','phone']];
+    tabs.innerHTML=T.map(function(t){ return '<button type="button" data-g="'+t[0]+'"><span class="g-ic">'+ic(t[2])+'</span><span class="g-lb">'+t[1]+'</span></button>'; }).join('');
+    document.body.appendChild(tabs);
+    tabs.addEventListener('click', function(e){
+      var b=e.target.closest('[data-g]'); if(!b) return; var g=b.dataset.g;
+      if(g==='back'){ var x=fab.querySelector('[data-f="back"]'); if(x) x.click(); }
+      else if(g==='home'){ var h=fab.querySelector('[data-f="home"]'); if(h) h.click(); window.scrollTo(0,0); }
+      else if(g==='faq'){ if(window.__tashFaq) window.__tashFaq(); }
+      else if(g==='a11y'){ var a=document.getElementById('a11yToggle'); window.scrollTo(0,0); if(a){ if(a.getAttribute('aria-expanded')!=='true') a.click(); a.focus(); } }
+      else if(g==='contact'){ var c=document.getElementById('contactTitle'); if(c){ c.scrollIntoView({block:'center',behavior:'smooth'}); } }
+    });
+    function sync(){
+      var m=document.body.getAttribute('data-mode')||'home', inApp=!app.hidden;
+      document.body.classList.toggle('has-gtabs', inApp);
+      tabs.hidden=!inApp;
+      tabs.querySelector('[data-g="back"]').disabled = (m==='home');
+      tabs.querySelectorAll('[data-g]').forEach(function(b){ b.removeAttribute('aria-current'); });
+      var cur = m==='home' ? 'home' : (m==='faq' ? 'faq' : null);
+      if(cur) tabs.querySelector('[data-g="'+cur+'"]').setAttribute('aria-current','page');
+    }
+    new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+    new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['hidden']});
+    sync();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
