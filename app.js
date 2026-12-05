@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=a11831cc48')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=a11831cc48&t=' + Date.now()); }); })
+  get('data.json?v=4512d1b544')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4512d1b544&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1239,11 +1239,14 @@ function sanitizeData(d){
     });
     /* איור לכל עמוד, לפי הנושא */
     var th=document.getElementById('topicHead');
-    var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
-             [/הלנה|דיור|רכב|נסיע|הקלות/,'path'],[/חופש|נופש|עבודה|תחומים|אתרים|נוספ/,'pines'],[/בקשות ת"ש/,'photo']];
+    var SCN=[[/שאלות נפוצות/,'faq'],[/איך מגישים/,'howto'],[/בייביסיטר|רגשי/,'bear'],[/היריון|לידה/,'baby'],[/החזר הוצאות/,'refund'],
+             [/מס ושכר/,'tax'],[/נקודות|ציוד/,'gear'],[/נופש/,'camp'],[/רכב/,'car'],[/אתרים/,'phone'],[/היתר עבודה|עבודה ושונות/,'work'],
+             [/הלנה מטעמי/,'night'],[/בודד/,'lone'],[/זכאי\/ת סיוע|אוכלוסיות/,'wreath'],[/תשלומי משפחה/,'family_pay'],
+             [/מצב משפחתי|נשוי/,'rings'],[/משפחה|הורות|תשמ"ש/,'family'],[/סיוע כלכלי/,'finance'],[/הלנה|דיור/,'housing'],[/הקלות/,'ease'],
+             [/חופש/,'leave'],[/בקשות ת"ש וסיוע/,'photo'],[/תחומים/,'signpost']];
     function pickScene(){
       if(!th) return;
-      var t=(document.getElementById('topicTitle')||{}).textContent||'', k='path';
+      var t=(document.getElementById('topicTitle')||{}).textContent||'', k='signpost';
       for(var i=0;i<SCN.length;i++){ if(SCN[i][0].test(t)){ k=SCN[i][1]; break; } }
       if(th.dataset.scene!==k) th.dataset.scene=k;
     }
