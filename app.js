@@ -399,7 +399,6 @@ window.__tashBoot = function(data){
     }
   }
   function cardHTMLRaw(r){
-    GLUSED = {};
     var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
     var h = '<article class="card">'+
       '<button class="card-h" aria-expanded="false" aria-controls="b-'+id+'" id="h-'+id+'">'+
@@ -426,9 +425,9 @@ window.__tashBoot = function(data){
           }).join('')+'</ul></div></section>';
     }
     if(TTS) h += '<div class="ttsbar"><button type="button" class="small-btn tts" data-tts="'+id+'" aria-pressed="false"><span aria-hidden="true">🔊</span> הקראה</button></div>';
-    if(r.summary) h += '<p class="callout"><b class="k">הסבר על הבקשה</b>'+gl(hl(r.summary))+'</p>';
+    if(r.summary) h += '<p class="callout"><b class="k">הסבר על הבקשה</b>'+hl(r.summary)+'</p>';
     if(hasDocs(r)) h += '<div class="copybar"><button class="copy-top" data-copy="'+id+'"><span aria-hidden="true">📋</span> העתקת רשימת האישורים להודעה</button></div>';
-    if(r.eligibility && r.eligibility.length) h += '<section class="sec">'+(r.eligTitle ? '<h3 class="plain-h">'+esc(r.eligTitle)+'</h3>' : secH(++sn,'מה צריך כדי לעמוד בבקשה ולהגיש אותה'))+'<ul class="crit">'+r.eligibility.map(function(x){ return gl(critItem(x)); }).join('')+'</ul></section>';
+    if(r.eligibility && r.eligibility.length) h += '<section class="sec">'+(r.eligTitle ? '<h3 class="plain-h">'+esc(r.eligTitle)+'</h3>' : secH(++sn,'מה צריך כדי לעמוד בבקשה ולהגיש אותה'))+'<ul class="crit">'+r.eligibility.map(critItem).join('')+'</ul></section>';
     h += calcHTML(r);
     if(r.tables && r.tables.groups){
       h += '<section class="sec"><h3 class="plain-h">'+esc(r.tables.title)+'</h3>'+(r.tables.note?'<p class="tbl-note">'+hl(r.tables.note)+'</p>':'')+
@@ -477,8 +476,11 @@ window.__tashBoot = function(data){
     }
     if(r.submitTo || (r.steps && r.steps.length) || r.processingTime || r.validity){
       h += '<section class="sec">'+secH(++sn,'למי מגישים ואיך');
-      if(r.submitTo) h += '<p class="howto">'+gl(boldOpen(hl(r.submitTo)))+'</p>';
-      if(/30 ימים/.test(r.processingTime||'')) h += '<p class="icsrow"><button type="button" class="small-btn" data-ics="'+id+'"><span aria-hidden="true">📅</span> תזכורת ביומן – 3 ימים לפני שנגמרים 30 הימים</button><span class="ics-n" id="ics-'+id+'" aria-live="polite"></span></p>';
+      if(r.submitTo) h += '<p class="howto">'+boldOpen(hl(r.submitTo))+'</p>';
+      if(/30 ימים/.test(r.processingTime||'')) h += '<div class="icsrow"><b class="ics-h">📅 תזכורת ביומן להעלאת האישורים</b>'+
+        '<p class="ics-t">יש 30 ימים להעלות את האישורים, <b>מהיום שחתמת על הצהרת פתיחת הבקשה</b>. התזכורת תקפוץ 3 ימים לפני שהזמן נגמר.</p>'+
+        '<label for="icsd-'+id+'">מתי חתמת על הצהרת פתיחת הבקשה?</label><input type="date" id="icsd-'+id+'" value="'+todayISO()+'">'+
+        '<button type="button" class="small-btn" data-ics="'+id+'">הוספת תזכורת ליומן</button><span class="ics-n" id="ics-'+id+'" aria-live="polite"></span></div>';
       if(r.steps && r.steps.length) h += '<ol class="crit">'+r.steps.map(critItem).join('')+'</ol>';
       if(r.processingTime || r.validity){
         h += '<div class="facts">'+
@@ -562,35 +564,6 @@ window.__tashBoot = function(data){
     ask();
   }
 
-  // ---- מילון קיצורים: לחיצה על קיצור מציגה הסבר קצר ----
-  var GLOSS = (Array.isArray(data.glossary)?data.glossary:[]).filter(function(g){ return g && g.t && g.d; })
-    .sort(function(a,b){ return b.t.length - a.t.length; });
-  var GLUSED = {};   // כל קיצור מוסבר פעם אחת בכל בקשה
-  function reEsc(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
-  function gl(html){
-    if(!GLOSS.length) return html;
-    GLOSS.forEach(function(g){
-      var key = esc(g.t); if(GLUSED[key]) return;
-      var re = new RegExp('(^|[\\s(>])([הבלוכמש]{0,2})('+reEsc(key)+')'), m = re.exec(html);
-      if(!m) return;
-      var at = m.index + m[1].length, before = html.slice(0, at);
-      if(before.lastIndexOf('<') > before.lastIndexOf('>')) return;
-      if((before.match(/<span class="glw">/g)||[]).length > (before.match(/<!--glw-->/g)||[]).length) return;
-      GLUSED[key] = 1;
-      var word = m[2] + m[3];
-      html = before + '<span class="glw"><button type="button" class="gl" aria-expanded="false">'+word+'</button><span class="gl-tip" role="note" hidden>'+esc(g.d)+'</span></span><!--glw-->' + html.slice(at + word.length);
-    });
-    return html;
-  }
-  document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('button.gl');
-    document.querySelectorAll('button.gl[aria-expanded="true"]').forEach(function(o){ if(o!==b){ o.setAttribute('aria-expanded','false'); o.nextElementSibling.hidden = true; } });
-    if(!b) return;
-    e.preventDefault(); e.stopPropagation();
-    var open = b.getAttribute('aria-expanded')!=='true';
-    b.setAttribute('aria-expanded', String(open)); b.nextElementSibling.hidden = !open;
-  }, true);
-
   // ---- סינון לפי דרך ההגשה ----
   var RF = [
     {k:'', t:'הכול'},
@@ -632,14 +605,18 @@ window.__tashBoot = function(data){
   });
 
   // ---- תזכורת ביומן (קובץ ics – נשמר רק ביומן בטלפון) ----
+  function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function icsDate(d){ return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2); }
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-ics]'); if(!b) return;
     var r = byId(b.getAttribute('data-ics')); if(!r) return;
-    var d = new Date(); d.setDate(d.getDate()+27); var d2 = new Date(d); d2.setDate(d2.getDate()+1);
+    var inp = document.getElementById('icsd-'+r.id), base = inp && inp.value ? new Date(inp.value+'T12:00:00') : new Date();
+    if(isNaN(base)) base = new Date();
+    var d = new Date(base); d.setDate(d.getDate()+27); var d2 = new Date(d); d2.setDate(d2.getDate()+1);
+    var end30 = new Date(base); end30.setDate(end30.getDate()+30);
     var icsEsc = function(t){ return String(t).replace(/([\\,;])/g,'\\$1').replace(/\n/g,'\\n'); };
     var title = icsEsc('להעלות אישורים – '+r.title);
-    var desc = icsEsc('בעוד 3 ימים נגמרים 30 הימים להעלאת האישורים לבקשה "'+r.title+'". (תזכורת מהת"ש שלי)');
+    var desc = icsEsc('ב-'+end30.toLocaleDateString('he-IL')+' נגמרים 30 הימים (מיום החתימה על הצהרת פתיחת הבקשה) להעלאת האישורים לבקשה "'+r.title+'". (תזכורת מהת"ש שלי)');
     var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//hatash-sheli//he','BEGIN:VEVENT',
       'UID:'+Date.now()+'-'+r.id+'@hatash-sheli','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
       'DTSTART;VALUE=DATE:'+icsDate(d),'DTEND;VALUE=DATE:'+icsDate(d2),'SUMMARY:'+title,'DESCRIPTION:'+desc,
@@ -647,7 +624,7 @@ window.__tashBoot = function(data){
     var url = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
     var a = document.createElement('a'); a.href = url; a.download = 'תזכורת-אישורים.ics'; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
-    var n = document.getElementById('ics-'+r.id); if(n) n.textContent = 'נוצרה תזכורת ל-'+d.toLocaleDateString('he-IL')+' – פותחים את הקובץ ומוסיפים ליומן.';
+    var n = document.getElementById('ics-'+r.id); if(n) n.textContent = 'נוצרה תזכורת ל-'+d.toLocaleDateString('he-IL')+' (30 הימים נגמרים ב-'+end30.toLocaleDateString('he-IL')+'). פותחים את הקובץ ומוסיפים ליומן.';
   });
 
   // ---- מחשבון ----
