@@ -1030,7 +1030,7 @@ html.theme-olive:not(.hc) .g-hi{color:#5f6750}
 :root{--g-brown:#493C2E;--g-brown2:#6B513B;--g-khaki:#C7B69D;--g-beige:#E9DFCF;--g-cream:#FAF8F3;--g-beige-lt:#F1EBE1;
   --g-olive:#38452B;--g-olive-soft:#929779;--g-purple:#705680;--g-purple-bg:#F2EAF5}
 html.theme-olive:not(.hc){--bg:var(--g-cream);--ink:var(--g-brown);--muted:var(--g-brown2);--line:var(--g-beige);--brand:var(--g-brown);--accent:var(--g-olive);--accent-soft:var(--g-beige-lt);--head:var(--g-beige)}
-html.theme-olive:not(.hc) body{background:var(--g-cream) none !important}
+html.theme-olive:not(.hc) body{background:#efe2c6 url(img/i-95100a5a4d.webp) center top/100% auto repeat-y !important}
 /* בלי משיכות מכחול חוזרות מתחת לכותרות */
 html.theme-olive:not(.hc) .topics-title,html.theme-olive:not(.hc) .feats-h,html.theme-olive:not(.hc) .grp{background:none !important;padding-bottom:.2rem !important}
 html.theme-olive:not(.hc) .grp{color:var(--g-brown2) !important;border-bottom:1px solid var(--g-beige) !important;padding-bottom:.4rem !important}
@@ -1057,7 +1057,7 @@ html.theme-olive:not(.hc) #topicHead .g-th-count:empty{display:none}
 html.theme-olive:not(.hc) #topicHead:not([hidden]) ~ #count{display:none !important}
 
 /* ===== אריחי נושאים: מסגרת אחידה, איור, כותרת קריאה וחץ שמראה שאפשר ללחוץ ===== */
-html.theme-olive:not(.hc) #topics .topic,html.theme-olive:not(.hc) #topics .topic[data-scene]{background:var(--g-beige-lt) !important;border:1px solid var(--g-beige) !important;border-radius:22px !important;padding:.55rem .55rem 2.6rem !important;position:relative}
+html.theme-olive:not(.hc) #topics .topic,html.theme-olive:not(.hc) #topics .topic[data-scene]{background:var(--g-cream) !important;border:1px solid #E2D5BF !important;border-radius:22px !important;padding:.55rem .55rem 2.6rem !important;position:relative}
 html.theme-olive:not(.hc) #topics .topic .ti,html.theme-olive:not(.hc) #topics .topic[data-scene] .ti{background-color:var(--g-beige) !important;border-radius:16px !important}
 html.theme-olive:not(.hc) #topics .topic .tn{color:var(--g-brown) !important;font-size:1.08rem !important}
 html.theme-olive:not(.hc) #topics .topic .tc,html.theme-olive:not(.hc) #topics .topic .ts{position:absolute !important;bottom:.85rem;inset-inline-start:.9rem;color:var(--g-brown2) !important;font-size:.88rem !important;padding:0 !important}
@@ -1076,7 +1076,7 @@ html.theme-olive:not(.hc) #topics .topic.sec-tash::after{border-color:var(--g-cr
 html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash)::after{bottom:50%;margin-bottom:-.3rem}
 
 /* ===== כרטיסי בקשה ===== */
-html.theme-olive:not(.hc) .card{background:#fff !important;border:1px solid var(--g-beige) !important;border-radius:22px !important;box-shadow:none !important}
+html.theme-olive:not(.hc) .card{background:var(--g-cream) !important;border:1px solid #E2D5BF !important;border-radius:22px !important;box-shadow:none !important}
 html.theme-olive:not(.hc) .card-h{padding:1.05rem 1.1rem .9rem !important}
 html.theme-olive:not(.hc) .card-h h3{color:var(--g-brown) !important;font-size:1.18rem !important}
 html.theme-olive:not(.hc) .card-h .subt{color:var(--g-brown2) !important}
@@ -1112,7 +1112,7 @@ html.theme-olive:not(.hc) .qa-c{background:var(--g-beige-lt) !important;border:1
 html.theme-olive:not(.hc) .qa-c svg{color:var(--g-brown2) !important}
 html.theme-olive:not(.hc) .g-slide.s-dark{background:var(--g-brown) !important}
 html.theme-olive:not(.hc) .g-slide.s-beige{background:var(--g-beige) !important}
-html.theme-olive:not(.hc) .g-slide.s-khaki{background:var(--g-beige-lt) !important;box-shadow:inset 0 0 0 1px var(--g-beige)}
-html.theme-olive:not(.hc) .needs,html.theme-olive:not(.hc) section:has(> #contactTitle){background:var(--g-beige-lt) !important;border:1px solid var(--g-beige) !important}
+html.theme-olive:not(.hc) .g-slide.s-khaki{background:var(--g-cream) !important;box-shadow:inset 0 0 0 1px #E2D5BF}
+html.theme-olive:not(.hc) .needs,html.theme-olive:not(.hc) section:has(> #contactTitle){background:var(--g-cream) !important;border:1px solid #E2D5BF !important}
 html.theme-olive:not(.hc) .g-tabs button[aria-current="page"]{background:var(--g-olive) !important;color:var(--g-cream) !important}
 html.theme-olive:not(.hc) .g-tabs button[aria-current="page"] .g-ic{color:var(--g-cream) !important}
