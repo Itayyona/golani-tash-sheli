@@ -1025,3 +1025,94 @@ html.theme-olive:not(.hc) .g-tabs button{color:#6f6352 !important;font-size:.78r
 html.theme-olive:not(.hc) .g-tabs button[aria-current="page"]{background:#E9DFCF !important;color:#493C2E !important}
 html.theme-olive:not(.hc) .g-tabs button[aria-current="page"] .g-ic{color:#5f6750}
 html.theme-olive:not(.hc) .g-hi{color:#5f6750}
+
+/* ===== פלטת צבעים מרכזית (מקום אחד לעדכון) ===== */
+:root{--g-brown:#493C2E;--g-brown2:#6B513B;--g-khaki:#C7B69D;--g-beige:#E9DFCF;--g-cream:#FAF8F3;--g-beige-lt:#F1EBE1;
+  --g-olive:#38452B;--g-olive-soft:#929779;--g-purple:#705680;--g-purple-bg:#F2EAF5}
+html.theme-olive:not(.hc){--bg:var(--g-cream);--ink:var(--g-brown);--muted:var(--g-brown2);--line:var(--g-beige);--brand:var(--g-brown);--accent:var(--g-olive);--accent-soft:var(--g-beige-lt);--head:var(--g-beige)}
+html.theme-olive:not(.hc) body{background:var(--g-cream) none !important}
+/* בלי משיכות מכחול חוזרות מתחת לכותרות */
+html.theme-olive:not(.hc) .topics-title,html.theme-olive:not(.hc) .feats-h,html.theme-olive:not(.hc) .grp{background:none !important;padding-bottom:.2rem !important}
+html.theme-olive:not(.hc) .grp{color:var(--g-brown2) !important;border-bottom:1px solid var(--g-beige) !important;padding-bottom:.4rem !important}
+
+/* ===== סרגל עליון ===== */
+html.theme-olive:not(.hc) body:not(.at-start) header{background:var(--g-brown) !important}
+html.theme-olive:not(.hc) body:not(.at-start) header .top{gap:.6rem;align-items:center;min-height:60px}
+html.theme-olive:not(.hc) body:not(.at-start) .bar-name{color:var(--g-cream) !important;font-size:1.7rem !important}
+html.theme-olive:not(.hc) body:not(.at-start) header .brand .logo{width:34px !important;height:34px !important}
+html.theme-olive:not(.hc) body.in-app .seg{height:40px;padding:3px !important;border-radius:999px !important;background:rgba(250,248,243,.12) !important;border:1px solid rgba(250,248,243,.22) !important;display:inline-flex;align-items:stretch}
+html.theme-olive:not(.hc) body.in-app .seg button{min-height:0 !important;height:100%;padding:0 1rem !important;border-radius:999px !important;font-weight:800 !important;font-size:.95rem !important;color:rgba(250,248,243,.85) !important;background:transparent !important}
+html.theme-olive:not(.hc) body.in-app .seg button[aria-pressed="true"]{background:var(--g-cream) !important;color:var(--g-brown) !important;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+html.theme-olive:not(.hc) body:not(.at-start) header .top .hbtn{height:40px;min-height:0 !important;padding:0 .8rem !important;border-radius:12px !important;font-weight:800;display:inline-flex !important;align-items:center}
+
+/* ===== כותרות עמוד: כרטיס חום, מסלול ניווט, כותרת, קו מפריד ומספר הבקשות ===== */
+html.theme-olive:not(.hc) #topicHead:not([hidden]){background:var(--g-brown) !important;min-height:0 !important;padding:1rem 1.2rem 1rem !important;justify-content:flex-start !important;border-radius:24px !important;box-shadow:none !important}
+html.theme-olive:not(.hc) #topicHead:not([hidden])::before,html.theme-olive:not(.hc) #topicHead:not([hidden])::after{display:none !important}
+html.theme-olive:not(.hc) #topicHead .crumbs{position:static !important;order:-1;background:none !important;box-shadow:none !important;padding:0 !important;margin:0 0 .35rem !important;font-size:.88rem}
+html.theme-olive:not(.hc) #topicHead .crumbs button,html.theme-olive:not(.hc) #topicHead .crumbs span{color:rgba(250,248,243,.78) !important;text-decoration-color:rgba(250,248,243,.4) !important;font-weight:600 !important}
+html.theme-olive:not(.hc) #topicHead h2{position:relative;color:var(--g-cream) !important;font-size:2.1rem !important;line-height:1.1;text-shadow:none !important;padding-inline-end:58px !important;margin:0 !important}
+html.theme-olive:not(.hc) #topicHead h2 .g-hi{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);width:46px !important;height:46px !important;color:var(--g-khaki) !important;margin:0 !important}
+html.theme-olive:not(.hc) #topicHead .g-th-count{display:block;margin-top:.85rem;padding-top:.65rem;border-top:1px solid rgba(199,182,157,.45);color:rgba(250,248,243,.82);font-size:.92rem;font-weight:600}
+html.theme-olive:not(.hc) #topicHead .g-th-count:empty{display:none}
+html.theme-olive:not(.hc) #topicHead:not([hidden]) ~ #count{display:none !important}
+
+/* ===== אריחי נושאים: מסגרת אחידה, איור, כותרת קריאה וחץ שמראה שאפשר ללחוץ ===== */
+html.theme-olive:not(.hc) #topics .topic,html.theme-olive:not(.hc) #topics .topic[data-scene]{background:var(--g-beige-lt) !important;border:1px solid var(--g-beige) !important;border-radius:22px !important;padding:.55rem .55rem 2.6rem !important;position:relative}
+html.theme-olive:not(.hc) #topics .topic .ti,html.theme-olive:not(.hc) #topics .topic[data-scene] .ti{background-color:var(--g-beige) !important;border-radius:16px !important}
+html.theme-olive:not(.hc) #topics .topic .tn{color:var(--g-brown) !important;font-size:1.08rem !important}
+html.theme-olive:not(.hc) #topics .topic .tc,html.theme-olive:not(.hc) #topics .topic .ts{position:absolute !important;bottom:.85rem;inset-inline-start:.9rem;color:var(--g-brown2) !important;font-size:.88rem !important;padding:0 !important}
+html.theme-olive:not(.hc) #topics .topic .tx .tc,html.theme-olive:not(.hc) #topics .topic .tx .ts{position:absolute !important}
+html.theme-olive:not(.hc) #topics .topic::after{content:"";position:absolute;bottom:1.05rem;inset-inline-end:1.1rem;width:.55rem;height:.55rem;border-top:2.2px solid var(--g-brown2);border-left:2.2px solid var(--g-brown2);transform:rotate(-45deg)}
+html.theme-olive:not(.hc) #topics .topic:hover{border-color:var(--g-khaki) !important}
+html.theme-olive:not(.hc) #topics .topic:focus-visible{outline:3px solid var(--g-olive) !important;outline-offset:3px}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)){padding-bottom:.55rem !important}
+html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)) .tc{position:static !important;padding:0 .35rem !important}
+/* מסך ראשי */
+html.theme-olive:not(.hc) #topics .topic.sec{padding-bottom:.55rem !important}
+html.theme-olive:not(.hc) #topics .topic.sec .tc{display:none !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash{background:var(--g-brown) !important;border-color:var(--g-brown) !important;padding-bottom:1rem !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .tn{color:var(--g-cream) !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash::after{border-color:var(--g-cream)}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash)::after{bottom:50%;margin-bottom:-.3rem}
+
+/* ===== כרטיסי בקשה ===== */
+html.theme-olive:not(.hc) .card{background:#fff !important;border:1px solid var(--g-beige) !important;border-radius:22px !important;box-shadow:none !important}
+html.theme-olive:not(.hc) .card-h{padding:1.05rem 1.1rem .9rem !important}
+html.theme-olive:not(.hc) .card-h h3{color:var(--g-brown) !important;font-size:1.18rem !important}
+html.theme-olive:not(.hc) .card-h .subt{color:var(--g-brown2) !important}
+html.theme-olive:not(.hc) .card-h .chev{display:none !important}
+html.theme-olive:not(.hc) .card-h .t{width:100%}
+html.theme-olive:not(.hc) .card-h .t::after{content:"לכל פרטי הבקשה  ⌄";display:block;margin-top:.85rem;padding-top:.7rem;border-top:1px solid var(--g-beige);text-align:center;font-weight:800;color:var(--g-brown2);font-size:.95rem}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"סגירת הפרטים  ⌃"}
+html.theme-olive:not(.hc) .card-h[aria-expanded="true"]{background:var(--g-beige-lt) !important;border-bottom:3px solid var(--g-olive) !important}
+html.theme-olive:not(.hc) .card .tag{background:var(--g-beige-lt) !important;color:var(--g-brown) !important;border:0 !important;padding:.2rem .7rem !important;font-weight:700}
+html.theme-olive:not(.hc) .card .tag.self{background:#E4E7DA !important;color:var(--g-olive) !important}
+html.theme-olive:not(.hc) .card .lede{color:var(--g-brown2) !important}
+html.theme-olive:not(.hc) .cta{background:var(--g-brown) !important;border-color:var(--g-brown) !important;color:var(--g-cream) !important;border-radius:16px !important;font-weight:800 !important;min-height:52px}
+html.theme-olive:not(.hc) .cta.sec{background:transparent !important;color:var(--g-brown) !important;border:2px solid var(--g-brown) !important}
+html.theme-olive:not(.hc) .acc-i,html.theme-olive:not(.hc) .fe-i{background:var(--g-beige-lt) !important;color:var(--g-brown2) !important}
+
+/* ===== הערות על אופן ההגשה – סגול, מודגש כולו, פס בצד ימין ואייקון ===== */
+html.theme-olive:not(.hc) .route,html.theme-v2:not(.hc) .route{display:grid !important;grid-template-columns:24px 1fr;gap:.55rem;align-items:start;margin-top:.7rem !important;
+  background:var(--g-purple-bg) !important;color:var(--g-purple) !important;border:0 !important;border-inline-start:5px solid var(--g-purple) !important;border-radius:12px !important;
+  padding:.75rem .85rem !important;font-size:1rem !important;font-weight:800 !important;line-height:1.55}
+html.theme-olive:not(.hc) .route *,html.theme-olive:not(.hc) .route b{color:var(--g-purple) !important;font-weight:800 !important}
+html.theme-olive:not(.hc) .route .g-ri{display:grid;place-items:center;width:24px;height:24px;margin-top:.05rem}
+html.theme-olive:not(.hc) .route .g-ri svg{width:22px;height:22px;color:var(--g-purple)}
+html.theme-olive:not(.hc) .route-again{margin:.8rem 0 !important}
+html.theme-olive:not(.hc) .howbox{background:var(--g-purple-bg) !important;border:0 !important;border-inline-start:5px solid var(--g-purple) !important;border-radius:14px !important;color:var(--g-purple) !important}
+html.theme-olive:not(.hc) .howbox *{color:var(--g-purple) !important;font-weight:800 !important}
+html.theme-olive:not(.hc) .howbox a{text-decoration:underline}
+html.theme-olive:not(.hc) .hb-opt,html.theme-olive:not(.hc) .hb-centers li{background:#FBF8FC !important;border:1px solid #E2D3EA !important}
+html.theme-olive:not(.hc) .hb-n{background:var(--g-purple) !important;color:#fff !important}
+html.theme-olive:not(.hc) .howbox .hb-n{color:#fff !important}
+
+/* ===== מסך ראשי, באנרים וסרגל תחתון ===== */
+html.theme-olive:not(.hc) .qa-c{background:var(--g-beige-lt) !important;border:1px solid var(--g-beige) !important}
+html.theme-olive:not(.hc) .qa-c svg{color:var(--g-brown2) !important}
+html.theme-olive:not(.hc) .g-slide.s-dark{background:var(--g-brown) !important}
+html.theme-olive:not(.hc) .g-slide.s-beige{background:var(--g-beige) !important}
+html.theme-olive:not(.hc) .g-slide.s-khaki{background:var(--g-beige-lt) !important;box-shadow:inset 0 0 0 1px var(--g-beige)}
+html.theme-olive:not(.hc) .needs,html.theme-olive:not(.hc) section:has(> #contactTitle){background:var(--g-beige-lt) !important;border:1px solid var(--g-beige) !important}
+html.theme-olive:not(.hc) .g-tabs button[aria-current="page"]{background:var(--g-olive) !important;color:var(--g-cream) !important}
+html.theme-olive:not(.hc) .g-tabs button[aria-current="page"] .g-ic{color:var(--g-cream) !important}

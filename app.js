@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=55cb7d59e7')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=55cb7d59e7&t=' + Date.now()); }); })
+  get('data.json?v=2323681f0f')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=2323681f0f&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1185,6 +1185,11 @@ function sanitizeData(d){
     a11y:'<circle cx="12" cy="4.6" r="1.8"/><path d="M5 8.6l7 1.4 7-1.4M12 10v4.4M12 14.4 9 21M12 14.4l3 6.6"/>',
     search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    check:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>',
+    info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    pin:'<path d="M12 21s-6-5.5-6-10.5a6 6 0 0 1 12 0C18 15.5 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+    monitor:'<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    sign:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 16.5 1.5-1 4-4-1.2-1.2-4 4z"/>',
     phone:'<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'
   };
   function ic(k){ return S+(G[k]||G.grid)+'</svg>'; }
@@ -1207,8 +1212,22 @@ function sanitizeData(d){
       b.dataset.scene=k;
     });
   }
+  /* הערות על אופן ההגשה: אייקון קווי לפי סוג ההנחיה במקום האימוג'י (הנוסח נשאר כמו שהוא) */
+  var RI={'r-self':'monitor','r-kself':'monitor','r-open':'sign','r-staff':'people','r-auto':'check','r-info':'info','r-other':'pin'};
+  function routeIcons(){
+    document.querySelectorAll('.route:not([data-gi])').forEach(function(el){
+      el.dataset.gi='1'; var k='info';
+      for(var c in RI){ if(el.classList.contains(c)){ k=RI[c]; break; } }
+      var f=el.firstChild;
+      if(f && f.nodeType===3){ f.nodeValue=f.nodeValue.replace(/^[^\u0590-\u05FFA-Za-z0-9<]+/,''); if(!f.nodeValue) el.removeChild(f); }
+      var tx=document.createElement('span'); tx.className='g-rt';
+      while(el.firstChild) tx.appendChild(el.firstChild);
+      var ic=document.createElement('span'); ic.className='g-ri'; ic.setAttribute('aria-hidden','true'); ic.innerHTML=S+G[k]+'</svg>';
+      el.appendChild(ic); el.appendChild(tx);
+    });
+  }
   function iconize(){
-    thumbs();
+    thumbs(); routeIcons();
     document.querySelectorAll('#topics .topic').forEach(function(b){
       var ti=b.querySelector('.ti'); if(!ti || ti.dataset.g) return;
       var k=null;
@@ -1240,7 +1259,8 @@ function sanitizeData(d){
     /* אייקונים קוויים */
     iconize(); new MutationObserver(iconize).observe(topics,{childList:true,subtree:false});
     var tt=document.getElementById('topicTitle'); if(tt) new MutationObserver(iconize).observe(tt,{childList:true,subtree:true,characterData:true});
-    var ls=document.getElementById('list'); if(ls) new MutationObserver(iconize).observe(ls,{childList:true});
+    var ls=document.getElementById('list'); if(ls) new MutationObserver(iconize).observe(ls,{childList:true,subtree:true});
+    var nr=document.getElementById('needsRes'); if(nr) new MutationObserver(iconize).observe(nr,{childList:true,subtree:true});
     /* סרגל ניווט תחתון */
     var tabs=document.createElement('nav'); tabs.className='g-tabs'; tabs.setAttribute('aria-label','ניווט ראשי');
     var T=[['home','בית','home'],['rights','זכויות','doc'],['search','חיפוש','search'],['updates','עדכונים','bell'],['contact','יצירת קשר','phone']];
@@ -1289,6 +1309,10 @@ function sanitizeData(d){
     if(qaNav) qaNav.parentNode.insertBefore(ban, qaNav.nextSibling); else app.appendChild(ban);
     buildBan();
     var upd=document.getElementById('updates'); if(upd) new MutationObserver(buildBan).observe(upd,{childList:true});
+    /* מספר הבקשות בתוך כותרת העמוד */
+    var thc=document.getElementById('topicHead'), cnt=document.getElementById('count');
+    if(thc && cnt){ var cc=document.createElement('span'); cc.className='g-th-count'; thc.appendChild(cc);
+      var syncCnt=function(){ cc.textContent=cnt.textContent||''; }; syncCnt(); new MutationObserver(syncCnt).observe(cnt,{childList:true,characterData:true,subtree:true}); }
     /* איור לכל עמוד, לפי הנושא */
     var th=document.getElementById('topicHead');
     var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
