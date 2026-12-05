@@ -299,6 +299,33 @@
   .faq-go{align-self:flex-start;background:none;border:1.5px solid var(--line);border-radius:999px;padding:.45rem .85rem;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px;text-align:start}
   .faq-go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   .faq-topic{margin-top:1rem}
+  .faq-a .fa-l{display:block}
+  .faq-a .fa-l + .fa-l{margin-top:.3rem}
+  .faq-tabs{display:flex;gap:.4rem;margin:.2rem 0 .8rem}
+  .faq-tab{flex:1;font:inherit;font-weight:800;padding:.6rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}
+  .faq-tab[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  .faq-tab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .faq-intro{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:.9rem 1rem;margin:0 0 .9rem;line-height:1.6}
+  .faq-intro p{margin:0 0 .45rem}
+  .faq-wa{display:inline-flex;align-items:center;gap:.4rem;margin-top:.2rem;padding:.5rem .95rem;border-radius:999px;background:#c9f2d6;border:1.5px solid #7fd39b;color:#145a33;font-weight:800;text-decoration:none;min-height:44px}
+  .faq-wa:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .faq-hint{margin:.2rem 0 .5rem;color:var(--muted);font-weight:600}
+  details.faq-t{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;margin-bottom:.55rem;overflow:hidden}
+  details.faq-t>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.9rem 1rem;font-weight:800;font-size:1.08rem;color:var(--ink);min-height:48px}
+  details.faq-t>summary::-webkit-details-marker{display:none}
+  details.faq-t>summary::after{content:"";flex:none;width:.6rem;height:.6rem;border-inline-start:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);margin-inline-start:.2rem;transition:transform .15s}
+  details.faq-t[open]>summary::after{transform:rotate(135deg)}
+  details.faq-t>summary:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+  .faq-t-n{flex:1}
+  .faq-t-c{flex:none;min-width:1.8rem;height:1.8rem;border-radius:999px;background:var(--line);display:grid;place-items:center;font-size:.9rem}
+  details.faq-t>.faq-g{padding:0 .7rem .7rem}
+  .qm{font-size:.95em}
+  .qa-qm{font-size:1.35rem;line-height:1}
+  .start-faq{margin:1.2rem 0 .4rem}
+  .sf-row{display:flex;flex-direction:column;gap:.5rem}
+  .sf-b{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;font:inherit;font-weight:800;font-size:1.05rem;text-align:start;padding:.95rem 1.1rem;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:52px}
+  .sf-b:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .sf-b .qm{font-size:1.3rem}
   .formdl small{display:block;color:var(--muted);font-size:.88rem;margin-top:.1rem}
   .formdl .dl{margin-inline-start:auto;flex:none;font-weight:700;font-size:.92rem;white-space:nowrap}
   .fsheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,12,.55)}

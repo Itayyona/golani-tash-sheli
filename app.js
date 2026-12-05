@@ -632,30 +632,43 @@ window.__tashBoot = function(data){
   function faqList(){ return (Array.isArray(data.faq)?data.faq:[]).filter(function(f){ return f && f.q && f.a && (f.track===state.track || f.track==='שניהם'); }); }
   function faqItem(f){
     var links = (Array.isArray(f.ids)?f.ids:[]).map(byId).filter(function(r){ return r && inTrack(r); });
-    return '<details class="faq"><summary>'+esc(f.q)+'</summary><div class="faq-a"><p>'+hl(f.a).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p>'+
+    var ans = String(f.a).split('\n').map(function(l){ return '<span class="fa-l">'+hl(l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</span>'; }).join('');
+    return '<details class="faq"><summary>'+esc(f.q)+'</summary><div class="faq-a"><p>'+ans+'</p>'+
       (links.length?'<div class="faq-links">'+links.map(function(r){ return '<button type="button" class="faq-go" data-faq-open="'+esc(r.id)+'">לבקשה: '+esc(r.title)+' <span aria-hidden="true">‹</span></button>'; }).join('')+'</div>':'')+
       '</div></details>';
   }
   function faqPage(){
     var all = faqList(), out = '', topics = [];
     all.forEach(function(f){ if(topics.indexOf(f.topic)<0) topics.push(f.topic); });
-    if(!all.length) return '<div class="empty">עדיין אין שאלות נפוצות בנושא הזה.</div>';
-    out += '<p class="faq-lead">תשובות קצרות לשאלות שחוזרות הרבה. בכל תשובה יש קישור לבקשה המלאה.</p>';
+    out += '<div class="faq-tabs" role="group" aria-label="שאלות נפוצות לפי מסלול">'+[['סדיר','חובה'],['קבע','קבע']].map(function(x){
+      return '<button type="button" class="faq-tab" data-faq-track="'+x[0]+'" aria-pressed="'+(state.track===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    out += '<div class="faq-intro"><p><b>לא בטוחים במשהו? משהו לא ברור?</b> ריכזנו כאן את השאלות שהכי חוזרות, עם תשובות קצרות וקישור ישיר לבקשה המלאה.</p>'+
+      '<p>רוצים לברר עוד משהו? סגל הת"ש ביחידה ומרכז פרט גולני כאן בשבילכם 💛</p>'+
+      '<a class="faq-wa" href="https://wa.me/972529411561" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> פנייה למרכז הפרט בוואטסאפ</a></div>';
+    if(!all.length) return out+'<div class="empty">עדיין אין שאלות נפוצות כאן.</div>';
+    out += '<p class="faq-hint">לוחצים על נושא ונפתחות כל השאלות שלו:</p>';
     topics.forEach(function(t){
       var items = all.filter(function(f){ return f.topic===t; });
-      out += '<h2 class="grp">'+esc(t)+' <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div>';
+      var ic = ICONS[t] || ICONS[(items[0].cats||[])[0]] || '❓';
+      out += '<details class="faq-t"><summary><span class="faq-t-n"><span aria-hidden="true">'+ic+'</span> '+esc(t)+'</span><span class="faq-t-c">'+items.length+'</span></summary><div class="faq-g">'+items.map(faqItem).join('')+'</div></details>';
     });
     return out;
   }
   function faqForTopic(c){
     var items = faqList().filter(function(f){ return Array.isArray(f.cats) && f.cats.indexOf(c)>-1; });
-    return items.length ? '<section class="faq-topic" aria-label="שאלות נפוצות בנושא"><h2 class="grp">שאלות נפוצות <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div></section>' : '';
+    return items.length ? '<section class="faq-topic" aria-label="שאלות נפוצות בנושא"><h2 class="grp">שאלות נפוצות <span class="qm" aria-hidden="true">❓</span> <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div></section>' : '';
   }
   function openFaq(){
     state.faq = true; state.cat = null; state.sec = null; state.needIds = null; state.q = ''; document.getElementById('q').value = '';
     goDeeper(); render(); focusHead();
   }
   window.__tashFaq = openFaq;
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-faq-track]'); if(!b) return;
+    var t = b.getAttribute('data-faq-track'); if(t===state.track) return;
+    if(window.__tashPick) window.__tashPick(t);
+    openFaq();
+  });
   function openReq(id){
     var r = byId(id); if(!r) return;
     state.faq = false; state.needIds = null; state.q = ''; document.getElementById('q').value = '';
@@ -683,7 +696,7 @@ window.__tashBoot = function(data){
     var bb = document.getElementById('backBtn');
     bb.innerHTML = '<span aria-hidden="true">→</span> ' + (mode==='topic' && state.sec ? esc(secName(state.sec)) : 'חזרה');
     if(mode==='section') document.getElementById('topicTitle').innerHTML = '<span aria-hidden="true">'+(SEC_ICON[state.sec]||'📂')+'</span> '+esc(secName(state.sec));
-    if(mode==='faq') document.getElementById('topicTitle').innerHTML = '<span aria-hidden="true">❓</span> שאלות נפוצות';
+    if(mode==='faq') document.getElementById('topicTitle').innerHTML = 'שאלות נפוצות <span aria-hidden="true">❓</span>';
     document.getElementById('updatesBox').hidden = mode!=='home';
     var q = document.getElementById('quick'); if(q && q.innerHTML) q.hidden = (state.track!=='סדיר') || mode==='topic' || mode==='section' || mode==='faq';
     var inT = requests.filter(inTrack), list = [];
@@ -910,7 +923,7 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
     var ql=document.querySelectorAll('#quick a');
     ql.forEach(function(a,i){ var t=a.textContent, ic=t.indexOf('ההטבות')>-1?'gift':(t.indexOf('הבקשות')>-1?'inbox':'route'); items.push('<a class="qa-i" href="'+escA(a.getAttribute('href'))+'" target="_blank" rel="noopener"><span class="qa-c">'+svg(ic)+'</span><span class="qa-t">'+escA(t)+'</span></a>'); });
     items.push('<button type="button" class="qa-i" data-qa="needs"><span class="qa-c">'+svg('chat')+'</span><span class="qa-t">לא בטוח/ה מה לבקש?</span></button>');
-    items.push('<button type="button" class="qa-i" data-qa="faq"><span class="qa-c">'+svg('info')+'</span><span class="qa-t">שאלות נפוצות</span></button>');
+    items.push('<button type="button" class="qa-i" data-qa="faq"><span class="qa-c qa-qm" aria-hidden="true">❓</span><span class="qa-t">שאלות נפוצות</span></button>');
     items.push('<button type="button" class="qa-i" data-qa="help"><span class="qa-c">'+svg('phone')+'</span><span class="qa-t">צריכים עזרה?</span></button>');
     qa.innerHTML='<h2 class="qa-h">פעולות בגישה מהירה</h2><div class="qa-row">'+items.join('')+'</div>';
     qa.querySelectorAll('[data-qa]').forEach(function(b){ b.addEventListener('click', function(){
@@ -1015,7 +1028,14 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
       (names.length?'<div class="mq" aria-hidden="true"><div class="mq-track">'+half+half+'</div></div>':'')+
       '<section class="feats" aria-labelledby="featsTitle"><h2 id="featsTitle" class="feats-h">מה יש כאן בשבילך?</h2><ul class="feats-l">'+
       feats.map(function(f){ return '<li><span class="fe-i">'+svg(f[0])+'</span><span class="fe-t"><b>'+f[1]+'</b><span>'+f[2]+'</span></span></li>'; }).join('')+
-      '</ul></section>';
+      '</ul></section>'+
+      '<section class="start-faq" aria-label="שאלות נפוצות"><h2 class="feats-h">יש לך שאלה?</h2>'+
+      '<div class="sf-row"><button type="button" class="sf-b" data-start-faq="סדיר"><span class="sf-t">שאלות נפוצות – חובה</span><span class="qm" aria-hidden="true">❓</span></button>'+
+      '<button type="button" class="sf-b" data-start-faq="קבע"><span class="sf-t">שאלות נפוצות – קבע</span><span class="qm" aria-hidden="true">❓</span></button></div></section>';
+    wrap.querySelectorAll('[data-start-faq]').forEach(function(b){ b.addEventListener('click', function(){
+      if(window.__tashPick) window.__tashPick(b.getAttribute('data-start-faq'));
+      if(window.__tashFaq) window.__tashFaq();
+    }); });
     join.parentNode.insertBefore(wrap, join.nextSibling);
     join.innerHTML='<span>גם אני בגולני</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 9 12l6 6"/></svg>';
   })();
@@ -1120,8 +1140,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=64ca09ae3b')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=64ca09ae3b&t=' + Date.now()); }); })
+  get('data.json?v=e4f986a243')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e4f986a243&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
