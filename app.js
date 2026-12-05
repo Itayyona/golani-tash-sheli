@@ -208,7 +208,7 @@ window.__tashBoot = function(data){
     goDeeper(); render(); focusHead();
   }
   function openTopic(c){
-    state.cat = c; state.rf = ''; state.q = ''; document.getElementById('q').value = '';
+    state.cat = c; state.q = ''; document.getElementById('q').value = '';
     goDeeper(); render(); focusHead();
     var inT = topicReqs(state.sec, c);
     if(inT.length===1){ var h=document.getElementById('h-'+inT[0].id); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }
@@ -564,27 +564,6 @@ window.__tashBoot = function(data){
     ask();
   }
 
-  // ---- סינון לפי דרך ההגשה ----
-  var RF = [
-    {k:'', t:'הכול'},
-    {k:'site', t:'💻 מגישים לבד באתר', m:['self','kself']},
-    {k:'staff', t:'🤝 דרך המש"קית / הסגל', m:['open','staff']},
-    {k:'other', t:'ℹ️ בלי בקשה / אחר'}
-  ];
-  function rfKey(r){ var x = r.route||''; if(x==='self'||x==='kself') return 'site'; if(x==='open'||x==='staff') return 'staff'; return 'other'; }
-  function rfBar(list){
-    var have = {}; list.forEach(function(r){ have[rfKey(r)] = 1; });
-    if(Object.keys(have).length < 2 && !state.rf) return '';
-    return '<div class="rf" role="group" aria-label="סינון לפי דרך ההגשה">'+RF.filter(function(o){ return !o.k || have[o.k] || state.rf===o.k; }).map(function(o){
-      return '<button type="button" class="rf-b" data-rf="'+o.k+'" aria-pressed="'+((state.rf||'')===o.k)+'">'+esc(o.t)+'</button>';
-    }).join('')+'</div>';
-  }
-  document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('[data-rf]'); if(!b) return;
-    state.rf = b.getAttribute('data-rf') || ''; render();
-    var f = document.querySelector('.rf-b[aria-pressed="true"]'); if(f) f.focus({preventScroll:true});
-  });
-
   // ---- הקראה בקול ----
   var TTS = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance!=='undefined';
   function ttsText(r){
@@ -711,8 +690,6 @@ window.__tashBoot = function(data){
     if(mode==='needs') list = state.needIds.map(byId).filter(function(r){ return r && inTrack(r); });
     else if(mode==='search') list = inT.filter(matches);
     else if(mode==='topic') list = topicReqs(state.sec, state.cat);
-    var rfAll = list;
-    if(mode==='topic' && state.rf) list = list.filter(function(r){ return rfKey(r)===state.rf; });
     var ord = (data.categoryOrder||{})[state.track] || [];
     if(mode==='search') list.sort(function(a,b){ var ia=ord.indexOf(a.category), ib=ord.indexOf(b.category); ia=ia<0?99:ia; ib=ib<0?99:ib; return ia-ib; });
     if(mode==='topic'){
@@ -722,7 +699,7 @@ window.__tashBoot = function(data){
     if(!inT.length) el.innerHTML = '<div class="empty">עדיין אין בקשות עבור '+esc(LABEL[state.track])+'.</div>';
     else if(mode==='faq') el.innerHTML = faqPage();
     else if(mode==='home' || mode==='section') el.innerHTML = '';
-    else if(!list.length) el.innerHTML = mode==='needs' ? '' : mode==='topic' ? (state.rf ? rfBar(rfAll)+'<div class="empty">אין בקשות בנושא הזה בדרך ההגשה שבחרת.</div>' : '<div class="empty">המידע בנושא הזה יתווסף בקרוב.</div>') : '<div class="empty">לא נמצאו בקשות שמתאימות לחיפוש.</div>';
+    else if(!list.length) el.innerHTML = mode==='needs' ? '' : mode==='topic' ? '<div class="empty">המידע בנושא הזה יתווסף בקרוב.</div>' : '<div class="empty">לא נמצאו בקשות שמתאימות לחיפוש.</div>';
     else {
       grouped = mode==='search';
       var last = null, out = '';
@@ -734,7 +711,6 @@ window.__tashBoot = function(data){
           + '</section>';
         if(tIntro.listTitle) out += '<h2 class="grp">'+esc(tIntro.listTitle)+' <span>'+list.length+'</span></h2>';
       }
-      if(mode==='topic') out += rfBar(rfAll);
       if(exG && exG.groups){
         exG.groups.forEach(function(g){
           var gl = (g.ids||[]).map(byId).filter(function(r){ return r && inTrack(r); });
@@ -1144,8 +1120,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=9f28ba6933')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=9f28ba6933&t=' + Date.now()); }); })
+  get('data.json?v=64ca09ae3b')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=64ca09ae3b&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
