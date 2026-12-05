@@ -284,6 +284,21 @@
   .crit .sl-h{font-weight:800;color:var(--ink);margin-top:.3rem}
   .crit .sl-k{font-weight:800;color:var(--ink)}
   .howto .openb{font-weight:800;color:var(--ink)}
+  .faq-lead{margin:.2rem 0 .6rem;color:var(--muted)}
+  .faq-g{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.4rem}
+  details.faq{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+  details.faq>summary{cursor:pointer;list-style:none;padding:.85rem 1rem;font-weight:800;color:var(--ink);line-height:1.45;display:flex;gap:.6rem;align-items:flex-start;min-height:44px}
+  details.faq>summary::-webkit-details-marker{display:none}
+  details.faq>summary::before{content:"+";flex:none;width:1.4rem;height:1.4rem;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800;line-height:1}
+  details.faq[open]>summary::before{content:"–"}
+  details.faq>summary:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+  .faq-a{padding:0 1rem .9rem;line-height:1.6}
+  .faq-a p{margin:0 0 .5rem}
+  .faq-a b{font-weight:800;color:var(--ink)}
+  .faq-links{display:flex;flex-direction:column;gap:.35rem}
+  .faq-go{align-self:flex-start;background:none;border:1.5px solid var(--line);border-radius:999px;padding:.45rem .85rem;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px;text-align:start}
+  .faq-go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .faq-topic{margin-top:1rem}
   .formdl small{display:block;color:var(--muted);font-size:.88rem;margin-top:.1rem}
   .formdl .dl{margin-inline-start:auto;flex:none;font-weight:700;font-size:.92rem;white-space:nowrap}
   .fsheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,12,.55)}

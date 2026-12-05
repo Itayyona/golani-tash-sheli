@@ -77,7 +77,7 @@ window.__tashBoot = function(data){
       q.innerHTML = ql.map(function(l){ return '<a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>'; }).join('');
       q.hidden = !ql.length; }catch(e){}
     document.body.classList.remove('at-start');
-    state.track = t; state.cat = null; state.sec = null; depth = 0; state.q = ''; document.getElementById('q').value = '';
+    state.track = t; state.cat = null; state.sec = null; state.faq = false; depth = 0; state.q = ''; document.getElementById('q').value = '';
     save('tash-track', t);
     // לא שומרים את הבחירה בכתובת – כל פתיחה מתחילה במסך הראשון
     welcome.hidden = true; app.hidden = false;
@@ -214,6 +214,7 @@ window.__tashBoot = function(data){
     if(inT.length===1){ var h=document.getElementById('h-'+inT[0].id); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }
   }
   function stepBack(){
+    if(state.faq){ state.faq = false; render(); window.scrollTo(0,0); return; }
     var back;
     if(state.cat){ back = {cat: state.cat}; state.cat = null; }
     else if(state.sec){ back = {sec: state.sec}; state.sec = null; }
@@ -228,7 +229,7 @@ window.__tashBoot = function(data){
     stepBack();
   });
   window.addEventListener('popstate', function(){
-    if(!app.hidden && (state.cat || state.sec)){ if(depth>0) depth--; stepBack(); }
+    if(!app.hidden && (state.cat || state.sec || state.faq)){ if(depth>0) depth--; stepBack(); }
   });
   function extraTopics(sec){ return (((data.navExtra||{})[state.track]||{})[sec]) || []; }
   function topicReqs(sec, c){
@@ -557,21 +558,64 @@ window.__tashBoot = function(data){
     ask();
   }
 
+  // ---- שאלות נפוצות ----
+  function faqList(){ return (Array.isArray(data.faq)?data.faq:[]).filter(function(f){ return f && f.q && f.a && (f.track===state.track || f.track==='שניהם'); }); }
+  function faqItem(f){
+    var links = (Array.isArray(f.ids)?f.ids:[]).map(byId).filter(function(r){ return r && inTrack(r); });
+    return '<details class="faq"><summary>'+esc(f.q)+'</summary><div class="faq-a"><p>'+hl(f.a).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p>'+
+      (links.length?'<div class="faq-links">'+links.map(function(r){ return '<button type="button" class="faq-go" data-faq-open="'+esc(r.id)+'">לבקשה: '+esc(r.title)+' <span aria-hidden="true">‹</span></button>'; }).join('')+'</div>':'')+
+      '</div></details>';
+  }
+  function faqPage(){
+    var all = faqList(), out = '', topics = [];
+    all.forEach(function(f){ if(topics.indexOf(f.topic)<0) topics.push(f.topic); });
+    if(!all.length) return '<div class="empty">עדיין אין שאלות נפוצות בנושא הזה.</div>';
+    out += '<p class="faq-lead">תשובות קצרות לשאלות שחוזרות הרבה. בכל תשובה יש קישור לבקשה המלאה.</p>';
+    topics.forEach(function(t){
+      var items = all.filter(function(f){ return f.topic===t; });
+      out += '<h2 class="grp">'+esc(t)+' <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div>';
+    });
+    return out;
+  }
+  function faqForTopic(c){
+    var items = faqList().filter(function(f){ return Array.isArray(f.cats) && f.cats.indexOf(c)>-1; });
+    return items.length ? '<section class="faq-topic" aria-label="שאלות נפוצות בנושא"><h2 class="grp">שאלות נפוצות <span>'+items.length+'</span></h2><div class="faq-g">'+items.map(faqItem).join('')+'</div></section>' : '';
+  }
+  function openFaq(){
+    state.faq = true; state.cat = null; state.sec = null; state.needIds = null; state.q = ''; document.getElementById('q').value = '';
+    goDeeper(); render(); focusHead();
+  }
+  window.__tashFaq = openFaq;
+  function openReq(id){
+    var r = byId(id); if(!r) return;
+    state.faq = false; state.needIds = null; state.q = ''; document.getElementById('q').value = '';
+    state.sec = r.section || 'tash'; state.cat = r.category;
+    render();
+    var h = document.getElementById('h-'+id);
+    if(h){ if(h.getAttribute('aria-expanded')!=='true') h.click(); h.scrollIntoView({block:'start'}); window.scrollBy(0,-70); h.focus({preventScroll:true}); }
+    else focusHead();
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-faq-open]');
+    if(b){ e.preventDefault(); openReq(b.getAttribute('data-faq-open')); }
+  });
+
   function render(){
-    var mode = state.needIds ? 'needs' : (state.q && state.q.trim() ? 'search' : (state.cat ? 'topic' : (state.sec ? 'section' : 'home')));
+    var mode = state.needIds ? 'needs' : (state.faq ? 'faq' : (state.q && state.q.trim() ? 'search' : (state.cat ? 'topic' : (state.sec ? 'section' : 'home'))));
     document.body.setAttribute('data-mode', mode);
     renderTopics();
     var showTopics = mode==='home' || mode==='section';
     document.getElementById('topics').hidden = !showTopics;
     document.getElementById('topicsTitle').hidden = mode!=='home';
-    document.getElementById('topicHead').hidden = !(mode==='topic' || mode==='section');
-    document.getElementById('needsBox').hidden = mode==='topic' || mode==='section';
-    document.querySelector('.search').hidden = mode==='needs' || mode==='topic' || mode==='section';
+    document.getElementById('topicHead').hidden = !(mode==='topic' || mode==='section' || mode==='faq');
+    document.getElementById('needsBox').hidden = mode==='topic' || mode==='section' || mode==='faq';
+    document.querySelector('.search').hidden = mode==='needs' || mode==='topic' || mode==='section' || mode==='faq';
     var bb = document.getElementById('backBtn');
     bb.innerHTML = '<span aria-hidden="true">→</span> ' + (mode==='topic' && state.sec ? esc(secName(state.sec)) : 'חזרה');
     if(mode==='section') document.getElementById('topicTitle').innerHTML = '<span aria-hidden="true">'+(SEC_ICON[state.sec]||'📂')+'</span> '+esc(secName(state.sec));
+    if(mode==='faq') document.getElementById('topicTitle').innerHTML = '<span aria-hidden="true">❓</span> שאלות נפוצות';
     document.getElementById('updatesBox').hidden = mode!=='home';
-    var q = document.getElementById('quick'); if(q && q.innerHTML) q.hidden = (state.track!=='סדיר') || mode==='topic' || mode==='section';
+    var q = document.getElementById('quick'); if(q && q.innerHTML) q.hidden = (state.track!=='סדיר') || mode==='topic' || mode==='section' || mode==='faq';
     var inT = requests.filter(inTrack), list = [];
     if(mode==='needs') list = state.needIds.map(byId).filter(function(r){ return r && inTrack(r); });
     else if(mode==='search') list = inT.filter(matches);
@@ -583,6 +627,7 @@ window.__tashBoot = function(data){
     }
     var el = document.getElementById('list');
     if(!inT.length) el.innerHTML = '<div class="empty">עדיין אין בקשות עבור '+esc(LABEL[state.track])+'.</div>';
+    else if(mode==='faq') el.innerHTML = faqPage();
     else if(mode==='home' || mode==='section') el.innerHTML = '';
     else if(!list.length) el.innerHTML = mode==='needs' ? '' : mode==='topic' ? '<div class="empty">המידע בנושא הזה יתווסף בקרוב.</div>' : '<div class="empty">לא נמצאו בקשות שמתאימות לחיפוש.</div>';
     else {
@@ -614,10 +659,11 @@ window.__tashBoot = function(data){
         }
         out += cardHTML(r);
       });
+      if(mode==='topic') out += faqForTopic(state.cat);
       el.innerHTML = out;
       grouped = false;
     }
-    document.getElementById('count').textContent = (mode==='home' || mode==='section' || !list.length) ? '' : (list.length===1?'בקשה אחת':list.length+' בקשות וזכויות');
+    document.getElementById('count').textContent = (mode==='home' || mode==='section' || mode==='faq' || !list.length) ? '' : (list.length===1?'בקשה אחת':list.length+' בקשות וזכויות');
     wire(el); renderUpdates();
   }
 
@@ -794,10 +840,12 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
     var ql=document.querySelectorAll('#quick a');
     ql.forEach(function(a,i){ var t=a.textContent, ic=t.indexOf('ההטבות')>-1?'gift':(t.indexOf('הבקשות')>-1?'inbox':'route'); items.push('<a class="qa-i" href="'+escA(a.getAttribute('href'))+'" target="_blank" rel="noopener"><span class="qa-c">'+svg(ic)+'</span><span class="qa-t">'+escA(t)+'</span></a>'); });
     items.push('<button type="button" class="qa-i" data-qa="needs"><span class="qa-c">'+svg('chat')+'</span><span class="qa-t">לא בטוח/ה מה לבקש?</span></button>');
+    items.push('<button type="button" class="qa-i" data-qa="faq"><span class="qa-c">'+svg('info')+'</span><span class="qa-t">שאלות נפוצות</span></button>');
     items.push('<button type="button" class="qa-i" data-qa="help"><span class="qa-c">'+svg('phone')+'</span><span class="qa-t">צריכים עזרה?</span></button>');
     qa.innerHTML='<h2 class="qa-h">פעולות בגישה מהירה</h2><div class="qa-row">'+items.join('')+'</div>';
     qa.querySelectorAll('[data-qa]').forEach(function(b){ b.addEventListener('click', function(){
-      if(b.dataset.qa==='needs'){ var t=document.getElementById('needsToggle'); if(!t) return; if(t.getAttribute('aria-expanded')!=='true') t.click(); document.getElementById('needsBox').scrollIntoView({block:'start',behavior:'smooth'}); setTimeout(function(){ var x=document.getElementById('needsText'); if(x) x.focus({preventScroll:true}); },350); }
+      if(b.dataset.qa==='faq'){ if(window.__tashFaq) window.__tashFaq(); }
+      else if(b.dataset.qa==='needs'){ var t=document.getElementById('needsToggle'); if(!t) return; if(t.getAttribute('aria-expanded')!=='true') t.click(); document.getElementById('needsBox').scrollIntoView({block:'start',behavior:'smooth'}); setTimeout(function(){ var x=document.getElementById('needsText'); if(x) x.focus({preventScroll:true}); },350); }
       else { var c=document.getElementById('contactTitle'); if(c) c.scrollIntoView({block:'center',behavior:'smooth'}); }
     }); });
   }
@@ -843,7 +891,7 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
   function goHome(){ if(window.__tashPick){ window.__tashPick(curTrack()); window.scrollTo(0,0); } }
   function goBack(){
     var m=document.body.getAttribute('data-mode');
-    if(m==='topic'||m==='section'){ document.getElementById('backBtn').click(); }
+    if(m==='topic'||m==='section'||m==='faq'){ document.getElementById('backBtn').click(); }
     else goHome();
   }
   var barName=document.querySelector('.bar-name'), logo=document.querySelector('header .brand');
@@ -1002,8 +1050,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=1196929fe8')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=1196929fe8&t=' + Date.now()); }); })
+  get('data.json?v=12ce721120')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=12ce721120&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
