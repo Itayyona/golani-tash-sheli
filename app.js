@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=8b074c8c33')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=8b074c8c33&t=' + Date.now()); }); })
+  get('data.json?v=173809814a')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=173809814a&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1203,7 +1203,7 @@ function sanitizeData(d){
              [/מס ושכר/,'tax'],[/נקודות|ציוד/,'gear'],[/נופש/,'camp'],[/רכב/,'car'],[/אתרים/,'phone'],[/היתר עבודה|עבודה ושונות/,'work'],
              [/הלנה מטעמי/,'night'],[/בודד/,'lone'],[/זכאי\/ת סיוע|אוכלוסיות/,'wreath'],[/תשלומי משפחה/,'family_pay'],
              [/מצב משפחתי|נשוי/,'rings'],[/משפחה|הורות|תשמ"ש/,'family'],[/סיוע כלכלי/,'finance'],[/הלנה|דיור/,'housing'],[/הקלות/,'ease'],
-             [/חופש/,'leave'],[/בקשות ת"ש וסיוע/,'photo'],[/תחומים/,'signpost']];
+             [/חופש/,'leave'],[/בקשות ת"ש וסיוע/,'tashsec'],[/תחומים/,'signpost']];
   function thumbs(){
     document.querySelectorAll('#topics .topic').forEach(function(b){
       if(b.dataset.scene) return;
@@ -1250,12 +1250,8 @@ function sanitizeData(d){
     var app=document.getElementById('app'), topics=document.getElementById('topics'), search=document.querySelector('#app .search');
     var fab=document.querySelector('.fab');
     if(!app || !topics || !search || !fab || !window.__tashPick){ return setTimeout(init, 120); }
-    /* באנר במסך הראשי – תמונת הנוף של מסך הפתיחה */
-    var hero=document.createElement('section'); hero.className='g-hero'; hero.setAttribute('aria-labelledby','gHeroTitle');
-    var logo=document.querySelector('header .brand .logo');
-    hero.innerHTML='<div class="g-brand">'+(logo?'<img class="g-logo" src="'+logo.getAttribute('src')+'" alt="">':'')+'<span>גולני – הת"ש שלי</span></div>'+
-      '<h2 class="g-title" id="gHeroTitle">כל מה שמגיע לך –<br>במקום אחד</h2><span class="g-under" aria-hidden="true"></span>';
-    app.insertBefore(hero, search); hero.appendChild(search);
+    /* בלי באנר תמונה במסך הראשי – כותרת "מה מחפשים?" ושורת החיפוש, כמו בגרסה הקודמת */
+    var hero=search;
     /* אייקונים קוויים */
     iconize(); new MutationObserver(iconize).observe(topics,{childList:true,subtree:false});
     var tt=document.getElementById('topicTitle'); if(tt) new MutationObserver(iconize).observe(tt,{childList:true,subtree:true,characterData:true});
@@ -1305,8 +1301,7 @@ function sanitizeData(d){
       if(ban._t) clearInterval(ban._t);
       if(!still) ban._t=setInterval(function(){ if(!paused && !document.hidden && document.body.getAttribute('data-mode')==='home' && ban.getBoundingClientRect().top<innerHeight) go(idx+1); }, 6000);
     }
-    var qaNav=document.querySelector('#app .qa');
-    if(qaNav) qaNav.parentNode.insertBefore(ban, qaNav.nextSibling); else app.appendChild(ban);
+    topics.parentNode.insertBefore(ban, topics.nextSibling);
     buildBan();
     var upd=document.getElementById('updates'); if(upd) new MutationObserver(buildBan).observe(upd,{childList:true});
     /* מספר הבקשות בתוך כותרת העמוד */

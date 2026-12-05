@@ -1145,3 +1145,19 @@ html.theme-olive:not(.hc) #topics .topic[data-scene="wreath"] .ti{background-ima
 html.theme-olive:not(.hc) #topics .topic[data-scene="phone"] .ti{background-image:url(img/t-phone.webp) !important}
 html.theme-olive:not(.hc) #topics .topic[data-scene="faq"] .ti{background-image:url(img/t-faq.webp) !important}
 html.theme-olive:not(.hc) #topics .topic[data-scene="rings"] .ti{background-image:url(img/t-rings.webp) !important}
+
+/* ===== מסך ראשי: בלי באנר תמונה; "מה מחפשים?" + חיפוש; שתי הקטגוריות; ואז הבאנרים המתחלפים ===== */
+html.theme-olive:not(.hc) body[data-mode="home"] #topicsTitle{display:block !important}
+html.theme-olive:not(.hc) #app > .search{margin-bottom:.4rem !important}
+html.theme-olive:not(.hc) #app > .search input{background:var(--g-cream) !important;border:1px solid #E2D5BF !important;border-radius:999px !important;min-height:54px;box-shadow:none !important}
+html.theme-olive:not(.hc) #app > .g-ban{order:5 !important;margin-top:1.1rem !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="tashsec"] .ti{background-image:url(img/t-tashsec.webp) !important}
+html.theme-olive:not(.hc) #topics .topic.sec .ti{height:auto !important;aspect-ratio:4/3;background-size:cover !important;background-position:center !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .ti{width:100% !important;aspect-ratio:16/9}
+html.theme-olive:not(.hc) #topics .topic.sec .ts{display:block !important;position:static !important;color:inherit !important;opacity:.85;font-size:.9rem !important;padding:0 !important;margin-top:.15rem}
+html.theme-olive:not(.hc) #topics .topic.sec .tc,html.theme-olive:not(.hc) #topics .topic.sec .tx ~ .tc{display:inline-block !important;position:static !important;align-self:flex-start;margin:.2rem .35rem 0;padding:.15rem .7rem !important;border-radius:999px;font-weight:800 !important;background:var(--g-beige) !important;color:var(--g-brown) !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .tc,html.theme-olive:not(.hc) #topics .topic.sec-tash .tx ~ .tc{background:rgba(250,248,243,.16) !important;color:var(--g-cream) !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .ts{color:var(--g-cream) !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash){flex-direction:column !important;align-items:stretch !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash) .ti{width:100% !important;flex:none !important;aspect-ratio:16/9}
+html.theme-olive:not(.hc) #topics .topic.sec::after{bottom:1.1rem !important;margin-bottom:0 !important}
