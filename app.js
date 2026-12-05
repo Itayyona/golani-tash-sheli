@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=0dddf72321')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=0dddf72321&t=' + Date.now()); }); })
+  get('data.json?v=90be89f6f9')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=90be89f6f9&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1156,9 +1156,9 @@ function sanitizeData(d){
     }).catch(function(e){ console.error(e); clearTimeout(timer); fail(); });
 })();
 
+
 /* ---------- עיצוב גולני: באנר פתיחה, אייקונים קוויים לנושאים וסרגל ניווט תחתון ---------- */
 (function(){
-  if(!document.documentElement.classList.contains('theme-olive')) return;
   var S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   var G={
     doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 16h5"/>',
@@ -1215,11 +1215,11 @@ function sanitizeData(d){
     var app=document.getElementById('app'), topics=document.getElementById('topics'), search=document.querySelector('#app .search');
     var fab=document.querySelector('.fab');
     if(!app || !topics || !search || !fab || !window.__tashPick){ return setTimeout(init, 120); }
-    /* באנר הפתיחה של המסך הראשי */
-    var hero=document.createElement('section'); hero.className='g-hero'; hero.setAttribute('aria-label','חיפוש');
+    /* באנר במסך הראשי – תמונת הנוף של מסך הפתיחה */
+    var hero=document.createElement('section'); hero.className='g-hero'; hero.setAttribute('aria-labelledby','gHeroTitle');
     var logo=document.querySelector('header .brand .logo');
-    hero.innerHTML='<span class="g-branch" aria-hidden="true"></span>'+(logo?'<img class="g-logo" src="'+logo.getAttribute('src')+'" alt="">':'')+
-      '<p class="g-kicker">גולני – הת"ש שלי</p><h2 class="g-title">מה תרצו לדעת היום?</h2>';
+    hero.innerHTML='<div class="g-brand">'+(logo?'<img class="g-logo" src="'+logo.getAttribute('src')+'" alt="">':'')+'<span>גולני – הת"ש שלי</span></div>'+
+      '<h2 class="g-title" id="gHeroTitle">כל מה שמגיע לך –<br>במקום אחד</h2><span class="g-under" aria-hidden="true"></span>';
     app.insertBefore(hero, search); hero.appendChild(search);
     /* אייקונים קוויים */
     iconize(); new MutationObserver(iconize).observe(topics,{childList:true,subtree:false});
@@ -1240,6 +1240,7 @@ function sanitizeData(d){
     });
     function sync(){
       var m=document.body.getAttribute('data-mode')||'home', inApp=!app.hidden;
+      document.documentElement.classList.toggle('theme-olive', inApp);   /* מסך הפתיחה נשאר בדיוק כמו שהוא */
       document.body.classList.toggle('has-gtabs', inApp);
       tabs.hidden=!inApp;
       tabs.querySelector('[data-g="back"]').disabled = (m==='home');
