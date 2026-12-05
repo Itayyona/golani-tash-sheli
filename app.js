@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=03addeea9e')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=03addeea9e&t=' + Date.now()); }); })
+  get('data.json?v=b40996a101')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=b40996a101&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1392,6 +1392,233 @@ function sanitizeData(d){
       new MutationObserver(function(){ closeKT(); }).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
       document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.seg')) closeKT(); });
     }
+    /* ===================== מתחמים חדשים (הדמייה – טיוטה לאישור) ===================== */
+    (function(){
+      var D=window.__tashData||{}; if(!D.requests) return;
+      var REQ={}; D.requests.forEach(function(r){ REQ[r.id]=r; });
+      function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      function track(){ var b=document.querySelector('.seg button[aria-pressed="true"]'); return b?b.dataset.seg:'סדיר'; }
+      function ilImg(k,cls){ return '<span class="'+(cls||'g-il')+'" aria-hidden="true" style="background-image:url(img/il-'+k+'.webp)"></span>'; }
+      var DRAFT='<span class="g-draft">טיוטה – ממתין לאישור צוות מרכז הפרט</span>';
+      function reqBtn(id,label){ return REQ[id]?'<button type="button" class="kt-info" data-faq-open="'+esc(id)+'">'+(label||'למידע')+'</button>':''; }
+      function reqRow(id){ var r=REQ[id]; if(!r) return ''; return '<li class="g-rq"><span><b>'+esc(r.title)+'</b>'+(r.summary?'<small>'+esc(r.summary)+'</small>':'')+'</span>'+reqBtn(id,'למידע')+'</li>'; }
+      /* ---- מנהל עמודים ---- */
+      var pages={}, openName=null;
+      function page(name,title,lead,il){
+        var s=document.createElement('section'); s.className='gpage'; s.id='gp-'+name; s.hidden=true; s.setAttribute('aria-labelledby','gpT-'+name);
+        s.innerHTML='<div class="kt-head gp-head">'+(il?ilImg(il,'gp-il'):'')+'<nav class="crumbs kt-crumbs" aria-label="איפה אני"><button type="button" data-gp-close>ראשי</button> › <span>'+esc(title)+'</span></nav>'+
+          '<h2 id="gpT-'+name+'" tabindex="-1">'+esc(title)+'</h2><p class="kt-lead">'+lead+'</p></div>'+DRAFT+'<div class="gp-body"></div>';
+        app.insertBefore(s, app.firstChild); pages[name]=s; return s.querySelector('.gp-body');
+      }
+      function openPage(name){
+        Object.keys(pages).forEach(function(n){ pages[n].hidden = n!==name; });
+        openName=name; document.body.classList.add('gp-open'); document.body.classList.add('has-fab'); window.scrollTo(0,0);
+        try{ history.pushState({gp:name},''); }catch(e){}
+        var t=document.getElementById('gpT-'+name); if(t) t.focus({preventScroll:true});
+      }
+      function closePages(){ if(!openName) return; Object.keys(pages).forEach(function(n){ pages[n].hidden=true; }); openName=null; document.body.classList.remove('gp-open'); if(document.body.getAttribute('data-mode')==='home') document.body.classList.remove('has-fab'); }
+      document.addEventListener('click', function(e){
+        if(!e.target.closest) return;
+        if(e.target.closest('[data-gp-close]')){ closePages(); var h=fab.querySelector('[data-f="home"]'); if(h && document.body.getAttribute('data-mode')!=='home') h.click(); window.scrollTo(0,0); }
+        if(e.target.closest('.seg')) closePages();
+      });
+      fab.addEventListener('click', function(){ if(openName){ closePages(); window.scrollTo(0,0); } }, true);
+      window.addEventListener('popstate', function(){ if(openName) closePages(); });
+      new MutationObserver(function(){ closePages(); }).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+
+      /* ===================== חשוב שתדע ===================== */
+      var TP=D.tips; 
+      if(TP && TP.items){
+        var today=new Date().toISOString().slice(0,10);
+        function activeTips(){ var t=track(); return TP.items.filter(function(x){ return x.track===t && x.status!=='hidden' && (!x.start||x.start<=today) && (!x.end||x.end>=today); }).sort(function(a,b){ return a.priority-b.priority; }); }
+        var tipCard=document.createElement('section'); tipCard.className='g-tip'; tipCard.setAttribute('aria-labelledby','gTipH');
+        var ti=Math.floor(Date.now()/86400000);
+        function drawTip(){
+          var L=activeTips(); if(!L.length){ tipCard.hidden=true; return; } tipCard.hidden=false;
+          var x=L[((ti%L.length)+L.length)%L.length];
+          tipCard.innerHTML='<div class="g-tip-top"><h2 id="gTipH">חשוב שתדע</h2><span class="g-tip-type">'+esc(TP.types[x.type]||'')+'</span></div>'+
+            '<div class="g-tip-body">'+ilImg('tip','g-tip-il')+'<div><h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p></div></div>'+
+            '<div class="g-tip-act">'+reqBtn(x.req,'למידע המלא')+'<span class="g-tip-nav"><button type="button" data-tip="-1" aria-label="הטיפ הקודם">‹</button><span aria-live="polite">'+(L.indexOf(x)+1)+' / '+L.length+'</span><button type="button" data-tip="1" aria-label="הטיפ הבא">›</button></span></div>'+
+            '<button type="button" class="g-linkbtn" data-tips-all>לכל הטיפים</button>';
+        }
+        tipCard.addEventListener('click', function(e){ var b=e.target.closest('[data-tip]'); if(b){ ti+= +b.dataset.tip; drawTip(); var nb=tipCard.querySelector('[data-tip="'+b.dataset.tip+'"]'); if(nb) nb.focus(); } if(e.target.closest('[data-tips-all]')) openTips(); });
+        var banEl=document.querySelector('#app .g-ban'); if(banEl) banEl.parentNode.insertBefore(tipCard, banEl); else topics.parentNode.insertBefore(tipCard, topics.nextSibling);
+        drawTip();
+        /* עמוד כל הטיפים */
+        var tb=page('tips','כל הטיפים','זכויות, הטבות ודגשים שכדאי להכיר – כל טיפ מוביל לעמוד המידע המלא.','tip');
+        var tq='', tcat='הכל', ttype='הכל';
+        function drawTips(hl){
+          var L=activeTips(), cats=['הכל']; L.forEach(function(x){ if(cats.indexOf(x.cat)<0) cats.push(x.cat); });
+          var types=['הכל'].concat(Object.keys(TP.types));
+          var f=L.filter(function(x){ var s=(x.title+' '+x.text+' '+x.cat).replace(/["'״׳]/g,''); return (tcat==='הכל'||x.cat===tcat)&&(ttype==='הכל'||x.type===ttype)&&(!tq||s.indexOf(tq)>-1); });
+          tb.innerHTML='<label class="kt-search"><span class="sr">חיפוש טיפ</span><span aria-hidden="true">'+ic('search')+'</span><input type="search" id="tipsQ" value="'+esc(tq)+'" placeholder="חיפוש בטיפים…"></label>'+
+            '<div class="kt-chips" role="group" aria-label="סוג הטיפ">'+types.map(function(t){ return '<button type="button" data-tt="'+t+'" aria-pressed="'+(t===ttype)+'">'+esc(t==='הכל'?'כל הסוגים':TP.types[t])+'</button>'; }).join('')+'</div>'+
+            '<div class="kt-chips" role="group" aria-label="סינון לפי נושא">'+cats.map(function(c){ return '<button type="button" data-tc="'+esc(c)+'" aria-pressed="'+(c===tcat)+'">'+esc(c)+'</button>'; }).join('')+'</div>'+
+            '<p class="kt-count" aria-live="polite">'+f.length+' טיפים</p>'+
+            f.map(function(x){ return '<article class="g-tipc'+(x.id===hl?' hl':'')+'" id="tip-'+x.id+'"><span class="g-tip-type">'+esc(TP.types[x.type])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p>'+
+              '<div class="kt-act">'+reqBtn(x.req,'למידע המלא')+'<button type="button" class="kt-info" data-share="'+x.id+'">שיתוף</button></div><p class="g-src">מקור: '+esc(x.source)+'</p></article>'; }).join('');
+          var inp=tb.querySelector('#tipsQ'); inp.addEventListener('input', function(){ tq=inp.value.trim().replace(/["'״׳]/g,''); var p=inp.selectionStart; drawTips(); var n=tb.querySelector('#tipsQ'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} });
+        }
+        tb.addEventListener('click', function(e){
+          var b=e.target.closest('[data-tt]'); if(b){ ttype=b.dataset.tt; drawTips(); return; }
+          b=e.target.closest('[data-tc]'); if(b){ tcat=b.dataset.tc; drawTips(); return; }
+          b=e.target.closest('[data-share]'); if(b){ var url=location.origin+location.pathname+'#tip='+b.dataset.share, x=TP.items.filter(function(t){ return t.id===b.dataset.share; })[0];
+            if(navigator.share){ navigator.share({title:x?x.title:'הת"ש שלי',url:url}).catch(function(){}); }
+            else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ b.textContent='הקישור הועתק'; }); } }
+        });
+        function openTips(hl){ drawTips(hl); openPage('tips'); if(hl){ var el=document.getElementById('tip-'+hl); if(el) el.scrollIntoView({block:'center'}); } }
+        window.__tashTips=openTips;
+        /* קישור ישיר לטיפ: #tip=t05 */
+        var pend=(location.hash.match(/^#tip=(t\d+)$/)||[])[1];
+        function tryPend(){ if(!pend || app.hidden) return; var x=TP.items.filter(function(t){ return t.id===pend; })[0]; var id=pend; pend=null; if(x && track()!==x.track && window.__tashPick) window.__tashPick(x.track); setTimeout(function(){ openTips(id); },300); }
+        new MutationObserver(tryPend).observe(app,{attributes:true,attributeFilter:['hidden']}); tryPend();
+        document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.seg')) setTimeout(drawTip,50); });
+        new MutationObserver(function(){ if(document.body.getAttribute('data-mode')==='home') drawTip(); }).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+      }
+
+      /* ===================== משפחת גולני ===================== */
+      var FM=D.family, KTD=D.kevaTouch;
+      if(FM){
+        var fb=page('family','משפחת גולני','גם המשפחה שלך היא חלק ממשפחת גולני. כל הזכויות והמענים למשפחה במקום אחד.','golanifamily');
+        var need=null;
+        function drawFam(){
+          var t=track(), h='';
+          var needs=FM.need.filter(function(n){ return (n[t]||[]).length || (t==='קבע' && n.svc); });
+          h+='<section class="g-finder" aria-labelledby="gfF"><h3 id="gfF">איזה מענה מתאים למשפחה שלנו?</h3><p class="kt-note">בוחרים את סוג העזרה, ומקבלים את המענים הקיימים.</p>'+
+            '<div class="kt-chips g-wrap" role="group" aria-label="סוג הסיוע">'+needs.map(function(n){ return '<button type="button" data-need="'+n.id+'" aria-pressed="'+(need===n.id)+'">'+esc(n.label)+'</button>'; }).join('')+'</div><div class="g-need-res" aria-live="polite">';
+          if(need){
+            var n=FM.need.filter(function(x){ return x.id===need; })[0];
+            if(t==='קבע' && n.svc && KTD){
+              h+='<p class="kt-note"><b>מרכזי הסיוע שמציעים '+esc(n.label)+':</b> כל מרכז מיועד לאוכלוסייה אחרת – כדאי לקרוא את המידע לפני ההגשה, ובמקרה של ספק לברר עם סגל הת"ש.</p><ul class="g-rqs">';
+              KTD.centers.forEach(function(c){ c.services.forEach(function(s){ if(s.id!==n.svc) return;
+                h+='<li class="g-rq"><span><b>'+esc(c.name)+'</b><small>'+esc(s.name)+' · הבקשה מוגשת באתר הרשמי ודורשת הזדהות</small></span><span class="kt-act">'+reqBtn(s.req,'למידע')+'<a class="kt-go" href="'+esc(s.url)+'" target="_blank" rel="noopener" aria-label="לבקשה: '+esc(s.name)+' – '+esc(c.name)+' (אתר חיצוני)">לבקשה <span aria-hidden="true">'+ic('ext')+'</span></a></span></li>'; }); });
+              h+='</ul>';
+            }
+            var ids=(n[t]||[]); if(ids.length) h+='<ul class="g-rqs">'+ids.map(reqRow).join('')+'</ul>';
+          }
+          h+='</div></section>';
+          var ev=FM.events.filter(function(e){ return (e[t]||[]).length; });
+          if(ev.length){ h+='<section aria-labelledby="gfE"><h3 class="g-h3" id="gfE">לפי מה שקורה במשפחה</h3>'+ev.map(function(e){ return '<details class="g-ev"><summary>'+esc(e.label)+'</summary><ul class="g-rqs">'+e[t].map(reqRow).join('')+'</ul></details>'; }).join('')+'</section>'; }
+          var cats=FM.cats.filter(function(c){ return (c[t]||[]).length; });
+          h+='<section aria-labelledby="gfC"><h3 class="g-h3" id="gfC">כל התחומים</h3><div class="g-fgrid">'+cats.map(function(c){ return '<details class="g-fcat"><summary>'+ilImg(c.il,'g-fil')+'<b>'+esc(c.name)+'</b><small>'+c[t].length+(c[t].length===1?' בקשה':' בקשות')+'</small></summary><ul class="g-rqs">'+c[t].map(reqRow).join('')+'</ul></details>'; }).join('')+'</div></section>';
+          if(t==='קבע' && KTD){ h+='<section aria-labelledby="gfM"><h3 class="g-h3" id="gfM">מרכזי הסיוע למשפחות</h3><p class="kt-note">השירותים והקישורים לפי קובץ "קבע בטאץ\'". האוכלוסייה שכל מרכז מיועד לה תתווסף אחרי אימות מול צוות מרכז הפרט.</p>'+
+            KTD.centers.map(function(c){ return '<article class="kt-center"><h4>'+esc(c.name)+'</h4><ul>'+c.services.map(function(s){ return '<li><span>'+esc(s.name)+'</span><span class="kt-act">'+reqBtn(s.req,'למידע')+'<a class="kt-go" href="'+esc(s.url)+'" target="_blank" rel="noopener" aria-label="לבקשה: '+esc(s.name)+' – '+esc(c.name)+' (אתר חיצוני)">לבקשה <span aria-hidden="true">'+ic('ext')+'</span></a></span></li>'; }).join('')+'</ul></article>'; }).join('')+'</section>'; }
+          h+='<p class="g-src">המידע במתחם הזה מבוסס על הבקשות שכבר באפליקציה. כל בקשה מוגשת בדרך הרשמית שלה.</p>';
+          fb.innerHTML=h;
+        }
+        fb.addEventListener('click', function(e){ var b=e.target.closest('[data-need]'); if(b){ need = need===b.dataset.need?null:b.dataset.need; drawFam(); var nb=fb.querySelector('[data-need="'+b.dataset.need+'"]'); if(nb) nb.focus(); } });
+        window.__tashFamily=function(){ need=null; drawFam(); openPage('family'); };
+        /* כניסה: כפתור בפעולות המהירות */
+        function addQA(){
+          var row=document.querySelector('.qa .qa-row'); if(!row || row.querySelector('[data-gfam]')) return;
+          var b=document.createElement('button'); b.type='button'; b.className='qa-i'; b.setAttribute('data-gfam','1');
+          b.innerHTML='<span class="qa-c">'+ic('people')+'</span><span class="qa-t">משפחת גולני</span>';
+          b.addEventListener('click', window.__tashFamily); row.appendChild(b);
+        }
+        var qaEl=document.querySelector('#app .qa'); if(qaEl){ new MutationObserver(addQA).observe(qaEl,{childList:true,subtree:true}); } addQA();
+      }
+
+      /* ===================== מה מגיע לי? ===================== */
+      var WD=D.whatdue;
+      if(WD){
+        var wb=page('whatdue','מה מגיע לי?','כמה שאלות קצרות, ונעזור לך לגלות אילו זכויות והטבות כדאי לך להכיר.','whatdue');
+        var st={step:0,t:null,a:{},topics:[],done:{},filter:'הכל'};   /* נשמר רק בזיכרון של הדף – לא בטלפון ולא בשרת */
+        var NAMES={single:'רווק/ה'};
+        function topicsFor(t){ return WD.topics[t]||[]; }
+        function qs(t){ return WD.q[t]||[]; }
+        function follows(t){ var out=[]; st.topics.forEach(function(tp){ ((WD.follow[tp]||{})[t]||[]).forEach(function(q){ if(!out.some(function(o){ return o.k===q.k; })) out.push(q); }); }); return out; }
+        function steps(){ return follows(st.t).length ? 5 : 4; }
+        function progress(){ var n=steps(), s=st.step+1; if(st.step===4 && n===4) s=4; if(st.step===3 && n===4) s=4; return '<div class="g-prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+s+'" aria-label="התקדמות בשאלון"><span style="width:'+(s/n*100)+'%"></span></div><p class="g-step">שלב '+s+' מתוך '+n+'</p>'; }
+        function radios(q){
+          var v=st.a[q.k];
+          return '<fieldset class="g-q"><legend>'+esc(q.q)+'</legend><div class="g-opts">'+q.o.concat([{v:'unknown',l:'לא יודע/ת או מעדיף/ה לדלג'}]).map(function(o){
+            return '<label class="g-opt"><input type="radio" name="wd-'+q.k+'" value="'+o.v+'"'+(v===o.v?' checked':'')+'><span>'+esc(o.l)+'</span></label>'; }).join('')+'</div></fieldset>';
+        }
+        function nav(back,nextLabel,dis){ return '<div class="g-wnav">'+(back?'<button type="button" class="kt-info" data-wd="back">הקודם</button>':'')+'<button type="button" class="kt-go" data-wd="next"'+(dis?' disabled':'')+'>'+(nextLabel||'המשך')+'</button></div>'; }
+        function evalCond(c){
+          if(c.any){ var r=c.any.map(evalCond); if(r.indexOf('met')>-1) return 'met'; if(r.indexOf('unknown')>-1) return 'unknown'; return 'unmet'; }
+          var v=st.a[c.k]; if(v==null || v==='unknown') return 'unknown'; return c.v.indexOf(v)>-1 ? 'met' : 'unmet';
+        }
+        function labelOf(k,v){ var all=qs(st.t).concat(follows(st.t)); for(var i=0;i<all.length;i++){ if(all[i].k===k){ for(var j=0;j<all[i].o.length;j++) if(all[i].o[j].v===v) return all[i].q+' – '+all[i].o[j].l; } } return ''; }
+        function results(){
+          var tps=st.topics.indexOf('all')>-1 ? topicsFor(st.t).map(function(x){ return x.id; }) : st.topics.slice();
+          var seen={}, out={fit:[],check:[],general:[]}, nomatch=0;
+          WD.rules.forEach(function(r){
+            if(tps.indexOf(r.topic)<0 || !REQ[r.req] || REQ[r.req].track!==st.t) return;
+            var ev=r.conds.map(evalCond), g;
+            if(!r.conds.length) g='general'; else if(ev.indexOf('unmet')>-1) g='nomatch'; else if(ev.indexOf('unknown')>-1) g='check'; else g='fit';
+            if(seen[r.req]){ var rank={fit:3,check:2,general:1,nomatch:0}; if(rank[g]<=rank[seen[r.req].g]) return; ['fit','check','general'].forEach(function(k){ out[k]=out[k].filter(function(x){ return x.req!==r.req; }); }); if(seen[r.req].g==='nomatch') nomatch--; }
+            var why=[], topicName=(topicsFor(st.t).filter(function(x){ return x.id===r.topic; })[0]||{}).name;
+            if(topicName) why.push('בחרת לבדוק: '+topicName);
+            r.conds.forEach(function(c,i){ if(ev[i]==='met'){ var cc=c.any?c.any.filter(function(x){ return evalCond(x)==='met'; })[0]:c; var l=labelOf(cc.k, st.a[cc.k]); if(l) why.push(l); } });
+            seen[r.req]={g:g};
+            if(g==='nomatch'){ nomatch++; return; }
+            out[g].push({req:r.req,topic:r.topic,why:why,unknown:ev.indexOf('unknown')>-1});
+          });
+          return {out:out,nomatch:nomatch};
+        }
+        function resCard(x){
+          var r=REQ[x.req], el=(r.eligibility||[]).slice(0,3), done=!!st.done[x.req];
+          return '<article class="g-res'+(done?' done':'')+'"><h4>'+esc(r.title)+'</h4>'+(r.summary?'<p>'+esc(r.summary)+'</p>':'')+
+            '<p class="g-why"><b>למה זה מוצג:</b> '+esc(x.why.join(' · '))+'</p>'+
+            (el.length?'<div class="g-cond"><b>'+(x.unknown?'נדרשת בדיקה נוספת – תנאים לבדוק:':'תנאים שנשארו לבדוק:')+'</b><ul>'+el.map(function(e){ return '<li>'+esc(e)+'</li>'; }).join('')+'</ul><small>את כל התנאים בודקים בעמוד הבקשה.</small></div>':'')+
+            '<div class="kt-act">'+reqBtn(x.req,'לעמוד הבקשה')+((r.questions||[]).length?reqBtn(x.req,'לבדיקת ההתאמה המפורטת'):'')+'</div>'+
+            '<label class="g-done"><input type="checkbox" data-done="'+esc(x.req)+'"'+(done?' checked':'')+'> סימנתי שבדקתי</label><p class="g-src">מקור: '+esc(WD.sources[st.t])+'</p></article>';
+        }
+        function drawWD(){
+          var h='';
+          if(st.step===0){
+            h+=progress()+'<p>נכיר קצת את מאפייני השירות שלך ונרכז עבורך את הזכויות שכדאי לבדוק. <b>אין צורך להזין שם, מספר אישי או פרטים מזהים</b>, והתשובות לא נשמרות.</p>'+
+              '<fieldset class="g-q"><legend>סוג השירות</legend><div class="g-opts">'+['סדיר','קבע'].map(function(t){ return '<label class="g-opt"><input type="radio" name="wd-track" value="'+t+'"'+(st.t===t?' checked':'')+'><span>'+(t==='סדיר'?'חובה':'קבע')+'</span></label>'; }).join('')+'</div></fieldset>'+nav(false,'בואו נתחיל');
+          } else if(st.step===1){
+            h+=progress()+'<h3 class="g-h3">מאפייני השירות</h3>'+qs(st.t).map(radios).join('')+nav(true);
+          } else if(st.step===2){
+            h+=progress()+'<h3 class="g-h3">על מה תרצה/י לבדוק?</h3><p class="kt-note">אפשר לבחור כמה נושאים.</p><div class="g-tpgrid">'+
+              topicsFor(st.t).concat([{id:'all',name:'הצגת כלל הזכויות',il:'whatdue'}]).map(function(x){ var on=st.topics.indexOf(x.id)>-1;
+                return '<label class="g-tp'+(on?' on':'')+'"><input type="checkbox" value="'+x.id+'"'+(on?' checked':'')+'>'+ilImg(x.il,'g-tpil')+'<span>'+esc(x.name)+'</span><i aria-hidden="true">'+(on?'✓':'')+'</i></label>'; }).join('')+'</div>'+nav(true,'המשך',!st.topics.length);
+          } else if(st.step===3){
+            h+=progress()+'<h3 class="g-h3">עוד כמה שאלות קצרות</h3>'+follows(st.t).map(radios).join('')+nav(true,'לתוצאות');
+          } else {
+            var R=results(), o=R.out, total=o.fit.length+o.check.length+o.general.length;
+            var tps=topicsFor(st.t).filter(function(x){ return ['fit','check','general'].some(function(g){ return o[g].some(function(y){ return y.topic===x.id; }); }); });
+            function grp(key,title,open){ var L=o[key].filter(function(x){ return st.filter==='הכל'||x.topic===st.filter; }); if(!L.length) return '';
+              return '<details class="g-rg"'+(open?' open':'')+'><summary>'+esc(title)+' <span>('+L.length+')</span></summary>'+L.map(resCard).join('')+'</details>'; }
+            h+=progress()+'<h3 class="g-h3">ריכזנו עבורך את הזכויות שכדאי לך להכיר</h3><p class="g-total">'+total+' נושאים לבדיקה</p>'+
+              '<p class="g-disc">זה כלי מידע והכוונה, ולא אישור זכאות. ההחלטה מתקבלת רק אחרי הגשת הבקשה ובדיקתה.</p>'+
+              '<div class="kt-chips" role="group" aria-label="סינון לפי נושא">'+['הכל'].concat(tps.map(function(x){ return x.id; })).map(function(id){ var nm=id==='הכל'?'הכל':tps.filter(function(x){ return x.id===id; })[0].name; return '<button type="button" data-wf="'+id+'" aria-pressed="'+(st.filter===id)+'">'+esc(nm)+'</button>'; }).join('')+'</div>'+
+              grp('fit','זכויות שעשויות להתאים למאפיינים שבחרת',true)+grp('check','זכויות שמחייבות בדיקה נוספת',true)+grp('general','זכויות כלליות שכדאי להכיר',false)+
+              (R.nomatch?'<p class="kt-note">'+R.nomatch+' מסלולים לא הוצגו כי לפי התשובות הם לא תואמים. ייתכנו מסלולים חלופיים או חריגים – אפשר לברר עם סגל הת"ש.</p>':'')+
+              '<div class="g-wnav g-wnav-end"><button type="button" class="kt-info" data-wd="edit">שינוי תשובות</button><button type="button" class="kt-info" data-wd="new">בדיקה חדשה</button><button type="button" class="kt-info" data-wd="share">שיתוף או הדפסה של רשימת השמות</button></div>';
+          }
+          wb.innerHTML=h;
+          var f=wb.querySelector('legend, h3'); if(f && st.step>0){ f.setAttribute('tabindex','-1'); f.focus({preventScroll:true}); }
+        }
+        wb.addEventListener('change', function(e){
+          var i=e.target; if(i.name==='wd-track'){ if(st.t!==i.value){ st.t=i.value; st.a={}; st.topics=[]; } }
+          else if(i.name && i.name.indexOf('wd-')===0){ st.a[i.name.slice(3)]=i.value; }
+          else if(i.closest('.g-tp')){ var v=i.value, k=st.topics.indexOf(v); if(i.checked&&k<0) st.topics.push(v); if(!i.checked&&k>-1) st.topics.splice(k,1); var lb=i.closest('.g-tp'); lb.classList.toggle('on',i.checked); lb.querySelector('i').textContent=i.checked?'✓':''; var nx=wb.querySelector('[data-wd="next"]'); if(nx) nx.disabled=!st.topics.length; }
+          else if(i.dataset.done){ st.done[i.dataset.done]=i.checked; i.closest('.g-res').classList.toggle('done',i.checked); }
+        });
+        wb.addEventListener('click', function(e){
+          var b=e.target.closest('[data-wd]'), w=e.target.closest('[data-wf]');
+          if(w){ st.filter=w.dataset.wf; drawWD(); return; }
+          if(!b) return; var a=b.dataset.wd;
+          if(a==='next'){ if(st.step===0 && !st.t) st.t=track(); st.step = st.step===2 && !follows(st.t).length ? 4 : st.step+1; }
+          else if(a==='back'){ st.step = st.step===4 && !follows(st.t).length ? 2 : Math.max(0,st.step-1); }
+          else if(a==='edit'){ st.step=1; }
+          else if(a==='new'){ st={step:0,t:track(),a:{},topics:[],done:{},filter:'הכל'}; }
+          else if(a==='share'){ var R=results(), names=[]; ['fit','check','general'].forEach(function(g){ R.out[g].forEach(function(x){ names.push('• '+REQ[x.req].title); }); });
+            var txt='זכויות שכדאי לבדוק (הת"ש שלי):\n'+names.join('\n'); if(navigator.share) navigator.share({title:'מה מגיע לי?',text:txt}).catch(function(){}); else window.print(); return; }
+          window.scrollTo(0,0); drawWD();
+        });
+        window.__tashWhatDue=function(){ if(!st.t) st.t=track(); if(st.t!==track() && st.step<4){ st={step:0,t:track(),a:{},topics:[],done:{},filter:'הכל'}; } drawWD(); openPage('whatdue'); };
+        /* כניסה: כפתור קומפקטי מתחת לשורת החיפוש */
+        var wde=document.createElement('button'); wde.type='button'; wde.className='g-wd-entry';
+        wde.innerHTML=ilImg('whatdue','g-wd-il')+'<span><b>מה מגיע לי?</b><small>כמה שאלות קצרות, ונעזור לך לגלות אילו זכויות והטבות כדאי לך להכיר.</small></span><span class="g-wd-go">בואו נבדוק</span>';
+        wde.addEventListener('click', window.__tashWhatDue);
+        hero.parentNode.insertBefore(wde, hero.nextSibling);
+      }
+    })();
     /* מספר הבקשות בתוך כותרת העמוד */
     var thc=document.getElementById('topicHead'), cnt=document.getElementById('count');
     if(thc && cnt){ var cc=document.createElement('span'); cc.className='g-th-count'; thc.appendChild(cc);
