@@ -2,6 +2,10 @@
 // מעתיקים לכאן את ה-config מ-Firebase Console > Project settings > Your apps > Web app.
 // המפתחות האלה ציבוריים מטבעם (הם מזהים את הפרויקט, לא סיסמה) – ההגנה על הנתונים היא בחוקי האבטחה (firestore.rules).
 // כל עוד הערך הוא null, האפליקציה עובדת כרגיל ושומרת רק בטלפון.
+// מתג חירום: אם יש בעיה עם Firebase (למשל נגמרה המכסה היומית), משנים את false ל-true ושומרים.
+// האתר ימשיך לעבוד כרגיל, והסימונים יישמרו רק בטלפון. כדי להחזיר את הענן – משנים חזרה ל-false.
+window.TASH_CLOUD_OFF = false;
+
 window.TASH_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCa92o7DlOc-uaFnpd9EvdcgsjaW-q77DI",
   authDomain: "golanisheli-d20ef.firebaseapp.com",

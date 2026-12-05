@@ -896,9 +896,21 @@ function sanitizeData(d){
     var ld = document.getElementById('bootLoading'); if(ld) ld.remove();
     var m = document.querySelector('main') || document.body, d = document.createElement('div');
     d.className = 'load-err'; d.setAttribute('role','alert');
-    d.innerHTML = '<p>'+(msg || 'לא הצלחנו לטעון את התוכן. בדקו שיש חיבור לאינטרנט ונסו שוב.')+'</p><button type="button">לנסות שוב</button>';
+    d.innerHTML = '<p>'+(msg || 'לא הצלחנו לטעון את התוכן. בדקו שיש חיבור לאינטרנט ונסו שוב.')+'</p><button type="button">לנסות שוב</button>'+
+      '<p class="load-err-sub">עדיין לא עובד? <button type="button" class="linkbtn" id="hardReset">ניקוי זיכרון האתר וטעינה מחדש</button><br><small>הסימונים שלך נשמרים.</small></p>';
     d.querySelector('button').addEventListener('click', function(){ location.reload(); });
+    var hr = d.querySelector('#hardReset'); if(hr) hr.addEventListener('click', function(){ window.__tashHardReset(); });
     m.insertBefore(d, m.firstChild);
+  };
+  // "ניקוי וטעינה מחדש": מוחק עותקים שמורים ישנים של האתר (שאולי נתקעו), בלי למחוק את הסימונים
+  window.__tashHardReset = function(){
+    var jobs = [];
+    try{ localStorage.removeItem('tash-data-backup'); }catch(e){}
+    try{ if('caches' in window) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(e){}
+    try{ if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+    var go = function(){ location.replace(location.pathname + '?r=' + Date.now()); };
+    setTimeout(go, 2500); // גם אם משהו נתקע – טוענים מחדש
+    Promise.all(jobs).then(go, go);
   };
   function onErr(e){
     try{
@@ -913,18 +925,40 @@ function sanitizeData(d){
 
 (function(){
   var done = false;
-  function fail(){ if(done) return; done = true; window.__tashFail(); }
-  // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות מציגים הודעה עם "לנסות שוב"
-  var timer = setTimeout(fail, 15000);
-  fetch('data.json?v=4b2ed3c379').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
-    if(done) return;
-    clearTimeout(timer);
-    if(!data || !Array.isArray(data.requests) || !data.requests.length){ console.error('data.json: no requests'); fail(); return; }
+  var BK = 'tash-data-backup';
+  function valid(d){ return !!d && Array.isArray(d.requests) && d.requests.length > 0; }
+  function boot(data, fromBackup){
     try{ window.__tashBoot(data); }
-    catch(e){ console.error(e); done = true; window.__tashFail('משהו השתבש בטעינה. נסו לטעון מחדש.'); return; }
-    done = true; window.__tashBooted = true;
+    catch(e){ console.error(e); return false; }
+    done = true; window.__tashBooted = true; window.__tashFromBackup = !!fromBackup;
     var ld = document.getElementById('bootLoading'); if(ld) ld.remove();
     (window.__tashBootExtra||[]).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
     try{ document.dispatchEvent(new Event('tash:ready')); }catch(e){}
-  }).catch(function(e){ console.error(e); clearTimeout(timer); fail(); });
+    return true;
+  }
+  // רשת ביטחון: עותק אחרון של התוכן שנטען בהצלחה, שמור בטלפון.
+  // אם התוכן מהשרת לא מגיע, שבור או ריק – עולים מהעותק הזה במקום להציג שגיאה.
+  function fromBackup(){
+    var d = null;
+    try{ var t = localStorage.getItem(BK); if(t) d = JSON.parse(t); }catch(e){ d = null; }
+    if(!valid(d)) return false;
+    console.warn('data.json: using saved backup copy');
+    return boot(d, true);
+  }
+  function fail(msg){ if(done) return; if(fromBackup()) return; done = true; window.__tashFail(msg); }
+  // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
+  var timer = setTimeout(function(){ fail(); }, 15000);
+  function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
+  get('data.json?v=f9208e1951')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f9208e1951&t=' + Date.now()); }); })
+    .then(function(text){
+      if(done) return;
+      clearTimeout(timer);
+      var data = null; try{ data = JSON.parse(text); }catch(e){ console.error('data.json: bad JSON', e); }
+      if(!valid(data)){ console.error('data.json: no requests'); fail(); return; }
+      // אם האתחול עצמו נכשל לא מנסים שוב מהעותק (כדי לא לאתחל פעמיים) – מציגים הודעה עם "לנסות שוב"
+      if(!boot(data, false)){ done = true; window.__tashFail('משהו השתבש בטעינה. נסו לטעון מחדש.'); return; }
+      // שומרים עותק לפעם הבאה (ברקע, כדי לא לעכב את הפתיחה)
+      setTimeout(function(){ try{ if(localStorage.getItem(BK) !== text) localStorage.setItem(BK, text); }catch(e){} }, 3000);
+    }).catch(function(e){ console.error(e); clearTimeout(timer); fail(); });
 })();
