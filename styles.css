@@ -841,38 +841,48 @@ html.theme-olive:not(.hc) .g-under{display:block;width:120px;height:10px;margin:
 html.theme-olive:not(.hc) .g-hero .search{position:relative;z-index:1;margin:0 !important}
 html.theme-olive:not(.hc) .g-hero .search input{background:#faf8f3 !important;border:0 !important;border-radius:999px !important;box-shadow:0 4px 14px rgba(0,0,0,.22) !important;min-height:54px;font-size:1.02rem}
 /* כותרת עמוד: רצועת נוף ירוקה, כמו בהשראה */
-html.theme-olive:not(.hc) #topicHead:not([hidden]){position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;margin:.1rem -.25rem 1.1rem;padding:156px 1.1rem .95rem;border-radius:24px;overflow:hidden;background:#fbf6ec;border:1px solid rgba(107,82,68,.18);box-shadow:0 6px 18px rgba(62,44,31,.1)}
-html.theme-olive:not(.hc) #topicHead:not([hidden])::before{content:"";position:absolute;inset:0 0 auto 0;height:146px;z-index:-1;background:#efe3c8 url(img/scene-signpost.svg) center/cover no-repeat;border-bottom:4px solid #38452b}
-html.theme-olive:not(.hc) #topicHead:not([hidden])::after{content:"";position:absolute;inset:146px 0 auto 0;height:4px;background:linear-gradient(90deg,#c7b69d,#38452b 50%,#c7b69d);opacity:.0}
-html.theme-olive:not(.hc) #topicHead[data-scene="finance"]::before{background-image:url(img/scene-finance.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="family_pay"]::before{background-image:url(img/scene-family_pay.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="leave"]::before{background-image:url(img/scene-leave.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="lone"]::before{background-image:url(img/scene-lone.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="housing"]::before{background-image:url(img/scene-housing.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="night"]::before{background-image:url(img/scene-night.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="ease"]::before{background-image:url(img/scene-ease.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="work"]::before{background-image:url(img/scene-work.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="signpost"]::before{background-image:url(img/scene-signpost.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="family"]::before{background-image:url(img/scene-family.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="baby"]::before{background-image:url(img/scene-baby.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="howto"]::before{background-image:url(img/scene-howto.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="refund"]::before{background-image:url(img/scene-refund.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="bear"]::before{background-image:url(img/scene-bear.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="tax"]::before{background-image:url(img/scene-tax.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="gear"]::before{background-image:url(img/scene-gear.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="camp"]::before{background-image:url(img/scene-camp.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="car"]::before{background-image:url(img/scene-car.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="wreath"]::before{background-image:url(img/scene-wreath.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="phone"]::before{background-image:url(img/scene-phone.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="faq"]::before{background-image:url(img/scene-faq.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="rings"]::before{background-image:url(img/scene-rings.svg)}
-html.theme-olive:not(.hc) #topicHead[data-scene="photo"]::before{background:#2f3a24 url(img/i-598e28a4fd.webp) center 70%/cover no-repeat;filter:contrast(1.08) saturate(1.15)}
-html.theme-olive:not(.hc) #topicHead h2{color:#3e2c1f !important;background:none !important;padding-bottom:0 !important;text-shadow:none;margin:0;font-size:1.65rem !important;line-height:1.2}
-html.theme-olive:not(.hc) #topicHead .g-hi{color:#38452b}
+html.theme-olive:not(.hc) #topicHead:not([hidden]){position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:160px;margin:.1rem -.25rem 1.1rem;padding:.9rem 1.1rem 1rem;border-radius:24px;overflow:hidden;background:#3a3826;box-shadow:0 8px 22px rgba(43,53,33,.22)}
+html.theme-olive:not(.hc) #topicHead:not([hidden])::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-path.svg) center bottom/cover no-repeat}
+html.theme-olive:not(.hc) #topicHead[data-scene="olive"]::before{background-image:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-olive.svg)}
+html.theme-olive:not(.hc) #topicHead[data-scene="pines"]::before{background-image:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-pines.svg)}
+html.theme-olive:not(.hc) #topicHead[data-scene="valley"]::before{background-image:linear-gradient(180deg,rgba(62,44,31,0) 30%,rgba(62,44,31,.35) 58%,rgba(52,48,32,.9) 100%),url(img/scene-valley.svg)}
+html.theme-olive:not(.hc) #topicHead[data-scene="photo"]::before{background-image:linear-gradient(180deg,rgba(20,26,14,.35) 0%,rgba(20,26,14,0) 30%,rgba(47,58,36,.55) 62%,#2f3a24 100%),url(img/i-598e28a4fd.webp);background-position:center 72%;filter:contrast(1.12) saturate(1.2)}
+html.theme-olive:not(.hc) #topicHead h2{color:#faf8f3 !important;background:none !important;padding-bottom:0 !important;text-shadow:0 2px 8px rgba(0,0,0,.35);margin:0}
+html.theme-olive:not(.hc) #topicHead .g-hi{color:#faf8f3}
 html.theme-olive:not(.hc) #topicHead h2 span[aria-hidden]:not(.g-hi){filter:none}
-html.theme-olive:not(.hc) #topicHead .crumbs{position:static;order:-1;margin:0 0 .25rem;font-size:.86rem}
-
-html.theme-olive:not(.hc) #topicHead .crumbs button,html.theme-olive:not(.hc) #topicHead .crumbs span{color:#6b5244 !important;text-decoration-color:rgba(107,82,68,.45) !important;font-weight:700}
+html.theme-olive:not(.hc) #topicHead .crumbs{position:absolute;top:.75rem;inset-inline-start:1.1rem;margin:0}
+html.theme-olive:not(.hc) #topicHead .crumbs{background:rgba(20,26,14,.42);border-radius:999px;padding:.15rem .7rem}
+html.theme-olive:not(.hc) #topicHead .crumbs button,html.theme-olive:not(.hc) #topicHead .crumbs span{color:#faf8f3 !important;text-decoration-color:rgba(250,248,243,.6) !important;font-weight:700}
+/* ===== איור קטן לכל נושא ברשימת הנושאים ===== */
+html.theme-olive:not(.hc) #topics .topic[data-scene]{grid-template-columns:86px 1fr !important;min-height:88px}
+html.theme-olive:not(.hc) #topics .topic[data-scene] .ti{width:86px !important;height:68px !important;border-radius:14px !important;background-color:#efe3c8 !important;background-size:auto 118% !important;background-position:47% 72% !important;background-repeat:no-repeat !important;box-shadow:inset 0 0 0 1px rgba(107,82,68,.14)}
+html.theme-olive:not(.hc) #topics .topic[data-scene] .ti svg{display:none}
+html.theme-olive:not(.hc) #topics .topic[data-scene="photo"] .ti{background-image:url(img/i-598e28a4fd.webp) !important;background-size:cover !important;background-position:center 70% !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash[data-scene] .ti{box-shadow:inset 0 0 0 2px rgba(250,248,243,.35)}
+html.theme-olive:not(.hc) #topics .topic.sec-tash[data-scene="photo"] .ti{background:#2f3a24 url(img/i-598e28a4fd.webp) center 70%/cover no-repeat !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="finance"] .ti{background-image:url(img/scene-finance.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="family_pay"] .ti{background-image:url(img/scene-family_pay.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="leave"] .ti{background-image:url(img/scene-leave.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="lone"] .ti{background-image:url(img/scene-lone.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="housing"] .ti{background-image:url(img/scene-housing.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="night"] .ti{background-image:url(img/scene-night.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="ease"] .ti{background-image:url(img/scene-ease.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="work"] .ti{background-image:url(img/scene-work.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="signpost"] .ti{background-image:url(img/scene-signpost.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="family"] .ti{background-image:url(img/scene-family.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="baby"] .ti{background-image:url(img/scene-baby.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="howto"] .ti{background-image:url(img/scene-howto.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="refund"] .ti{background-image:url(img/scene-refund.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="bear"] .ti{background-image:url(img/scene-bear.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="tax"] .ti{background-image:url(img/scene-tax.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="gear"] .ti{background-image:url(img/scene-gear.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="camp"] .ti{background-image:url(img/scene-camp.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="car"] .ti{background-image:url(img/scene-car.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="wreath"] .ti{background-image:url(img/scene-wreath.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="phone"] .ti{background-image:url(img/scene-phone.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="faq"] .ti{background-image:url(img/scene-faq.svg) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="rings"] .ti{background-image:url(img/scene-rings.svg) !important}
 /* רשימות נושאים: שורות אווריריות עם אייקון וחץ, כמו בהשראה */
 html.theme-olive:not(.hc) #topics{display:flex !important;flex-direction:column;gap:.6rem !important}
 html.theme-olive:not(.hc) #topics .topic{position:relative;display:grid !important;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:.85rem;row-gap:.1rem;align-items:center;
