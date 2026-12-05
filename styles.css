@@ -1161,3 +1161,99 @@ html.theme-olive:not(.hc) #topics .topic.sec-tash .ts{color:var(--g-cream) !impo
 html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash){flex-direction:column !important;align-items:stretch !important}
 html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash) .ti{width:100% !important;flex:none !important;aspect-ratio:16/9}
 html.theme-olive:not(.hc) #topics .topic.sec::after{bottom:1.1rem !important;margin-bottom:0 !important}
+
+/* ===== קבע בטאץ' – מרכז פעולות ===== */
+html.theme-olive:not(.hc) body.kt-open #app > :not(#gKT){display:none !important}
+html.theme-olive:not(.hc) #gKT{order:0}
+html.theme-olive:not(.hc) #gKT .kt-head{background:var(--g-brown);color:var(--g-cream);border-radius:24px;padding:1rem 1.2rem 1.1rem;margin:.1rem -.25rem .9rem}
+html.theme-olive:not(.hc) #gKT .kt-crumbs{font-size:.88rem;margin:0 0 .35rem;color:rgba(250,248,243,.78)}
+html.theme-olive:not(.hc) #gKT .kt-crumbs button{background:none;border:0;padding:0;font:inherit;color:rgba(250,248,243,.85);text-decoration:underline;text-decoration-color:rgba(250,248,243,.4);cursor:pointer;min-height:24px}
+html.theme-olive:not(.hc) #gKT h2{position:relative;margin:0;color:var(--g-cream);font-size:2.1rem;line-height:1.1;padding-inline-end:58px}
+html.theme-olive:not(.hc) #gKT h2 .g-hi{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);width:44px;height:44px;color:var(--g-khaki)}
+html.theme-olive:not(.hc) #gKT .kt-lead{margin:.7rem 0 0;padding-top:.6rem;border-top:1px solid rgba(199,182,157,.45);color:rgba(250,248,243,.88);font-size:.95rem;line-height:1.5}
+html.theme-olive:not(.hc) #gKT .kt-lock{display:flex;gap:.5rem;align-items:flex-start;margin:0 0 .8rem;padding:.65rem .8rem;border-radius:14px;background:var(--g-cream);border:1px solid #E2D5BF;color:var(--g-brown2);font-size:.9rem;font-weight:600;line-height:1.45}
+html.theme-olive:not(.hc) #gKT .kt-lock svg{width:20px;height:20px;flex:none;color:var(--g-brown2)}
+html.theme-olive:not(.hc) #gKT .kt-search{display:flex;align-items:center;gap:.5rem;background:var(--g-cream);border:1px solid #E2D5BF;border-radius:999px;padding:0 1rem;min-height:52px;margin-bottom:.75rem}
+html.theme-olive:not(.hc) #gKT .kt-search svg{width:20px;height:20px;color:var(--g-brown2)}
+html.theme-olive:not(.hc) #gKT .kt-search input{flex:1;border:0;background:transparent;font:inherit;font-size:1rem;color:var(--g-brown);min-height:48px;outline:none}
+html.theme-olive:not(.hc) #gKT .kt-search:focus-within{outline:3px solid var(--g-olive);outline-offset:2px}
+html.theme-olive:not(.hc) #gKT .kt-chips{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem .1rem .5rem;scrollbar-width:none}
+html.theme-olive:not(.hc) #gKT .kt-chips button{flex:none;min-height:40px;padding:0 .95rem;border-radius:999px;border:1px solid #E2D5BF;background:var(--g-cream);color:var(--g-brown);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+html.theme-olive:not(.hc) #gKT .kt-chips button[aria-pressed="true"]{background:var(--g-olive);border-color:var(--g-olive);color:var(--g-cream)}
+html.theme-olive:not(.hc) #gKT .kt-grp h3{margin:1rem 0 .55rem;font-size:1.15rem;color:var(--g-brown);border-bottom:1px solid var(--g-beige);padding-bottom:.35rem}
+html.theme-olive:not(.hc) #gKT .kt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+html.theme-olive:not(.hc) #gKT .kt-card{display:flex;flex-direction:column;gap:.45rem;background:var(--g-cream);border:1px solid #E2D5BF;border-radius:18px;padding:.7rem .7rem .75rem}
+html.theme-olive:not(.hc) #gKT .kt-top{display:grid;grid-template-columns:auto 1fr auto;gap:.45rem;align-items:start}
+html.theme-olive:not(.hc) #gKT .kt-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--g-beige-lt)}
+html.theme-olive:not(.hc) #gKT .kt-ic svg{width:22px;height:22px;color:var(--g-brown2)}
+html.theme-olive:not(.hc) #gKT .kt-card h4{margin:.1rem 0 0;font-size:.98rem;line-height:1.3;color:var(--g-brown);font-weight:800}
+html.theme-olive:not(.hc) #gKT .kt-fav{width:44px;height:44px;margin:-.4rem -.4rem 0 0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--g-khaki)}
+html.theme-olive:not(.hc) #gKT .kt-fav svg{width:22px;height:22px}
+html.theme-olive:not(.hc) #gKT .kt-fav[aria-pressed="true"]{color:var(--g-olive)}
+html.theme-olive:not(.hc) #gKT .kt-fav[aria-pressed="true"] svg{fill:currentColor}
+html.theme-olive:not(.hc) #gKT .kt-sum{margin:0;font-size:.84rem;line-height:1.4;color:var(--g-brown2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.theme-olive:not(.hc) #gKT .kt-act{display:flex;gap:.35rem;margin-top:auto;flex-wrap:wrap}
+html.theme-olive:not(.hc) #gKT .kt-info,html.theme-olive:not(.hc) #gKT .kt-go{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-height:44px;padding:0 .5rem;border-radius:12px;font:inherit;font-weight:800;font-size:.9rem;text-decoration:none;cursor:pointer}
+html.theme-olive:not(.hc) #gKT .kt-info{background:transparent;border:1.5px solid var(--g-brown);color:var(--g-brown)}
+html.theme-olive:not(.hc) #gKT .kt-go{background:var(--g-brown);border:1.5px solid var(--g-brown);color:var(--g-cream)}
+html.theme-olive:not(.hc) #gKT .kt-go svg{width:15px;height:15px}
+html.theme-olive:not(.hc) #gKT .kt-center{background:var(--g-cream);border:1px solid #E2D5BF;border-radius:18px;padding:.7rem .85rem;margin-bottom:.6rem}
+html.theme-olive:not(.hc) #gKT .kt-center h4{margin:0 0 .35rem;font-size:1.02rem;color:var(--g-brown)}
+html.theme-olive:not(.hc) #gKT .kt-center ul{list-style:none;margin:0;padding:0}
+html.theme-olive:not(.hc) #gKT .kt-center li{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.45rem 0;border-top:1px solid var(--g-beige)}
+html.theme-olive:not(.hc) #gKT .kt-center li > span:first-child{font-weight:700;color:var(--g-brown)}
+html.theme-olive:not(.hc) #gKT .kt-center .kt-act{flex-wrap:nowrap;margin:0}
+html.theme-olive:not(.hc) #gKT .kt-center .kt-info,html.theme-olive:not(.hc) #gKT .kt-center .kt-go{flex:none;padding:0 .7rem}
+html.theme-olive:not(.hc) #gKT .kt-note,html.theme-olive:not(.hc) #gKT .kt-src,html.theme-olive:not(.hc) #gKT .kt-empty{font-size:.86rem;color:var(--g-brown2);line-height:1.5}
+html.theme-olive:not(.hc) #gKT .kt-src{margin-top:1.2rem}
+html.theme-olive:not(.hc) #gKT .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== ניווט מקורי: שני הכפתורים "חזרה" ו"ראשי" במקום הסרגל התחתון ===== */
+html.theme-olive:not(.hc) .g-tabs{display:none !important}
+html.theme-olive:not(.hc) body.has-gtabs{padding-bottom:0 !important}
+html.theme-olive:not(.hc) body.has-fab .fab{display:flex !important}
+html.theme-olive:not(.hc) body.has-fab{padding-bottom:84px}
+html.theme-olive:not(.hc) .fab{background:rgba(73,60,46,.94) !important}
+/* ===== סרגל עליון בהיר כמו במקור ===== */
+html.theme-olive:not(.hc) body:not(.at-start) header{background:rgba(239,226,198,.9) !important;box-shadow:0 1px 0 rgba(107,82,68,.14) !important;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+html.theme-olive:not(.hc) body:not(.at-start) .bar-name{color:#4a3627 !important}
+html.theme-olive:not(.hc) body:not(.at-start) header .brand .logo{filter:none !important}
+html.theme-olive:not(.hc) body.in-app .seg{background:rgba(107,82,68,.12) !important;border:0 !important}
+html.theme-olive:not(.hc) body.in-app .seg button{color:#4a3627 !important}
+html.theme-olive:not(.hc) body.in-app .seg button[aria-pressed="true"]{background:#fbf6ec !important;color:#3e2c1f !important;box-shadow:0 1px 3px rgba(62,44,31,.18) !important}
+html.theme-olive:not(.hc) body:not(.at-start) header .top .hbtn{color:#4a3627 !important;border:1.5px solid #4a3627 !important;background:transparent !important}
+/* בלי גבעות חוזרות בתחתית */
+html.theme-olive:not(.hc) footer::after{display:none !important}
+html.theme-olive:not(.hc) footer{padding-bottom:1.2rem !important}
+/* ===== האיורים החדשים: על משטח בז' עדין, בלי לחתוך ובלי להשתלט על הכרטיס ===== */
+html.theme-olive:not(.hc) #topics .topic .ti,html.theme-olive:not(.hc) #topics .topic[data-scene] .ti,html.theme-olive:not(.hc) #topics .topic:not(.sec) .ti,html.theme-olive:not(.hc) #topics .topic:not(.sec):nth-child(-n+2) .ti,html.theme-olive:not(.hc) #topics .topic:not(.sec):last-child:nth-child(odd):not(:nth-child(-n+2)) .ti{
+  height:112px !important;aspect-ratio:auto !important;background-color:#F6F0E6 !important;background-size:contain !important;background-position:center !important;background-repeat:no-repeat !important;border-radius:16px !important;box-shadow:none !important}
+html.theme-olive:not(.hc) #topics .topic.sec .ti{height:132px !important;aspect-ratio:auto !important;background-color:#F6F0E6 !important;background-size:contain !important}
+html.theme-olive:not(.hc) #topics .topic.sec-tash .ti{background-color:#F1EADF !important}
+html.theme-olive:not(.hc) #topics .topic.sec:not(.sec-tash) .ti{height:132px !important;aspect-ratio:auto !important;width:100% !important;background-size:contain !important;background-position:center !important;background-color:#F6F0E6 !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="benefits"] .ti{background-image:url(img/il-benefits.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="car"] .ti{background-image:url(img/il-car.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="contact"] .ti{background-image:url(img/il-contact.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="docs"] .ti{background-image:url(img/il-docs.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="familypay"] .ti{background-image:url(img/il-familypay.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="finance"] .ti{background-image:url(img/il-finance.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="golanifamily"] .ti{background-image:url(img/il-golanifamily.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="housing"] .ti{background-image:url(img/il-housing.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="insurance"] .ti{background-image:url(img/il-insurance.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="kevatouch"] .ti{background-image:url(img/il-kevatouch.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="leave"] .ti{background-image:url(img/il-leave.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="lone"] .ti{background-image:url(img/il-lone.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="parenting"] .ti{background-image:url(img/il-parenting.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="pop"] .ti{background-image:url(img/il-pop.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="rent"] .ti{background-image:url(img/il-rent.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="search"] .ti{background-image:url(img/il-search.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="tash"] .ti{background-image:url(img/il-tash.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="tax"] .ti{background-image:url(img/il-tax.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="tip"] .ti{background-image:url(img/il-tip.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="updates"] .ti{background-image:url(img/il-updates.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="vacation"] .ti{background-image:url(img/il-vacation.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="whatdue"] .ti{background-image:url(img/il-whatdue.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="work"] .ti{background-image:url(img/il-work.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="zakai"] .ti{background-image:url(img/il-zakai.webp) !important}
+
+html.theme-olive:not(.hc) .g-sl-img{background-color:#FAF8F3 !important;background-size:contain !important;background-position:center !important}
