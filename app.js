@@ -643,7 +643,7 @@ window.__tashBoot = function(data){
     out += '<div class="faq-tabs" role="group" aria-label="שאלות נפוצות לפי מסלול">'+[['סדיר','חובה'],['קבע','קבע']].map(function(x){
       return '<button type="button" class="faq-tab" data-faq-track="'+x[0]+'" aria-pressed="'+(state.track===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div>';
     out += '<div class="faq-intro"><p><b>לא בטוחים במשהו? משהו לא ברור?</b> ריכזנו כאן את השאלות שהכי חוזרות, עם תשובות קצרות וקישור ישיר לבקשה המלאה.</p>'+
-      '<p>רוצים לברר עוד משהו? סגל הת"ש ביחידה ומרכז פרט גולני כאן בשבילכם 💛</p>'+
+      '<p>רוצים לברר עוד משהו? סגל הת"ש ביחידה ומרכז פרט גולני כאן בשבילכם 🤎</p>'+
       '<a class="faq-wa" href="https://wa.me/972529411561" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> פנייה למרכז הפרט בוואטסאפ</a></div>';
     if(!all.length) return out+'<div class="empty">עדיין אין שאלות נפוצות כאן.</div>';
     out += '<p class="faq-hint">לוחצים על נושא ונפתחות כל השאלות שלו:</p>';
@@ -1142,8 +1142,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=03faf177da')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=03faf177da&t=' + Date.now()); }); })
+  get('data.json?v=03addeea9e')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=03addeea9e&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
