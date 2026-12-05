@@ -369,7 +369,7 @@ window.__tashBoot = function(data){
   };
   function routeHTML(r, cls){
     if(!r.route) return '';
-    var txt = r.route==='other' ? '👤 <b>'+esc(r.routeTo||'')+'</b>' : ROUTE[r.route];
+    var txt = r.route==='other' ? '🧭 <b>'+esc(r.routeTo||'')+'</b>' : ROUTE[r.route];
     return txt ? '<span class="route r-'+esc(r.route)+(cls?' '+cls:'')+'">'+txt+'</span>' : '';
   }
   function submitBtn(r){
@@ -943,7 +943,7 @@ window.__tashBootExtra = (window.__tashBootExtra||[]).concat(function(){
     var half=names.map(function(n){ return '<span class="mq-i">'+escA(n)+'</span>'; }).join('');
     wrap.innerHTML=
       (names.length?'<div class="mq" aria-hidden="true"><div class="mq-track">'+half+half+'</div></div>':'')+
-      '<section class="feats" aria-labelledby="featsTitle"><h2 id="featsTitle" class="feats-h">מה יש כאן בשבילך</h2><ul class="feats-l">'+
+      '<section class="feats" aria-labelledby="featsTitle"><h2 id="featsTitle" class="feats-h">מה יש כאן בשבילך?</h2><ul class="feats-l">'+
       feats.map(function(f){ return '<li><span class="fe-i">'+svg(f[0])+'</span><span class="fe-t"><b>'+f[1]+'</b><span>'+f[2]+'</span></span></li>'; }).join('')+
       '</ul></section>';
     join.parentNode.insertBefore(wrap, join.nextSibling);
@@ -1050,8 +1050,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=12ce721120')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=12ce721120&t=' + Date.now()); }); })
+  get('data.json?v=cfafd1b1f0')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=cfafd1b1f0&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
