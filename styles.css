@@ -1410,3 +1410,10 @@ html.theme-olive:not(.hc) body[data-mode="home"] #needsBox:has(#needsToggle[aria
 /* "הת"ש שלי" בסרגל העליון לחיץ */
 html.theme-olive:not(.hc) body:not(.at-start) header .bar-name.g-home-link{cursor:pointer;border-radius:10px;padding:0 .2rem}
 html.theme-olive:not(.hc) body:not(.at-start) header .bar-name.g-home-link:focus-visible{outline:3px solid #38452B;outline-offset:2px}
+
+/* כפתורים בתוך התיבה הסגולה "איך מגישים" – כיתוב קריא ולא סגול על חום/ירוק */
+html.theme-olive:not(.hc) .howbox .hb-centers a,html.theme-olive:not(.hc) .howbox .hb-centers a *{background:var(--g-purple) !important;color:#fff !important;text-decoration:none !important;font-weight:800 !important}
+html.theme-olive:not(.hc) .howbox .hb-centers a *{background:transparent !important}
+html.theme-olive:not(.hc) .howbox .hb-centers a:hover{background:#5d4669 !important}
+html.theme-olive:not(.hc) .howbox .hb-centers a:focus-visible{outline:3px solid var(--g-brown) !important;outline-offset:2px}
+html.theme-olive:not(.hc) .howbox .hb-wa,html.theme-olive:not(.hc) .howbox .hb-wa *{color:#145a33 !important;text-decoration:none !important;font-weight:800 !important}
