@@ -87,6 +87,7 @@ window.__tashBoot = function(data){
   }
   document.querySelectorAll('[data-pick]').forEach(function(b){ b.addEventListener('click', function(){ pick(b.dataset.pick); }); });
   window.__tashPick = pick;
+  window.__tashStart = function(){ showWelcome(false); };
   document.getElementById('switchBtn').addEventListener('click', function(){ save('tash-track', null); showWelcome(true, true); });
   var qTimer = null;
   document.getElementById('q').addEventListener('input', function(e){ state.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(render, 160); });
@@ -1142,8 +1143,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=2a1b2255c5')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=2a1b2255c5&t=' + Date.now()); }); })
+  get('data.json?v=fc847de0b1')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=fc847de0b1&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1618,6 +1619,20 @@ function sanitizeData(d){
         wde.addEventListener('click', window.__tashWhatDue);
         hero.parentNode.insertBefore(wde, hero.nextSibling);
       }
+    })();
+    /* לחיצה על "הת"ש שלי" בסרגל העליון – חזרה למסך הפתיחה ("גם אני בגולני") */
+    (function(){
+      var nm=document.querySelector('header .bar-name'); if(!nm || !window.__tashStart) return;
+      nm.removeAttribute('aria-hidden'); nm.setAttribute('role','button'); nm.tabIndex=0;
+      nm.setAttribute('aria-label','הת"ש שלי – חזרה למסך הפתיחה'); nm.classList.add('g-home-link');
+      function go(){
+        if(app.hidden) return;
+        document.body.classList.remove('gp-open','kt-open','has-fab');
+        document.querySelectorAll('.gpage,#gKT').forEach(function(x){ x.hidden=true; });
+        window.__tashStart(); window.scrollTo(0,0);
+      }
+      nm.addEventListener('click', go);
+      nm.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
     })();
     /* מספר הבקשות בתוך כותרת העמוד */
     var thc=document.getElementById('topicHead'), cnt=document.getElementById('count');

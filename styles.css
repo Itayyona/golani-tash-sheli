@@ -1406,3 +1406,7 @@ html.theme-olive:not(.hc) .g-done input{width:20px;height:20px;accent-color:#384
 
 /* "לא בטוח/ה מה לבקש?" – בלי כפילות: התיבה מופיעה רק כשפותחים אותה מהבאנר או מהפעולות המהירות */
 html.theme-olive:not(.hc) body[data-mode="home"] #needsBox:has(#needsToggle[aria-expanded="false"]){display:none !important}
+
+/* "הת"ש שלי" בסרגל העליון לחיץ */
+html.theme-olive:not(.hc) body:not(.at-start) header .bar-name.g-home-link{cursor:pointer;border-radius:10px;padding:0 .2rem}
+html.theme-olive:not(.hc) body:not(.at-start) header .bar-name.g-home-link:focus-visible{outline:3px solid #38452B;outline-offset:2px}
