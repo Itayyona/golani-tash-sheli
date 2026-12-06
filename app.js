@@ -1159,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=4e8f7f5296')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4e8f7f5296&t=' + Date.now()); }); })
+  get('data.json?v=3b0607d362')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=3b0607d362&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1609,6 +1609,7 @@ function sanitizeData(d){
               '<div class="g-wnav g-wnav-end"><button type="button" class="kt-info" data-wd="edit">שינוי תשובות</button><button type="button" class="kt-info" data-wd="new">בדיקה חדשה</button><button type="button" class="kt-info" data-wd="share">שיתוף או הדפסה של רשימת השמות</button></div>';
           }
           wb.innerHTML=h;
+          var sec=wb.closest('.gpage'); if(sec) sec.classList.toggle('wd-started', st.step>0);
           var f=wb.querySelector('legend, h3'); if(f && st.step>0){ f.setAttribute('tabindex','-1'); f.focus({preventScroll:true}); }
         }
         wb.addEventListener('change', function(e){

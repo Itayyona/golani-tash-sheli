@@ -1401,6 +1401,8 @@ html.theme-olive:not(.hc) .g-why{font-size:.86rem !important}
 html.theme-olive:not(.hc) .g-cond{background:#F6F0E6;border-radius:12px;padding:.5rem .7rem;margin:.4rem 0;font-size:.86rem;color:var(--g-brown)}
 html.theme-olive:not(.hc) .g-cond ul{margin:.3rem 0;padding-inline-start:1.1rem}
 html.theme-olive:not(.hc) .g-cond small{color:var(--g-brown2)}
+html.theme-olive:not(.hc) .gpage.wd-started .gp-head{display:none !important}
+html.theme-olive:not(.hc) .gpage.wd-started .gp-body{padding-top:.4rem}
 html.theme-olive:not(.hc) .g-cond-d{margin:.45rem 0}
 html.theme-olive:not(.hc) .g-cond-d > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.5rem;justify-content:space-between;min-height:44px;padding:.45rem .8rem;border:1.5px solid var(--g-khaki);border-radius:12px;background:#fff;color:var(--g-brown);font-weight:800;font-size:.9rem}
 html.theme-olive:not(.hc) .g-cond-d > summary::-webkit-details-marker{display:none}
