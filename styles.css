@@ -1431,6 +1431,29 @@ html.theme-olive:not(.hc) .howbox .hb-centers a:hover{background:var(--g-brown2)
 html.theme-olive:not(.hc) .howbox .hb-centers a:focus-visible{outline:3px solid var(--g-purple) !important;outline-offset:2px}
 html.theme-olive:not(.hc) .howbox .hb-wa,html.theme-olive:not(.hc) .howbox .hb-wa *{color:#145a33 !important;text-decoration:none !important;font-weight:800 !important}
 
+/* תפריט צד */
+.g-menu-btn{display:none}
+body.in-app .g-menu-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #493C2E;background:transparent;color:#493C2E;cursor:pointer;padding:0;flex:none;order:3}
+body.in-app #a11yToggle{display:none !important}
+body.in-app .g-menu-btn:focus-visible{outline:3px solid #38452B;outline-offset:2px}
+.g-menu-ov{position:fixed;inset:0;background:rgba(40,32,24,.45);z-index:90;opacity:0;transition:opacity .2s}
+.g-menu-ov.on{opacity:1}
+.g-menu{position:fixed;top:0;bottom:0;right:0;width:min(84vw,330px);background:#FAF8F3;z-index:91;box-shadow:-6px 0 24px rgba(40,32,24,.25);overflow-y:auto;transform:translateX(105%);transition:transform .22s ease;padding:0 0 1.2rem;color:#493C2E}
+.g-menu.on{transform:none}
+.g-menu-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:1rem 1rem .6rem;border-bottom:1px solid #E2D5BF;position:sticky;top:0;background:#FAF8F3}
+.g-menu-top b{font-size:1.1rem}
+.g-menu-x{width:44px;height:44px;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:10px}
+.g-menu-h{margin:.9rem 1rem .3rem;font-size:.82rem;color:#6B513B;font-weight:800}
+.g-menu-hr{border:0;border-top:1px solid #E2D5BF;margin:.7rem 1rem}
+.g-menu ul{list-style:none;margin:0;padding:0 .5rem}
+.g-menu li button,.g-menu li a{display:flex;align-items:center;gap:.75rem;width:100%;min-height:48px;padding:.5rem .6rem;border:0;background:transparent;color:#493C2E;font:inherit;font-weight:700;font-size:1rem;text-align:start;text-decoration:none;border-radius:12px;cursor:pointer}
+.g-menu li button:hover,.g-menu li a:hover{background:#F1EBE1}
+.g-menu li button:focus-visible,.g-menu li a:focus-visible,.g-menu-x:focus-visible{outline:3px solid #38452B;outline-offset:-2px}
+.g-mi{width:38px;height:38px;border-radius:50%;background:#E9DFCF;display:inline-flex;align-items:center;justify-content:center;flex:none}
+html.hc .g-menu{background:#000;color:#fff} html.hc .g-menu li button,html.hc .g-menu li a{color:#fff} html.hc .g-mi{background:#333} html.hc .g-menu-top{background:#000}
+html.hc body.in-app .g-menu-btn{color:#fff;border-color:#fff}
+@media (prefers-reduced-motion:reduce){.g-menu,.g-menu-ov{transition:none}}
+
 /* הודעת "לשמור כסימניה" – רק במסך הבית */
 body:not([data-mode="home"]) #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
 

@@ -1159,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=f8579eaa93')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f8579eaa93&t=' + Date.now()); }); })
+  get('data.json?v=47dba68417')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=47dba68417&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1694,6 +1694,97 @@ function sanitizeData(d){
     var root=document.getElementById('app')||document.body;
     new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var t=ms[i].target; if(t.classList && t.classList.contains('card-b')) mark(t); else if(ms[i].type==='childList'){ scan(); break; } } })
       .observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* ---------- תפריט צד: כל הפיצ'רים והפעולות המהירות (חוץ מבקשות ת"ש וסיוע ואוכלוסיות מיוחדות) ---------- */
+(function(){
+  function init(){
+    var top=document.querySelector('header .top'), app=document.getElementById('app');
+    if(!top || !app || document.getElementById('gMenuBtn')) return;
+    var SV='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var I={
+      menu:'<path d="M4 6h16M4 12h16M4 18h16"/>', close:'<path d="M6 6l12 12M18 6L6 18"/>',
+      star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+      bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>',
+      fam:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.2-6 5-6s5 2.7 5 6M13.5 20c.3-2.6 1.7-4.5 3.5-4.5s3.5 2 3.5 4.5"/>',
+      grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+      q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 3.5M12 17h.01"/>',
+      chat:'<path d="M4 5h16v11H9l-5 4z"/>', phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+      ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>', home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
+      search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+      a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6"/>'
+    };
+    function ico(k){ return SV+(I[k]||I.grid)+'</svg>'; }
+    function track(){ return document.querySelector('[data-seg][aria-pressed="true"]') && document.querySelector('[data-seg][aria-pressed="true"]').dataset.seg==='קבע' ? 'קבע' : 'סדיר'; }
+    function home(){ if(window.__tashPick) window.__tashPick(track()); window.scrollTo(0,0); }
+    function qaClick(sel){ home(); setTimeout(function(){ var b=document.querySelector('.qa '+sel); if(b) b.click(); }, 80); }
+    function after(fn){ return function(){ home(); setTimeout(function(){ var f=window[fn]; if(f) f(); }, 80); }; }
+
+    var btn=document.createElement('button'); btn.type='button'; btn.id='gMenuBtn'; btn.className='g-menu-btn';
+    btn.setAttribute('aria-label','תפריט'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-controls','gMenu');
+    btn.innerHTML=ico('menu'); top.appendChild(btn);
+
+    var ov=document.createElement('div'); ov.className='g-menu-ov'; ov.hidden=true;
+    var dr=document.createElement('nav'); dr.id='gMenu'; dr.className='g-menu'; dr.hidden=true; dr.setAttribute('aria-label','תפריט'); dr.setAttribute('tabindex','-1');
+    document.body.appendChild(ov); document.body.appendChild(dr);
+
+    function items(){
+      var t=track(), out=[], seen={};
+      function add(o){ if(o.label){ if(seen[o.label]) return; seen[o.label]=1; } out.push(o); }
+      add({sec:'כלים'});
+      add({label:'מה מגיע לי?', ic:'star', run:after('__tashWhatDue')});
+      add({label:'חשוב שתדע – כל הטיפים', ic:'bulb', run:after('__tashTips')});
+      add({label:'משפחת גולני', ic:'fam', run:after('__tashFamily')});
+      if(t==='קבע') add({label:"קבע בטאץ'", ic:'grid', run:after('__tashKT')});
+      add({label:'שאלות נפוצות', ic:'q', run:after('__tashFaq')});
+      add({label:'לא בטוח/ה מה לבקש?', ic:'chat', run:function(){ qaClick('[data-qa="needs"]'); }});
+      add({label:'צריכים עזרה?', ic:'phone', run:function(){ qaClick('[data-qa="help"]'); }});
+      add({sec:'פעולות בגישה מהירה'});
+      document.querySelectorAll('.qa a.qa-i, .qa a').forEach(function(a){
+        var l=(a.querySelector('.qa-t')||a).textContent.trim(); if(!l || seen[l]) return;
+        if(t==='קבע' && /קבע בטאץ/.test(l)) return;
+        add({label:l, ic:'ext', href:a.getAttribute('href')});
+      });
+      document.querySelectorAll('.qa button').forEach(function(b){
+        var l=(b.querySelector('.qa-t')||b).textContent.trim(); if(!l || seen[l]) return;
+        add({label:l, ic:'grid', run:function(){ home(); setTimeout(function(){ var x=[].filter.call(document.querySelectorAll('.qa button'),function(y){ return (y.querySelector('.qa-t')||y).textContent.trim()===l; })[0]; if(x) x.click(); },60); }});
+      });
+      if(out[out.length-1] && out[out.length-1].sec) out.pop();
+      add({sec:' '});
+      add({label:'למסך הראשי', ic:'home', run:home});
+      add({label:'נגישות', ic:'a11y', run:function(){ var a=document.getElementById('a11yToggle'); if(a){ a.click(); window.scrollTo(0,0); var pn=document.getElementById('a11yPanel'); if(pn){ var f=pn.querySelector('button'); if(f) f.focus(); } } }});
+      return out;
+    }
+    var RUN={};
+    function draw(){
+      RUN={};
+      var L=items(), h='<div class="g-menu-top"><b>הת"ש שלי · '+(track()==='קבע'?'קבע':'חובה')+'</b><button type="button" class="g-menu-x" data-menu-close aria-label="סגירת התפריט">'+ico('close')+'</button></div><ul>';
+      L.forEach(function(o,i){
+        if(o.sec){ h+= o.sec.trim() ? '</ul><h3 class="g-menu-h">'+o.sec+'</h3><ul>' : '</ul><hr class="g-menu-hr"><ul>'; return; }
+        if(o.href) h+='<li><a href="'+o.href.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" data-menu-link><span class="g-mi">'+ico(o.ic)+'</span><span>'+o.label+'</span></a></li>';
+        else { RUN[i]=o.run; h+='<li><button type="button" data-mi="'+i+'"><span class="g-mi">'+ico(o.ic)+'</span><span>'+o.label+'</span></button></li>'; }
+      });
+      dr.innerHTML=h+'</ul>';
+    }
+    var lastFocus=null;
+    function open(){ draw(); lastFocus=document.activeElement; dr.hidden=false; ov.hidden=false; document.body.classList.add('g-menu-open'); btn.setAttribute('aria-expanded','true');
+      requestAnimationFrame(function(){ dr.classList.add('on'); ov.classList.add('on'); var f=dr.querySelector('button,a'); if(f) f.focus(); }); }
+    function close(back){ dr.classList.remove('on'); ov.classList.remove('on'); btn.setAttribute('aria-expanded','false'); document.body.classList.remove('g-menu-open');
+      setTimeout(function(){ dr.hidden=true; ov.hidden=true; }, 220); if(back!==false && lastFocus && lastFocus.focus) lastFocus.focus(); }
+    btn.addEventListener('click', function(){ if(dr.hidden) open(); else close(); });
+    ov.addEventListener('click', function(){ close(); });
+    dr.addEventListener('click', function(e){
+      if(e.target.closest('[data-menu-close]')){ close(); return; }
+      if(e.target.closest('[data-menu-link]')){ close(false); return; }
+      var b=e.target.closest('[data-mi]'); if(!b) return; var f=RUN[b.dataset.mi]; close(false); if(f) setTimeout(f, 30);
+    });
+    document.addEventListener('keydown', function(e){
+      if(dr.hidden) return;
+      if(e.key==='Escape'){ close(); return; }
+      if(e.key==='Tab'){ var f=dr.querySelectorAll('button,a'); if(!f.length) return; var a=f[0], z=f[f.length-1];
+        if(e.shiftKey && document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement===z){ e.preventDefault(); a.focus(); } }
+    });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
