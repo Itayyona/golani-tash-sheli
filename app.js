@@ -1148,8 +1148,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=f8b1124094')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f8b1124094&t=' + Date.now()); }); })
+  get('data.json?v=636b3a4bb8')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=636b3a4bb8&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1667,6 +1667,20 @@ function sanitizeData(d){
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
     new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['hidden']});
     sync();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* "עדכני לשנת 2026" – שורה בתחתית ובכל בקשה שמופיעים בה סכומים */
+(function(){
+  var YEAR_TXT='המידע והסכומים באפליקציה עדכניים לשנת 2026.';
+  function foot(){ var lu=document.getElementById('lastUpd'); if(lu && !document.getElementById('gYear')){ var p=document.createElement('p'); p.id='gYear'; p.className='g-year-foot'; p.textContent=YEAR_TXT; lu.parentNode.insertBefore(p, lu.nextSibling); } }
+  function mark(b){ if(!b || b.hidden || b.querySelector('.g-year')) return; if((b.textContent||'').indexOf('₪')<0 && !b.querySelector('img[alt*="₪"]')) return; var p=document.createElement('p'); p.className='g-year'; p.textContent='הסכומים עדכניים לשנת 2026.'; b.appendChild(p); }
+  function scan(){ document.querySelectorAll('.card-b:not([hidden])').forEach(mark); }
+  function init(){
+    foot(); scan();
+    var root=document.getElementById('app')||document.body;
+    new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var t=ms[i].target; if(t.classList && t.classList.contains('card-b')) mark(t); else if(ms[i].type==='childList'){ scan(); break; } } })
+      .observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

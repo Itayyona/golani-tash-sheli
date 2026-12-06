@@ -1420,5 +1420,10 @@ html.theme-olive:not(.hc) .howbox .hb-centers a:hover{background:var(--g-brown2)
 html.theme-olive:not(.hc) .howbox .hb-centers a:focus-visible{outline:3px solid var(--g-purple) !important;outline-offset:2px}
 html.theme-olive:not(.hc) .howbox .hb-wa,html.theme-olive:not(.hc) .howbox .hb-wa *{color:#145a33 !important;text-decoration:none !important;font-weight:800 !important}
 
+/* עדכני לשנת 2026 */
+.g-year{margin:.8rem 0 0;font-size:.88rem;color:#6B513B;opacity:.9}
+.g-year-foot{margin:.2rem 0 0;font-size:.9rem}
+html.hc .g-year{color:#fff}
+
 /* הקראה בקול – רק כשהופעלה בתפריט הנגישות */
 html:not(.tts-on) .ttsbar{display:none !important}
