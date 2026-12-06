@@ -1143,8 +1143,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=d433fd329a')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=d433fd329a&t=' + Date.now()); }); })
+  get('data.json?v=e327509ddd')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e327509ddd&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1326,7 +1326,7 @@ function sanitizeData(d){
         '<p class="kt-lock"><span aria-hidden="true">'+ic('lock')+'</span>כל הפעולות נפתחות באתרים הרשמיים של צה"ל ודורשות הזדהות שם. האפליקציה לא מבקשת פרטי התחברות.</p>'+
         '<label class="kt-search"><span class="sr">חיפוש פעולה בקבע בטאץ\'</span><span aria-hidden="true">'+ic('search')+'</span><input type="search" id="ktQ" placeholder="חיפוש: משכורת, מעבר דירה, גן…" autocomplete="off"></label>'+
         '<div class="kt-chips" role="group" aria-label="סינון לפי נושא"></div><p class="kt-count" aria-live="polite"></p><div class="kt-list"></div>'+
-        '<p class="kt-src">מקור: '+esc(KTD.source)+'. נבדק: '+esc(String(KTD.checked||'').split('-').reverse().map(function(x){return String(+x);}).join('.'))+'.</p>';
+        '';
       var chips=kt.querySelector('.kt-chips'), list=kt.querySelector('.kt-list'), q=kt.querySelector('#ktQ'), cnt=kt.querySelector('.kt-count');
       var CAT='הכל', ALLC=['הכל'].concat(KTD.cats).concat(['מרכזי סיוע למשפחות']);
       chips.innerHTML=ALLC.map(function(c){ return '<button type="button" aria-pressed="'+(c==='הכל')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
@@ -1564,7 +1564,7 @@ function sanitizeData(d){
             '<p class="g-why"><b>למה זה מוצג:</b> '+esc(x.why.join(' · '))+'</p>'+
             (el.length?'<div class="g-cond"><b>'+(x.unknown?'נדרשת בדיקה נוספת – תנאים לבדוק:':'תנאים שנשארו לבדוק:')+'</b><ul>'+el.map(function(e){ return '<li>'+esc(e)+'</li>'; }).join('')+'</ul><small>את כל התנאים בודקים בעמוד הבקשה.</small></div>':'')+
             '<div class="kt-act">'+reqBtn(x.req,'לעמוד הבקשה')+((r.questions||[]).length?reqBtn(x.req,'לבדיקת ההתאמה המפורטת'):'')+'</div>'+
-            '<label class="g-done"><input type="checkbox" data-done="'+esc(x.req)+'"'+(done?' checked':'')+'> סימנתי שבדקתי</label><p class="g-src">מקור: '+esc(WD.sources[st.t])+'</p></article>';
+            '<label class="g-done"><input type="checkbox" data-done="'+esc(x.req)+'"'+(done?' checked':'')+'> סימנתי שבדקתי</label></article>';
         }
         function drawWD(){
           var h='';
