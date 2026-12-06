@@ -1159,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=594ecf887f')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=594ecf887f&t=' + Date.now()); }); })
+  get('data.json?v=4e8f7f5296')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4e8f7f5296&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1348,7 +1348,7 @@ function sanitizeData(d){
       chips.innerHTML=ALLC.map(function(c){ return '<button type="button" aria-pressed="'+(c==='הכל')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
       function norm(t){ return String(t||'').replace(/["'״׳]/g,'').toLowerCase(); }
       function card(it){
-        var r=reqs[it.req], sum=r&&r.summary&&firstOf[it.req]===it.id?'<p class="kt-sum">'+esc(r.summary)+'</p>':'', on=!!fav[it.id];
+        var r=reqs[it.req], sum=r&&r.summary&&firstOf[it.req]===it.id?'<p class="kt-sum">'+esc(r.summary).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')+'</p>':'', on=!!fav[it.id];
         return '<article class="kt-card"><div class="kt-top"><span class="kt-ic" aria-hidden="true">'+ic(it.icon)+'</span><h4>'+esc(it.name)+'</h4>'+
           '<button type="button" class="kt-fav" data-fav="'+esc(it.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'הסרה מהמועדפים':'שמירה במועדפים')+': '+esc(it.name)+'">'+ic('star')+'</button></div>'+sum+
           '<div class="kt-act">'+(r?'<button type="button" class="kt-info" data-faq-open="'+esc(it.req)+'">למידע</button>':'')+
@@ -1418,7 +1418,7 @@ function sanitizeData(d){
       function ilImg(k,cls){ return '<span class="'+(cls||'g-il')+'" aria-hidden="true" style="background-image:url(img/il-'+k+'.webp)"></span>'; }
       var DRAFT=(D.tips&&D.tips.status==='draft')?'<span class="g-draft">טיוטה – ממתין לאישור צוות מרכז הפרט</span>':'';
       function reqBtn(id,label){ return REQ[id]?'<button type="button" class="kt-info" data-faq-open="'+esc(id)+'">'+(label||'למידע')+'</button>':''; }
-      function reqRow(id){ var r=REQ[id]; if(!r) return ''; return '<li class="g-rq"><span><b>'+esc(r.title)+'</b>'+(r.summary?'<small>'+esc(r.summary)+'</small>':'')+'</span>'+reqBtn(id,'למידע')+'</li>'; }
+      function reqRow(id){ var r=REQ[id]; if(!r) return ''; return '<li class="g-rq"><span><b>'+esc(r.title)+'</b>'+(r.summary?'<small>'+esc(r.summary).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')+'</small>':'')+'</span>'+reqBtn(id,'למידע')+'</li>'; }
       /* ---- מנהל עמודים ---- */
       var pages={}, openName=null;
       function page(name,title,lead,il){
@@ -1574,11 +1574,12 @@ function sanitizeData(d){
           });
           return {out:out,nomatch:nomatch};
         }
+        function md(t){ return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'); }
         function resCard(x){
           var r=REQ[x.req], el=(r.eligibility||[]).slice(0,3), done=!!st.done[x.req];
-          return '<article class="g-res'+(done?' done':'')+'"><h4>'+esc(r.title)+'</h4>'+(r.summary?'<p>'+esc(r.summary)+'</p>':'')+
+          return '<article class="g-res'+(done?' done':'')+'"><h4>'+esc(r.title)+'</h4>'+(r.summary?'<p>'+md(r.summary)+'</p>':'')+
             '<p class="g-why"><b>למה זה מוצג:</b> '+esc(x.why.join(' · '))+'</p>'+
-            (el.length?'<div class="g-cond"><b>'+(x.unknown?'נדרשת בדיקה נוספת – תנאים לבדוק:':'תנאים שנשארו לבדוק:')+'</b><ul>'+el.map(function(e){ return '<li>'+esc(e)+'</li>'; }).join('')+'</ul><small>את כל התנאים בודקים בעמוד הבקשה.</small></div>':'')+
+            (el.length?'<details class="g-cond-d"><summary><span>'+(x.unknown?'נדרשת בדיקה נוספת – תנאים לבדוק':'תנאים שנשארו לבדוק')+'</span><span class="g-cond-n">'+el.length+'</span></summary><div class="g-cond"><ul>'+el.map(function(e){ return '<li>'+md(e)+'</li>'; }).join('')+'</ul><small>את כל התנאים בודקים בעמוד הבקשה.</small></div></details>':'')+
             '<div class="kt-act">'+reqBtn(x.req,'לעמוד הבקשה')+((r.questions||[]).length?reqBtn(x.req,'לבדיקת ההתאמה המפורטת'):'')+'</div>'+
             '<label class="g-done"><input type="checkbox" data-done="'+esc(x.req)+'"'+(done?' checked':'')+'> סימנתי שבדקתי</label></article>';
         }
