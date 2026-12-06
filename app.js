@@ -1159,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=e80d9df81b')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e80d9df81b&t=' + Date.now()); }); })
+  get('data.json?v=dacea1c10b')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=dacea1c10b&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1215,13 +1215,13 @@ function sanitizeData(d){
     phone:'<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'
   };
   function ic(k){ return S+(G[k]||G.grid)+'</svg>'; }
-  var MAP=[['איך מגישים','doc'],['בקשות ת"ש וסיוע','doc'],['אוכלוסיות מיוחדות','shield'],['ייעודיות','shield'],['בודד/ה הנכנס','medal'],['תשלומי','card'],['סיוע','coins'],['כלכלי','coins'],['חופש','calendar'],['בודד','people'],
+  var MAP=[['זכאויות והטבות בקבע','doc'],['מעטפת הפרט','homeheart'],['מטפל','heart'],['איך מגישים','doc'],['בקשות ת"ש וסיוע','doc'],['אוכלוסיות מיוחדות','shield'],['ייעודיות','shield'],['בודד/ה הנכנס','medal'],['תשלומי','card'],['סיוע','coins'],['כלכלי','coins'],['חופש','calendar'],['בודד','people'],
     ['הלנה','bed'],['דיור','home'],['הקלות','homeheart'],['עבודה','briefcase'],['תחומים','grid'],['היריון','heart'],['נשוי','heart'],['הורות','people'],
     ['משפחה','people'],['נופש','sun'],['רכב','car'],['נסיע','car'],['בייביסיטר','heart'],['החזר','receipt'],['קרן','receipt'],['מס ושכר','receipt'],
     ['נקודות','bag'],['אתרים','link'],['אוכלוסיות','shield'],['קיצור','hourglass'],['לימוד','cap'],['שיניים','heart'],['ציוד','bag']];
   var SEC={tash:'doc',pop:'shield',more:'grid'};
   /* איור קטן לכל נושא ברשימת הנושאים */
-  var THUMB=[[/שאלות נפוצות/,'tip'],[/איך מגישים/,'docs'],[/בייביסיטר|רגשי/,'parenting'],[/היריון|לידה/,'parenting'],[/החזר הוצאות/,'docs'],
+  var THUMB=[[/זכאויות והטבות בקבע/,'kben'],[/מעטפת הפרט/,'kfam'],[/ייעודיות/,'kspec'],[/מטפל/,'zakai'],[/שאלות נפוצות/,'tip'],[/איך מגישים/,'docs'],[/בייביסיטר|רגשי/,'parenting'],[/היריון|לידה/,'parenting'],[/החזר הוצאות/,'docs'],
              [/מס ושכר/,'tax'],[/נקודות|ציוד/,'benefits'],[/נופש/,'vacation'],[/רכב/,'car'],[/אתרים/,'kevatouch'],[/היתר עבודה|עבודה ושונות/,'work'],
              [/בודד/,'lone'],[/זכאי\/ת סיוע/,'zakai'],[/אוכלוסיות|ייעודיות/,'pop'],[/תשלומי משפחה|תשמ"ש/,'familypay'],
              [/מצב משפחתי|נשוי|משפחה|הורות/,'golanifamily'],[/סיוע כלכלי/,'finance'],[/הלנה/,'housing'],[/דיור/,'rent'],[/הקלות/,'zakai'],
@@ -1232,6 +1232,7 @@ function sanitizeData(d){
       var n=((b.querySelector('.tn')||b).textContent||''), k='docs';
       for(var i=0;i<THUMB.length;i++){ if(THUMB[i][0].test(n)){ k=THUMB[i][1]; break; } }
       b.dataset.scene=k;
+      if(b.dataset.sec==='kben') b.classList.add('sec-tash'); if(b.dataset.sec==='kfam') b.classList.add('sec-pop');
     });
   }
   /* הערות על אופן ההגשה: אייקון קווי לפי סוג ההנחיה במקום האימוג'י (הנוסח נשאר כמו שהוא) */
@@ -1658,7 +1659,7 @@ function sanitizeData(d){
       var syncCnt=function(){ cc.textContent=cnt.textContent||''; }; syncCnt(); new MutationObserver(syncCnt).observe(cnt,{childList:true,characterData:true,subtree:true}); }
     /* איור לכל עמוד, לפי הנושא */
     var th=document.getElementById('topicHead');
-    var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|ייעודיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
+    var SCN=[[/זכאויות והטבות בקבע/,'photo'],[/שאלות נפוצות/,'olive'],[/אוכלוסיות|ייעודיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
              [/הלנה|דיור|רכב|נסיע|הקלות/,'path'],[/חופש|נופש|עבודה|תחומים|אתרים|נוספ/,'pines'],[/בקשות ת"ש/,'photo']];
     function pickScene(){
       if(!th) return;
