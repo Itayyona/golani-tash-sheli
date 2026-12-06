@@ -1255,6 +1255,9 @@ html.theme-olive:not(.hc) #topics .topic[data-scene="vacation"] .ti{background-i
 html.theme-olive:not(.hc) #topics .topic[data-scene="whatdue"] .ti{background-image:url(img/il-whatdue.webp) !important}
 html.theme-olive:not(.hc) #topics .topic[data-scene="work"] .ti{background-image:url(img/il-work.webp) !important}
 html.theme-olive:not(.hc) #topics .topic[data-scene="zakai"] .ti{background-image:url(img/il-zakai.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="kben"] .ti{background-image:url(img/il-kben.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="kfam"] .ti{background-image:url(img/il-kfam.webp) !important}
+html.theme-olive:not(.hc) #topics .topic[data-scene="kspec"] .ti{background-image:url(img/il-kspec.webp) !important}
 
 html.theme-olive:not(.hc) .g-sl-img{background-color:#FAF8F3 !important;background-size:contain !important;background-position:center !important}
 html.theme-olive:not(.hc) .gpage .kt-head{background:var(--g-brown);color:var(--g-cream);border-radius:24px;padding:1rem 1.2rem 1.1rem;margin:.1rem -.25rem .9rem}
