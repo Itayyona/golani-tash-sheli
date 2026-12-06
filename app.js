@@ -200,7 +200,7 @@ window.__tashBoot = function(data){
   // ---- נושאים: מסך נושאים -> בקשות בנושא ----
   var ICONS = {'איך מגישים בקשה':'📝','סיוע כלכלי':'💰','חופשות מיוחדות':'🗓️','הקלות בתנאי שירות':'🏡','היתר עבודה פרטית':'💼',
     'חייל/ת בודד/ה וזכאי סיוע':'🤝','הלנה ודיור':'🛏️','חייל/ת נשוי/ה והורות':'💍','היריון, לידה והורות':'👶','החזרים ופיצויים':'🧾',
-    'קיצור שירות':'⏳','בן/בת יחיד/ה':'⭐','אוכלוסיות ייחודיות':'🌐','חופשות':'🗓️','דיור והלנות':'🏠','נסיעות ורכב':'🚗','נופש':'🌴',
+    'קיצור שירות':'⏳','בן/בת יחיד/ה':'⭐','אוכלוסיות ייחודיות':'🌐','זכויות והטבות ייעודיות':'🌐','חופשות':'🗓️','דיור והלנות':'🏠','נסיעות ורכב':'🚗','נופש':'🌴',
     'משפחה והורות':'👨‍👩‍👧','קרן הקבע והחזרים':'💰','מס ושכר':'🧾','נקודות וציוד':'🎒','עבודה ושונות':'💼','שירותים למשפחה':'🛠️','אתרים שימושיים':'🔗'};
   function setNeedsOpen(o){
     var b=document.getElementById('needsToggle'); b.setAttribute('aria-expanded', o);
@@ -1159,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=b99c4622e9')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=b99c4622e9&t=' + Date.now()); }); })
+  get('data.json?v=e80d9df81b')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e80d9df81b&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1215,7 +1215,7 @@ function sanitizeData(d){
     phone:'<path d="M5 4h4l1.5 4.5-2.3 1.4a11 11 0 0 0 5.9 5.9l1.4-2.3L20 15v4a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'
   };
   function ic(k){ return S+(G[k]||G.grid)+'</svg>'; }
-  var MAP=[['איך מגישים','doc'],['בקשות ת"ש וסיוע','doc'],['אוכלוסיות מיוחדות','shield'],['בודד/ה הנכנס','medal'],['תשלומי','card'],['סיוע','coins'],['כלכלי','coins'],['חופש','calendar'],['בודד','people'],
+  var MAP=[['איך מגישים','doc'],['בקשות ת"ש וסיוע','doc'],['אוכלוסיות מיוחדות','shield'],['ייעודיות','shield'],['בודד/ה הנכנס','medal'],['תשלומי','card'],['סיוע','coins'],['כלכלי','coins'],['חופש','calendar'],['בודד','people'],
     ['הלנה','bed'],['דיור','home'],['הקלות','homeheart'],['עבודה','briefcase'],['תחומים','grid'],['היריון','heart'],['נשוי','heart'],['הורות','people'],
     ['משפחה','people'],['נופש','sun'],['רכב','car'],['נסיע','car'],['בייביסיטר','heart'],['החזר','receipt'],['קרן','receipt'],['מס ושכר','receipt'],
     ['נקודות','bag'],['אתרים','link'],['אוכלוסיות','shield'],['קיצור','hourglass'],['לימוד','cap'],['שיניים','heart'],['ציוד','bag']];
@@ -1223,7 +1223,7 @@ function sanitizeData(d){
   /* איור קטן לכל נושא ברשימת הנושאים */
   var THUMB=[[/שאלות נפוצות/,'tip'],[/איך מגישים/,'docs'],[/בייביסיטר|רגשי/,'parenting'],[/היריון|לידה/,'parenting'],[/החזר הוצאות/,'docs'],
              [/מס ושכר/,'tax'],[/נקודות|ציוד/,'benefits'],[/נופש/,'vacation'],[/רכב/,'car'],[/אתרים/,'kevatouch'],[/היתר עבודה|עבודה ושונות/,'work'],
-             [/בודד/,'lone'],[/זכאי\/ת סיוע/,'zakai'],[/אוכלוסיות/,'pop'],[/תשלומי משפחה|תשמ"ש/,'familypay'],
+             [/בודד/,'lone'],[/זכאי\/ת סיוע/,'zakai'],[/אוכלוסיות|ייעודיות/,'pop'],[/תשלומי משפחה|תשמ"ש/,'familypay'],
              [/מצב משפחתי|נשוי|משפחה|הורות/,'golanifamily'],[/סיוע כלכלי/,'finance'],[/הלנה/,'housing'],[/דיור/,'rent'],[/הקלות/,'zakai'],
              [/חופש/,'leave'],[/בקשות ת"ש וסיוע/,'tash'],[/תחומים/,'search']];
   function thumbs(){
@@ -1658,7 +1658,7 @@ function sanitizeData(d){
       var syncCnt=function(){ cc.textContent=cnt.textContent||''; }; syncCnt(); new MutationObserver(syncCnt).observe(cnt,{childList:true,characterData:true,subtree:true}); }
     /* איור לכל עמוד, לפי הנושא */
     var th=document.getElementById('topicHead');
-    var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
+    var SCN=[[/שאלות נפוצות/,'olive'],[/אוכלוסיות|ייעודיות|בודד|משפחה|הורות|היריון|נשוי|מידע לחייל/,'olive'],[/סיוע|כלכלי|תשלומי|קרן|החזר|מס |הלווא|נקודות/,'valley'],
              [/הלנה|דיור|רכב|נסיע|הקלות/,'path'],[/חופש|נופש|עבודה|תחומים|אתרים|נוספ/,'pines'],[/בקשות ת"ש/,'photo']];
     function pickScene(){
       if(!th) return;
