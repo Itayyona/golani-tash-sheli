@@ -62,7 +62,7 @@ window.__tashBoot = function(data){
     if(!state.q) return true;
     var dq = function(x){ return norm(x).replace(/["']/g,''); };
     var q = dq(state.q); if(!q) return true;
-    var hay = dq([r.title,r.summary,r.category,r.submitTo,r.notes,r.processingTime,r.validity].concat(r.eligibility||[], r.steps||[], r.kw||[], (r.documents||[]).map(function(d){return d.name+' '+(d.note||'');})).join(' '));
+    var hay = dq([r.title,r.summary,r.category,r.submitTo,r.notes,r.processingTime,r.validity].concat(r.eligibility||[], r.steps||[], r.kw||[], (r.guide||[]).map(function(g){return g.q+' '+g.a;}), ((r.more&&r.more.items)||[]), (r.documents||[]).map(function(d){return d.name+' '+(d.note||'');})).join(' '));
     if(hay.indexOf(q)!==-1) return true;
     /* כמה מילים – כל מילה מופיעה (גם בלי ו/ה/ב/ל/מ/ש/כ בתחילתה) */
     var words = q.split(' ').filter(function(w){ return w.length>1; });
@@ -419,7 +419,7 @@ window.__tashBoot = function(data){
           (r.category && !grouped && !state.cat?'<span class="tag">'+esc(r.category)+'</span>':'')+
           (p.n?'<span class="tag">'+(p.n===1?'מסמך אחד':p.n+' מסמכים')+'</span>':(hasDocs(r)?'<span class="tag">מסמכים לפי מצב</span>':''))+(r.selfSubmit?'<span class="tag self">אפשר להגיש בעצמך</span>':'')+
           (r.example?'<span class="tag ex">דוגמה</span>':'')+
-        '</span>'+(r.summary?'<span class="lede">'+esc(r.summary)+'</span>':'')+(state.needIds && state.needWhy[r.id] ? '<span class="why" style="display:block">קשור ל: '+esc(state.needWhy[r.id].join(', '))+'</span>' : '')+'<span>'+
+        '</span>'+(r.summary?'<span class="lede">'+esc(String(r.summary).replace(/\*\*/g,''))+'</span>':'')+(state.needIds && state.needWhy[r.id] ? '<span class="why" style="display:block">קשור ל: '+esc(state.needWhy[r.id].join(', '))+'</span>' : '')+'<span>'+
         '</span></span>'+
         '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
       '</button>'+
@@ -439,8 +439,10 @@ window.__tashBoot = function(data){
     }
     if(TTS) h += '<div class="ttsbar"><button type="button" class="small-btn tts" data-tts="'+id+'" aria-pressed="false"><span aria-hidden="true">🔊</span> הקראה</button></div>';
     if(r.summary) h += '<p class="callout"><b class="k">הסבר על הבקשה</b>'+hl(r.summary)+'</p>';
+    if(r.guide && r.guide.length) h += '<section class="sec guide"><dl class="guide-l">'+r.guide.map(function(g){ return '<div class="guide-i"><dt>'+esc(g.q)+'</dt><dd>'+hl(g.a)+'</dd></div>'; }).join('')+'</dl></section>';
     if(hasDocs(r)) h += '<div class="copybar"><button class="copy-top" data-copy="'+id+'"><span aria-hidden="true">📋</span> העתקת רשימת האישורים להודעה</button></div>';
     if(r.eligibility && r.eligibility.length) h += '<section class="sec">'+(r.eligTitle ? '<h3 class="plain-h">'+esc(r.eligTitle)+'</h3>' : secH(++sn,'מה צריך כדי לעמוד בבקשה ולהגיש אותה'))+'<ul class="crit">'+r.eligibility.map(critItem).join('')+'</ul></section>';
+    if(r.more && r.more.items && r.more.items.length) h += '<details class="more-d"><summary>'+esc(r.more.title||'פירוט נוסף')+'</summary><ul class="crit">'+r.more.items.map(critItem).join('')+'</ul></details>';
     h += calcHTML(r);
     if(r.tables && r.tables.groups){
       h += '<section class="sec"><h3 class="plain-h">'+esc(r.tables.title)+'</h3>'+(r.tables.note?'<p class="tbl-note">'+hl(r.tables.note)+'</p>':'')+
@@ -580,7 +582,7 @@ window.__tashBoot = function(data){
   // ---- הקראה בקול ----
   var TTS = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance!=='undefined';
   function ttsText(r){
-    var parts = [r.title, r.summary].concat(r.eligibility||[]).concat(r.submitTo?['למי מגישים ואיך: '+r.submitTo]:[]);
+    var parts = [r.title, r.summary].concat((r.guide||[]).map(function(g){ return g.q+' '+g.a; })).concat(r.eligibility||[]).concat(r.submitTo?['למי מגישים ואיך: '+r.submitTo]:[]);
     return parts.filter(Boolean).join('. ').replace(/\*\*/g,'').replace(/\//g,' ');
   }
   document.addEventListener('click', function(e){
@@ -1072,6 +1074,8 @@ function sanitizeData(d){
     r.id = String(r.id);
     r.title = r.title==null ? '' : String(r.title);
     r.eligibility = strs(r.eligibility);
+    if(r.guide && !Array.isArray(r.guide)) delete r.guide; if(r.guide) r.guide = r.guide.filter(function(g){ return g && typeof g.q==='string' && typeof g.a==='string'; });
+    if(r.more && !(r.more.items && Array.isArray(r.more.items))) delete r.more; if(r.more) r.more.items = strs(r.more.items);
     r.steps = strs(r.steps);
     r.later = strs(r.later);
     r.alsoIn = strs(r.alsoIn);
@@ -1159,8 +1163,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=3fa90db692')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=3fa90db692&t=' + Date.now()); }); })
+  get('data.json?v=20f9e70abc')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=20f9e70abc&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
