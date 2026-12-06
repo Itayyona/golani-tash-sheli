@@ -1143,8 +1143,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=f887b4cc47')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f887b4cc47&t=' + Date.now()); }); })
+  get('data.json?v=d433fd329a')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=d433fd329a&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1457,7 +1457,7 @@ function sanitizeData(d){
             '<div class="kt-chips" role="group" aria-label="סינון לפי נושא">'+cats.map(function(c){ return '<button type="button" data-tc="'+esc(c)+'" aria-pressed="'+(c===tcat)+'">'+esc(c)+'</button>'; }).join('')+'</div>'+
             '<p class="kt-count" aria-live="polite">'+f.length+' טיפים</p>'+
             f.map(function(x){ return '<article class="g-tipc'+(x.id===hl?' hl':'')+'" id="tip-'+x.id+'"><span class="g-tip-type">'+esc(TP.types[x.type])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p>'+
-              '<div class="kt-act">'+reqBtn(x.req,'למידע המלא')+'<button type="button" class="kt-info" data-share="'+x.id+'">שיתוף</button></div><p class="g-src">מקור: '+esc(x.source)+'</p></article>'; }).join('');
+              '<div class="kt-act">'+reqBtn(x.req,'למידע המלא')+'<button type="button" class="kt-info" data-share="'+x.id+'">שיתוף</button></div></article>'; }).join('');
           var inp=tb.querySelector('#tipsQ'); inp.addEventListener('input', function(){ tq=inp.value.trim().replace(/["'״׳]/g,''); var p=inp.selectionStart; drawTips(); var n=tb.querySelector('#tipsQ'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} });
         }
         tb.addEventListener('click', function(e){
