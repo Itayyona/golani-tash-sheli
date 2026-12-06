@@ -1419,3 +1419,6 @@ html.theme-olive:not(.hc) .howbox .hb-centers a *{background:transparent !import
 html.theme-olive:not(.hc) .howbox .hb-centers a:hover{background:var(--g-brown2) !important}
 html.theme-olive:not(.hc) .howbox .hb-centers a:focus-visible{outline:3px solid var(--g-purple) !important;outline-offset:2px}
 html.theme-olive:not(.hc) .howbox .hb-wa,html.theme-olive:not(.hc) .howbox .hb-wa *{color:#145a33 !important;text-decoration:none !important;font-weight:800 !important}
+
+/* הקראה בקול – רק כשהופעלה בתפריט הנגישות */
+html:not(.tts-on) .ttsbar{display:none !important}

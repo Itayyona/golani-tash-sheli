@@ -48,6 +48,11 @@ window.__tashBoot = function(data){
   function setHC(on, quiet){ on = on===true; root.classList.toggle('hc', on); hcBtn.setAttribute('aria-pressed', on); save('tash-hc', on, quiet); }
   hcBtn.addEventListener('click', function(){ setHC(!root.classList.contains('hc')); });
   setScale(load('tash-scale','1'), true); setHC(load('tash-hc', false), true);
+  /* הקראה בקול – מופעלת מתפריט הנגישות; כשהיא כבויה כפתור ההקראה לא מופיע בבקשות */
+  var ttsBtn = document.getElementById('ttsBtn');
+  function setTTS(on, quiet){ on = on===true; root.classList.toggle('tts-on', on); if(ttsBtn) ttsBtn.setAttribute('aria-pressed', on); if(!on){ try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){} } save('tash-tts', on, quiet); }
+  if(ttsBtn){ if(!('speechSynthesis' in window)){ var tr=document.getElementById('ttsRow'); if(tr) tr.hidden=true; } ttsBtn.addEventListener('click', function(){ setTTS(!root.classList.contains('tts-on')); }); }
+  setTTS(load('tash-tts', false), true);
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
@@ -1143,8 +1148,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=e327509ddd')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e327509ddd&t=' + Date.now()); }); })
+  get('data.json?v=f8b1124094')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f8b1124094&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
