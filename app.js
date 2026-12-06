@@ -60,9 +60,16 @@ window.__tashBoot = function(data){
   function byId(id){ for(var i=0;i<requests.length;i++) if(requests[i].id===id) return requests[i]; return null; }
   function matches(r){
     if(!state.q) return true;
-    var q = state.q.trim().toLowerCase();
-    var hay = [r.title,r.summary,r.category,r.submitTo,r.notes,r.processingTime,r.validity].concat(r.eligibility||[], r.steps||[], (r.documents||[]).map(function(d){return d.name+' '+(d.note||'');})).join(' ').toLowerCase();
-    return hay.indexOf(q)!==-1;
+    var dq = function(x){ return norm(x).replace(/["']/g,''); };
+    var q = dq(state.q); if(!q) return true;
+    var hay = dq([r.title,r.summary,r.category,r.submitTo,r.notes,r.processingTime,r.validity].concat(r.eligibility||[], r.steps||[], r.kw||[], (r.documents||[]).map(function(d){return d.name+' '+(d.note||'');})).join(' '));
+    if(hay.indexOf(q)!==-1) return true;
+    /* כמה מילים – כל מילה מופיעה (גם בלי ו/ה/ב/ל/מ/ש/כ בתחילתה) */
+    var words = q.split(' ').filter(function(w){ return w.length>1; });
+    if(words.length>1 && words.every(function(w){ return hay.indexOf(w)>-1 || (w.length>3 && PREF.indexOf(w.charAt(0))>-1 && hay.indexOf(w.slice(1))>-1); })) return true;
+    /* משפט חופשי – לפי מנוע "לא בטוח/ה מה לבקש?" */
+    try{ var hits = matchNeeds(state.q); for(var i=0;i<hits.length;i++){ var ids = state.track==='קבע' ? hits[i].keva : hits[i].sadir; if((ids||[]).indexOf(r.id)>-1) return true; } }catch(e){}
+    return false;
   }
 
   // מסך פתיחה / החלפה
@@ -289,7 +296,7 @@ window.__tashBoot = function(data){
 
   // הדגשה: מספרים, סכומים, תקופות ותאריכים
   var NUM_RE = /((?:₪\s?)?\d[\d,.]*(?:\s?\/\s?\d[\d,.]*)*(?:\s?(?:-|–|עד)\s?\d[\d,.]*)?\s?(?:₪|%|ימי עבודה|ימי עסקים|ימים|יום|חודשים|חודש|שבועות|שבוע|שעות|שנים|שנה|ק&quot;מ|נקודות)|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}\.\d{1,2}\.\d{4})/g;
-  function hl(s){ return esc(s).replace(NUM_RE, '<span class="num">$1</span>'); }
+  function hl(s){ return esc(s).replace(NUM_RE, '<span class="num">$1</span>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'); }
   // פיצול לכותרת משנה: "כותרת – טקסט" או "כותרת: טקסט"
   function splitLead(s){
     s = String(s||'');
@@ -765,16 +772,20 @@ window.__tashBoot = function(data){
       var label = b.dataset.label;
       var r = byId(b.dataset.copy); if(!r) return;
       var live = document.getElementById('cp-'+r.id);
-      var line = function(d){ return d.name+(d.note?' – '+d.note.replace(/\s*\(הטופס להורדה למטה\)/,''):''); };
-      var gen = (r.documents||[]).filter(function(d){return !d.staff && !d.cond;});
-      var cnd = (r.documents||[]).filter(function(d){return !d.staff && d.cond;});
+      /* רק האישורים שהחייל/ת מביא/ה – בלי פתיחת בקשה, חתימות מפקדים, ביקור בית והצהרות שחותמים בת"ש בטאץ' */
+      var PROC = /^(אישור|אישורי|החתמת|המלצת|חוות דעת) מפקד|חתום ע"י מפקד|בפני מפקד|ביקור בית|הצהרה לפתיחת|הצהרת מהימנות|דו"חות שיחה|דוחות שיחה|תחקיר|סגל הת"ש/;
+      var PROC_NOTE = /חותמים בת"ש|מופיעה ברגע שפותחים|מבצעת מש"קית|עושה המש"קית/;
+      var mine = function(d){ return !d.staff && !PROC.test(d.name) && !PROC_NOTE.test(d.note||''); };
+      var shortNote = function(t){ t = String(t||'').replace(/\*\*/g,'').replace(/\s*\([^)]*\)/g,'').split(/[;.]/)[0].trim(); return t.length>60 ? '' : t; };
+      var line = function(d){ var n = shortNote(d.note); return d.name+(n?' – '+n:''); };
+      var gen = (r.documents||[]).filter(function(d){return mine(d) && !d.cond;});
+      var cnd = (r.documents||[]).filter(function(d){return mine(d) && d.cond;});
       var txt = 'אישורים לבקשה: '+r.title+'\n\n'+gen.map(function(d,i){return (i+1)+'. '+line(d);}).join('\n');
       if(cnd.length){
         txt += (gen.length?'\n\nאישורים נוספים (רק אם רלוונטי למצב שלך):':'רק מה שרלוונטי למצב שלך:');
         var lg = null;
         cnd.forEach(function(d){ if((d.cgrp||'') !== lg){ lg = d.cgrp||''; if(lg) txt += '\n\n'+lg; } txt += '\n• '+line(d); });
       }
-      if((r.forms||[]).length) txt += '\n\nטפסים למילוי:\n'+r.forms.map(function(f){return '• '+f.name;}).join('\n');
       txt += '\n\n(מתוך "הת"ש שלי")';
       function ok(){ b.textContent='הועתק ✓ – אפשר להדביק בהודעה'; if(live) live.textContent='הרשימה הועתקה'; setTimeout(function(){ b.innerHTML=label; },2500); }
       function fallback(){
@@ -1148,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=db8510b5f5')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=db8510b5f5&t=' + Date.now()); }); })
+  get('data.json?v=3cf8b6f8f0')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=3cf8b6f8f0&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
