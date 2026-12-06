@@ -1159,8 +1159,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=47dba68417')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=47dba68417&t=' + Date.now()); }); })
+  get('data.json?v=f5d13944fe')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f5d13944fe&t=' + Date.now()); }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1734,7 +1734,7 @@ function sanitizeData(d){
       function add(o){ if(o.label){ if(seen[o.label]) return; seen[o.label]=1; } out.push(o); }
       add({sec:'כלים'});
       add({label:'מה מגיע לי?', ic:'star', run:after('__tashWhatDue')});
-      add({label:'חשוב שתדע – כל הטיפים', ic:'bulb', run:after('__tashTips')});
+      add({label:'חשוב שתדע', ic:'bulb', run:after('__tashTips')});
       add({label:'משפחת גולני', ic:'fam', run:after('__tashFamily')});
       if(t==='קבע') add({label:"קבע בטאץ'", ic:'grid', run:after('__tashKT')});
       add({label:'שאלות נפוצות', ic:'q', run:after('__tashFaq')});

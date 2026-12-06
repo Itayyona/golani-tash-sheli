@@ -1432,6 +1432,7 @@ html.theme-olive:not(.hc) .howbox .hb-centers a:focus-visible{outline:3px solid 
 html.theme-olive:not(.hc) .howbox .hb-wa,html.theme-olive:not(.hc) .howbox .hb-wa *{color:#145a33 !important;text-decoration:none !important;font-weight:800 !important}
 
 /* תפריט צד */
+.g-tip,.g-ban{display:none !important}
 .g-menu-btn{display:none}
 body.in-app .g-menu-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid #493C2E;background:transparent;color:#493C2E;cursor:pointer;padding:0;flex:none;order:3}
 body.in-app #a11yToggle{display:none !important}
