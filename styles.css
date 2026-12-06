@@ -1403,3 +1403,6 @@ html.theme-olive:not(.hc) .g-cond ul{margin:.3rem 0;padding-inline-start:1.1rem}
 html.theme-olive:not(.hc) .g-cond small{color:var(--g-brown2)}
 html.theme-olive:not(.hc) .g-done{display:flex;align-items:center;gap:.45rem;min-height:44px;font-weight:700;color:var(--g-brown);font-size:.9rem}
 html.theme-olive:not(.hc) .g-done input{width:20px;height:20px;accent-color:#38452B}
+
+/* "לא בטוח/ה מה לבקש?" – בלי כפילות: התיבה מופיעה רק כשפותחים אותה מהבאנר או מהפעולות המהירות */
+html.theme-olive:not(.hc) body[data-mode="home"] #needsBox:has(#needsToggle[aria-expanded="false"]){display:none !important}
