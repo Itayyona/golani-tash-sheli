@@ -413,7 +413,7 @@ window.__tashBoot = function(data){
   }
   function cardHTMLRaw(r){
     var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
-    var h = '<article class="card">'+
+    var h = '<article class="card"'+(r._he?' lang="he" dir="rtl" data-he="1"':'')+'>'+
       '<button class="card-h" aria-expanded="false" aria-controls="b-'+id+'" id="h-'+id+'">'+
         '<span class="t"><h3>'+esc(r.title)+'</h3>'+(r.subtitle?'<span class="subt">'+esc(r.subtitle)+'</span>':'')+routeHTML(r)+'<span class="meta">'+
           (r.category && !grouped && !state.cat?'<span class="tag">'+esc(r.category)+'</span>':'')+
@@ -592,7 +592,7 @@ window.__tashBoot = function(data){
     document.querySelectorAll('[data-tts][aria-pressed="true"]').forEach(function(x){ x.setAttribute('aria-pressed','false'); x.innerHTML='<span aria-hidden="true">🔊</span> הקראה'; });
     if(speaking) return;
     var u = new SpeechSynthesisUtterance(ttsText(byId(b.getAttribute('data-tts'))||{}));
-    u.lang = 'he-IL'; u.rate = 0.95;
+    u.lang = ({en:'en-US',ru:'ru-RU',fr:'fr-FR'})[window.__tashLang] || 'he-IL'; u.rate = 0.95;
     u.onend = u.onerror = function(){ b.setAttribute('aria-pressed','false'); b.innerHTML='<span aria-hidden="true">🔊</span> הקראה'; };
     b.setAttribute('aria-pressed','true'); b.innerHTML='<span aria-hidden="true">⏹</span> עצירה';
     window.speechSynthesis.speak(u);
@@ -735,7 +735,7 @@ window.__tashBoot = function(data){
       var exG = mode==='topic' ? extraTopics(state.sec).filter(function(tp){ return tp.name===state.cat; })[0] : null;
       var tIntro = mode==='topic' ? (data.topicIntros||{})[state.cat] : null;
       if(tIntro){
-        out += '<section class="topic-intro" aria-label="'+esc(tIntro.title)+'"><h3>'+esc(tIntro.title)+'</h3>'
+        out += '<section class="topic-intro"'+(tIntro._he?' lang="he" dir="rtl" data-he="1"':'')+' aria-label="'+esc(tIntro.title)+'"><h3>'+esc(tIntro.title)+'</h3>'
           + (tIntro.lines||[]).map(function(t){ return '<p>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p>'; }).join('')
           + '</section>';
         if(tIntro.listTitle) out += '<h2 class="grp">'+esc(tIntro.listTitle)+' <span>'+list.length+'</span></h2>';
@@ -1142,6 +1142,7 @@ function sanitizeData(d){
   var BK = 'tash-data-backup';
   function valid(d){ return !!d && Array.isArray(d.requests) && d.requests.length > 0; }
   function boot(data, fromBackup){
+    try{ if(window.__tashI18n) data = window.__tashI18n.apply(data); }catch(e){ console.warn('i18n', e); }
     try{ window.__tashBoot(data); }
     catch(e){ console.error(e); return false; }
     done = true; window.__tashBooted = true; window.__tashFromBackup = !!fromBackup;
@@ -1163,8 +1164,9 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=99c0dafc31')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=99c0dafc31&t=' + Date.now()); }); })
+  get('data.json?v=4f6fb525f6')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4f6fb525f6&t=' + Date.now()); }); })
+    .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
       clearTimeout(timer);
@@ -1718,7 +1720,8 @@ function sanitizeData(d){
       chat:'<path d="M4 5h16v11H9l-5 4z"/>', phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
       ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>', home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
       search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
-      a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6"/>'
+      a11y:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6"/>',
+      globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'
     };
     function ico(k){ return SV+(I[k]||I.grid)+'</svg>'; }
     function track(){ return document.querySelector('[data-seg][aria-pressed="true"]') && document.querySelector('[data-seg][aria-pressed="true"]').dataset.seg==='קבע' ? 'קבע' : 'סדיר'; }
@@ -1736,7 +1739,7 @@ function sanitizeData(d){
 
     function items(){
       var t=track(), out=[], seen={};
-      function add(o){ if(o.label){ if(seen[o.label]) return; seen[o.label]=1; } out.push(o); }
+      function add(o){ if(o.label){ if(seen[o.label]) return; seen[o.label]=1; var tt=window.__tashI18n && window.__tashI18n.t && window.__tashI18n.t(o.label); if(tt) seen[tt]=1; } out.push(o); }
       add({sec:'כלים'});
       add({label:'מה מגיע לי?', ic:'star', run:after('__tashWhatDue')});
       add({label:'חשוב שתדע', ic:'bulb', run:after('__tashTips')});
@@ -1748,7 +1751,7 @@ function sanitizeData(d){
       add({sec:'פעולות בגישה מהירה'});
       document.querySelectorAll('.qa a.qa-i, .qa a').forEach(function(a){
         var l=(a.querySelector('.qa-t')||a).textContent.trim(); if(!l || seen[l]) return;
-        if(t==='קבע' && /קבע בטאץ/.test(l)) return;
+        if(t==='קבע' && (/קבע בטאץ/.test(l) || /keva\.digital/.test(a.getAttribute('href')||''))) return;
         add({label:l, ic:'ext', href:a.getAttribute('href')});
       });
       document.querySelectorAll('.qa button').forEach(function(b){
@@ -1758,6 +1761,7 @@ function sanitizeData(d){
       if(out[out.length-1] && out[out.length-1].sec) out.pop();
       add({sec:' '});
       add({label:'למסך הראשי', ic:'home', run:home});
+      if(window.__tashI18n){ var LN=window.__tashI18n.names, cur=window.__tashI18n.lang; add({label:'שפה · Language <small class="g-mi-l" lang="'+cur+'">'+LN[cur]+'</small>', ic:'globe', run:function(){ setTimeout(function(){ window.__tashI18n.open(null); }, 120); }}); }
       add({label:'נגישות', ic:'a11y', run:function(){ var a=document.getElementById('a11yToggle'); if(a){ a.click(); window.scrollTo(0,0); var pn=document.getElementById('a11yPanel'); if(pn){ var f=pn.querySelector('button'); if(f) f.focus(); } } }});
       return out;
     }
