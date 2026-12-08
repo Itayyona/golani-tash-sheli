@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=83551924f6').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=1c6773cd5d').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
@@ -66,7 +66,7 @@
       var req = (PACK && PACK.req) || {}, kw = (PACK && PACK.kw) || {}, intros = (PACK && PACK.intros) || {};
       data.requests.forEach(function(r){
         var t = req[r.id];
-        if(t){ Object.keys(t).forEach(function(p){ setPath(r, p, t[p]); }); r._tr = 1; }
+        if(t){ r._orig = JSON.parse(JSON.stringify(r)); Object.keys(t).forEach(function(p){ setPath(r, p, t[p]); }); r._tr = 1; }
         else r._he = 1;
         if(kw[r.id]) r.kw = (Array.isArray(r.kw) ? r.kw : []).concat(kw[r.id]);
       });
@@ -78,10 +78,29 @@
     }
   };
 
+  /* הודעות שנבנות בקוד (תזכורת, מחשבון, העתקת רשימה) – מקובץ השפה, עם העברית כגיבוי */
+  var LOC = {en:'en-US', ru:'ru-RU', fr:'fr-FR'}[L];
+  if(L !== 'he'){
+    window.__tashLoc = LOC;
+    window.__tashDate = function(d){ try{ return d.toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'}); }catch(e){ return d.toLocaleDateString(); } };
+    window.__tashMsg = function(k, v, he){
+      var t = (PACK && PACK.msg && PACK.msg[k]) || he;
+      return String(t).replace(/\{(\w+)\}/g, function(_, n){ return v[n] != null ? v[n] : ''; });
+    };
+    window.__tashT = function(x){ var t = tr(x); return t == null ? x : t; };
+  }
+
   /* ---------- תרגום הממשק ---------- */
   var HEB = /[֐-׿]/;
   var norm = function(s){ return String(s).replace(/\s+/g,' ').trim(); };
   var PAT = null;
+  function tv(v){
+    var u = PACK.ui || {};
+    var t = (PACK.inner && PACK.inner[v]) || u[v] || tr(v);
+    if(t != null) return t;
+    if(v.indexOf(', ') > -1){ var ok = true, r = v.split(', ').map(function(x){ var y = (PACK.inner && PACK.inner[x]) || u[x] || tr(x); if(y == null){ ok = false; return x; } return y; }); if(ok) return r.join(', '); }
+    return v;
+  }
   function tr(text){
     if(!PACK) return null;
     var k = norm(text); if(!k || !HEB.test(k)) return null;
@@ -95,7 +114,12 @@
     if(!PAT) PAT = (PACK.patterns || []).map(function(p){ return [new RegExp(p[0]), p[1]]; });
     for(var i=0;i<PAT.length;i++){
       var mm = k.match(PAT[i][0]);
-      if(mm) return PAT[i][1].replace(/\{(\d)\}/g, function(x, n){ var v = mm[+n] || ''; return (PACK.inner && PACK.inner[v]) || u[v] || v; });
+      if(mm) return PAT[i][1].replace(/\{(\d)\}/g, function(x, n){ var v = mm[+n] || ''; return tv(v); });
+    }
+    if(k.indexOf(' – ') > -1){
+      var parts = k.split(' – '), res = [];
+      for(var j=0;j<parts.length;j++){ var pt = u[parts[j]] != null ? u[parts[j]] : null; if(pt == null) return null; res.push(pt); }
+      return res.join(' – ');
     }
     return null;
   }
@@ -132,7 +156,7 @@
     });
   }
   /* תוכן שעדיין לא תורגם (שאלות נפוצות, טיפים, מדריכים...) מוצג בעברית מימין לשמאל, עם הערה אחת לכל רשימה */
-  var HE_BLOCKS = 'details.faq,article.g-tipc,article.kt-card,article.kt-center,li.g-rq,details.g-fcat > summary,details.g-ev > summary,.kt-grp > h3';
+  var HE_BLOCKS = '.g-res > h4,.g-res > p:not(.g-why),.g-cond li,details.faq,article.g-tipc,article.kt-card,article.kt-center,li.g-rq,details.g-fcat > summary,details.g-ev > summary,.kt-grp > h3';
   function heMark(scope){
     var els = scope.querySelectorAll ? scope.querySelectorAll(HE_BLOCKS) : [];
     Array.prototype.forEach.call(els, function(el){
