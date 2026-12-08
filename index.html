@@ -24,7 +24,8 @@
 -->
 
 
-<link rel="stylesheet" href="styles.css?v=99c0dafc31">
+<script src="i18n.js?v=54d3b3f582"></script>
+<link rel="stylesheet" href="styles.css?v=54d3b3f582">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -51,6 +52,7 @@
         <button class="chipbtn" data-scale="1.3" aria-pressed="false">גדול מאוד</button>
       </div>
       <div class="row"><button class="chipbtn" id="hcBtn" aria-pressed="false">ניגודיות גבוהה</button></div>
+      <div class="row lang-row"><span class="notranslate" translate="no">שפה · Language:</span><div class="lang-pick notranslate" role="group" aria-label="Language" translate="no"><button type="button" data-lang="he" lang="he">עברית</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="ru" lang="ru">Русский</button></div></div>
       <div class="row" id="ttsRow"><button class="chipbtn" id="ttsBtn" aria-pressed="false"><span aria-hidden="true">🔊</span> הקראה בקול של בקשות</button></div>
     </section>
   </div>
@@ -86,6 +88,7 @@
     <div id="step1">
       <div class="start-hero"><img src="img/i-598e28a4fd.webp" alt=""><div class="over"><img src="img/i-486c798418.webp" alt="סמל מרכז פרט גולני"><p class="start-unit">מרכז פרט גולני</p><p class="start-name">הת"ש שלי</p><p class="start-sub">כל הבקשות והזכויות שלך, במקום אחד</p></div></div>
       <button class="join" id="joinBtn">גם אני בגולני</button>
+      <div class="lang-start"><span class="lang-globe" aria-hidden="true">🌐</span><div class="lang-pick notranslate" role="group" aria-label="Language" translate="no"><button type="button" data-lang="he" lang="he">עברית</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="ru" lang="ru">Русский</button></div></div>
     </div>
     <div id="step2" hidden>
       <div class="hello" id="hello">
@@ -198,8 +201,8 @@ setTimeout(function(){
   }catch(e){}
 }, 20000);
 </script>
-<script src="firebase-config.js?v=99c0dafc31" defer></script>
-<script src="app.js?v=99c0dafc31" defer></script>
-<script type="module" src="cloud.js?v=99c0dafc31"></script>
+<script src="firebase-config.js?v=54d3b3f582" defer></script>
+<script src="app.js?v=54d3b3f582" defer></script>
+<script type="module" src="cloud.js?v=54d3b3f582"></script>
 </body>
 </html>

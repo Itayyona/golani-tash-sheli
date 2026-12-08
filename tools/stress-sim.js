@@ -82,10 +82,13 @@ async function runSession(browser, seed) {
 
   if (sc.corruptLS) {
     const vals = {};
-    ['tash-checks', 'tash-track', 'tash-scale', 'tash-hc', 'tash-bm-x', 'tash-sync-base', 'tash-sync-uid'].forEach(k => { if (chance(0.7)) vals[k] = pick(GARBAGE); });
+    ['tash-checks', 'tash-track', 'tash-scale', 'tash-hc', 'tash-bm-x', 'tash-sync-base', 'tash-sync-uid', 'tash-lang'].forEach(k => { if (chance(0.7)) vals[k] = pick(GARBAGE); });
     sc.ls = vals;
     await ctx.addInitScript(v => { if (location.protocol !== 'http:') return; try { if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1'); } catch (e) { return; } { for (const k in v) try { localStorage.setItem(k, v[k]); } catch (e) {} } }, vals);
   }
+  // שפה: LANGS="he,en,fr,ru" – כל סשן מתחיל בשפה אקראית (ברירת מחדל: עברית בלבד)
+  { const langs = (process.env.LANGS || 'he').split(','); sc.lang = pick(langs);
+    if (sc.lang !== 'he') await ctx.addInitScript(l => { try { if (sessionStorage.getItem('__lang')) return; sessionStorage.setItem('__lang', '1'); if (!localStorage.getItem('tash-lang')) localStorage.setItem('tash-lang', JSON.stringify(l)); } catch (e) {} }, sc.lang); }
   if (chance(0.05)) { sc.noStorage = true; await ctx.addInitScript(() => { try { Object.defineProperty(window, 'localStorage', { get() { throw new Error('SecurityError: storage disabled'); } }); } catch (e) {} }); }
 
   async function health(label) {
@@ -135,7 +138,7 @@ async function runSession(browser, seed) {
   const actions = [
     ['click-random', 30], ['enter-track', 6], ['open-card', 10], ['checkbox', 6], ['search', 6], ['needs', 4], ['chip', 3],
     ['back', 6], ['forward', 2], ['reload', 3], ['offline-toggle', 3], ['rapid-taps', 4], ['a11y', 3], ['hc', 2], ['quiz', 5], ['form', 3],
-    ['seg-switch', 3], ['fab', 3], ['resize', 2], ['scroll', 3], ['escape', 1], ['copy', 2],
+    ['seg-switch', 3], ['fab', 3], ['lang-switch', +(process.env.LANGS ? 3 : 0)], ['resize', 2], ['scroll', 3], ['escape', 1], ['copy', 2],
   ];
   const total = actions.reduce((s, a) => s + a[1], 0);
   function pickAction() { let x = R() * total; for (const a of actions) { if ((x -= a[1]) < 0) return a[0]; } return 'click-random'; }
@@ -191,6 +194,15 @@ async function runSession(browser, seed) {
           await page.reload({ timeout: 15000, waitUntil: 'domcontentloaded' }).catch(e => { if (!offline) log('reload', e.message, step); });
           await page.waitForFunction(() => window.__tashBooted || document.querySelector('.load-err'), null, { timeout: 18000 }).catch(() => log('BOOT-TIMEOUT', 'after reload offline=' + offline, step));
           break;
+        }
+        case 'lang-switch': {
+          const langs = (process.env.LANGS || 'he').split(','); const l = pick(langs);
+          const clicked = await page.evaluate(l => { const b = [...document.querySelectorAll('[data-lang="' + l + '"]')].find(x => x.offsetParent); if (b) { b.click(); return 'click'; } if (window.__tashSetLang) { window.__tashSetLang(l); return 'api'; } return 'none'; }, l).catch(() => 'nav');
+          await page.waitForTimeout(500); await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
+          await page.waitForFunction(() => window.__tashBooted || document.querySelector('.load-err'), null, { timeout: 12000 }).catch(() => { if (!offline) log('BOOT-TIMEOUT', 'after lang switch', step); });
+          const st = await page.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang })).catch(() => null);
+          if (st && !offline && clicked !== 'none') { const want = l === 'he' ? 'rtl' : 'ltr'; if (st.dir !== want) log('DIR-MISMATCH', l + ' got ' + JSON.stringify(st), step); }
+          detail = l + ' ' + clicked; break;
         }
         case 'offline-toggle': offline = !offline; await ctx.setOffline(offline); detail = offline ? 'OFF' : 'ON'; break;
         case 'rapid-taps': {

@@ -1482,3 +1482,43 @@ html.hc .g-year{color:#fff}
 
 /* הקראה בקול – רק כשהופעלה בתפריט הנגישות */
 html:not(.tts-on) .ttsbar{display:none !important}
+
+/* ---------- שפות (עברית / English / Français / Русский) – ראו i18n.js ---------- */
+html.i18n-wait body{visibility:hidden}
+.lang-pick{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;align-items:center}
+.lang-pick button{font:inherit;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-weight:700;font-size:.9rem;line-height:1.1;min-height:40px;padding:0 .8rem;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.lang-pick button[aria-pressed="true"]{background:#493C2E;color:#FAF8F3;border-color:#493C2E}
+.lang-pick button:focus-visible{outline:3px solid #38452B;outline-offset:2px}
+.lang-start{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:1rem auto .4rem;padding:0 .5rem;flex-wrap:wrap;color:#493C2E;max-width:100%}
+.lang-globe{font-size:1.2rem}
+.lang-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.lang-row .lang-pick{justify-content:flex-start}
+.g-menu-lang{padding:.2rem 1rem .6rem;color:#493C2E}
+.g-menu-lang .lang-pick{justify-content:flex-start}
+html.hc .lang-pick button{color:#fff;border-color:#fff;background:#000}
+html.hc .lang-pick button[aria-pressed="true"]{background:#fff;color:#000}
+html.hc .lang-start,html.hc .g-menu-lang{color:#fff}
+/* שפות משמאל לימין: חיצים שמצביעים "אחורה" מתהפכים */
+html[dir="ltr"] .back > span[aria-hidden="true"],html[dir="ltr"] .fab [data-f="back"] svg{display:inline-block;transform:scaleX(-1)}
+html.lang-en.theme-olive:not(.hc) .card-h .t::after{content:"All request details  ⌄"}
+html.lang-en.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"Close details  ⌃"}
+html.lang-fr.theme-olive:not(.hc) .card-h .t::after{content:"Tous les détails  ⌄"}
+html.lang-fr.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"Fermer les détails  ⌃"}
+html.lang-ru.theme-olive:not(.hc) .card-h .t::after{content:"Все детали заявки  ⌄"}
+html.lang-ru.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"Скрыть детали  ⌃"}
+/* מילים ארוכות (צרפתית/רוסית) לא דוחפות את המסך הצידה */
+html[lang="fr"] body,html[lang="ru"] body,html[lang="en"] body{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+/* שפות זרות: מילים ארוכות יותר – לאפשר שבירת שורה בכפתורים צרים */
+html.lang-en .g-wd-go, html.lang-fr .g-wd-go, html.lang-ru .g-wd-go{white-space:normal;text-align:center;flex-shrink:1;min-width:0}
+html.lang-en.theme-olive:not(.hc) #app > .g-wd-entry,html.lang-fr.theme-olive:not(.hc) #app > .g-wd-entry,html.lang-ru.theme-olive:not(.hc) #app > .g-wd-entry{grid-template-columns:48px minmax(0,1fr)}
+html.lang-en .g-wd-go,html.lang-fr .g-wd-go,html.lang-ru .g-wd-go{grid-column:1/-1;justify-self:stretch;text-align:center}
+html.lang-en.theme-olive:not(.hc) .g-wd-il,html.lang-fr.theme-olive:not(.hc) .g-wd-il,html.lang-ru.theme-olive:not(.hc) .g-wd-il{width:48px;height:40px}
+/* מסכים צרים מאוד (320–360px) עם טקסט גדול: כרטיסי קבע בטאץ' בטור אחד במקום שניים, שלא יגלשו הצידה */
+@media (max-width:360px){html.theme-olive:not(.hc) #gKT .kt-grid{grid-template-columns:minmax(0,1fr)}}
+/* מרכזי סיוע במסך צר: הכפתורים יורדים לשורה מתחת לשם השירות */
+@media (max-width:420px){
+html.theme-olive:not(.hc) #gKT .kt-center li,html.theme-olive:not(.hc) .gpage .kt-center li{grid-template-columns:minmax(0,1fr)}
+html.theme-olive:not(.hc) #gKT .kt-center .kt-act,html.theme-olive:not(.hc) .gpage .kt-center .kt-act{flex-wrap:wrap}
+html.theme-olive:not(.hc) #gKT .kt-center .kt-info,html.theme-olive:not(.hc) #gKT .kt-center .kt-go,html.theme-olive:not(.hc) .gpage .kt-center .kt-info,html.theme-olive:not(.hc) .gpage .kt-center .kt-go{flex:1}
+}
+html[lang="fr"] :is(button,.fab,.kt-go,.kt-info),html[lang="ru"] :is(button,.fab,.kt-go,.kt-info),html[lang="en"] :is(button,.fab,.kt-go,.kt-info){-webkit-hyphens:manual;hyphens:manual}
