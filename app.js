@@ -58,11 +58,13 @@ window.__tashBoot = function(data){
   function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
   function inTrack(r){ return r.track===state.track || r.track==='שניהם'; }
   function byId(id){ for(var i=0;i<requests.length;i++) if(requests[i].id===id) return requests[i]; return null; }
+  /* חיפוש ברוסית: גם הכותרת והתקציר המקוריים בעברית נכללים בחיפוש, כדי שאפשר יהיה לחפש בעברית גם כשהממשק ברוסית */
+  function heOrig(r){ var o = r._orig; return (o && (window.__tashI18n||{}).lang==='ru') ? [o.title, o.summary, o.category] : []; }
   function matches(r){
     if(!state.q) return true;
     var dq = function(x){ return norm(x).replace(/["']/g,''); };
     var q = dq(state.q); if(!q) return true;
-    var hay = dq([r.title,r.summary,r.category,r.submitTo,r.notes,r.processingTime,r.validity].concat(r.eligibility||[], r.steps||[], r.kw||[], (r.guide||[]).map(function(g){return g.q+' '+g.a;}), ((r.more&&r.more.items)||[]), (r.documents||[]).map(function(d){return d.name+' '+(d.note||'');})).join(' '));
+    var hay = dq([r.title,r.summary,r.category,r.submitTo,r.notes,r.processingTime,r.validity].concat(r.eligibility||[], r.steps||[], r.kw||[], heOrig(r), (r.guide||[]).map(function(g){return g.q+' '+g.a;}), ((r.more&&r.more.items)||[]), (r.documents||[]).map(function(d){return d.name+' '+(d.note||'');})).join(' '));
     if(hay.indexOf(q)!==-1) return true;
     /* כמה מילים – כל מילה מופיעה (גם בלי ו/ה/ב/ל/מ/ש/כ בתחילתה) */
     var words = q.split(' ').filter(function(w){ return w.length>1; });
@@ -110,7 +112,7 @@ window.__tashBoot = function(data){
   var PREF = 'והבלמשכ';
   function norm(t){
     return String(t||'').replace(/[֑-ׇ]/g,'').replace(/[״“”]/g,'"').replace(/[׳‘’`]/g,"'")
-      .replace(/[.,!?;:()\[\]{}\-–—\/\\|*+=_~<>]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+      .replace(/[.,!?;:()\[\]{}\-–—\/\\|*+=_~<>]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/ё/g,'е');
   }
   function tokenHas(tokens, kw){
     for(var i=0;i<tokens.length;i++){
@@ -1166,8 +1168,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=d3632e3a47')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=d3632e3a47&t=' + Date.now()); }); })
+  get('data.json?v=544d25eb6b')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=544d25eb6b&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
