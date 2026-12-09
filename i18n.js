@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=85572dc5ef').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=c69dd82fcd').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
