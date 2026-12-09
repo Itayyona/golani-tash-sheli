@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=c69dd82fcd').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=2dc8e00d7d').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
@@ -99,6 +99,12 @@
     var t = (PACK.inner && PACK.inner[v]) || u[v] || tr(v);
     if(t != null) return t;
     if(v.indexOf(', ') > -1){ var ok = true, r = v.split(', ').map(function(x){ var y = (PACK.inner && PACK.inner[x]) || u[x] || tr(x); if(y == null){ ok = false; return x; } return y; }); if(ok) return r.join(', '); }
+    return HEB.test(v) ? v : typo(v);
+  }
+  // a value that is already translated lost its non-breaking spaces in norm(): put them back
+  function typo(v){
+    v = v.replace(/(\d) ₪/g, '$1\u00a0₪');
+    if(L === 'fr') v = v.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ :/g, '\u00a0:').replace(/ ([?!;])/g, '\u202f$1');
     return v;
   }
   function tr(text){
