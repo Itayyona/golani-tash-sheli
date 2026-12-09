@@ -1166,8 +1166,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=2dc8e00d7d')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=2dc8e00d7d&t=' + Date.now()); }); })
+  get('data.json?v=aa9ebfb4a3')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=aa9ebfb4a3&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
