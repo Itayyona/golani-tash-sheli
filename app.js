@@ -348,16 +348,17 @@ window.__tashBoot = function(data){
   function subFmt(s){
     var segs=subSegs(String(s||''));
     if(!segs.some(function(x){ return x.labels.length; })) return hl(s);
-    var out='', plainOpen=false;
+    var out='', plainOpen=false, lastSemi=false;
     segs.forEach(function(x){
-      var t=x.text.replace(/;\s*$/,'');
+      var semi=/;\s*$/.test(x.text), t=x.text.replace(/;\s*$/,'');
       if(x.labels.length){
         if(plainOpen){ out+='</span>'; plainOpen=false; }
         if(x.labels.length>1) out+='<span class="sl sl-h">'+hl(x.labels[0])+'</span>';
         out+='<span class="sl"><b class="sl-k">'+hl(x.labels[x.labels.length-1])+':</b> '+hl(t)+'</span>';
       } else {
-        if(plainOpen) out+=' '+hl(t); else { out+='<span class="sl">'+hl(t); plainOpen=true; }
+        if(plainOpen && !lastSemi) out+=' '+hl(t); else { if(plainOpen) out+='</span>'; out+='<span class="sl">'+hl(t); plainOpen=true; }
       }
+      lastSemi=semi;
     });
     if(plainOpen) out+='</span>';
     return out;
@@ -393,7 +394,7 @@ window.__tashBoot = function(data){
     }
     if(links.length){
       return links.map(function(l,i){ return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>'; }).join('')
-        + '<p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>';
+        + (state.track==='קבע' ? '<p class="login-note">🔒 הקישור נפתח באתר הרשמי של צה"ל ויבקש קודם הזדהות עם המשתמש האישי שלך.</p>' : '<p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>');
     }
     var keva = state.track==='קבע';
     var url = safeUrl(r.submitUrl) || safeUrl(keva ? data.kevaUrl : data.tashTouchUrl);
@@ -492,7 +493,7 @@ window.__tashBoot = function(data){
     if(r.submitTo || (r.steps && r.steps.length) || r.processingTime || r.validity){
       h += '<section class="sec">'+secH(++sn,'למי מגישים ואיך');
       if(r.submitTo) h += '<p class="howto">'+boldOpen(hl(r.submitTo))+'</p>';
-      if(/30 ימים/.test((r._orig && r._orig.processingTime) || r.processingTime || '')) h += '<div class="icsrow"><b class="ics-h">📅 תזכורת ביומן להעלאת האישורים</b>'+
+      if(/30 ימים (להביא|להעלות)/.test((r._orig && r._orig.processingTime) || r.processingTime || '')) h += '<div class="icsrow"><b class="ics-h">📅 תזכורת ביומן להעלאת האישורים</b>'+
         '<p class="ics-t">יש 30 ימים להעלות את האישורים, <b>מהיום שחתמת על הצהרת פתיחת הבקשה</b>. התזכורת תקפוץ 3 ימים לפני שהזמן נגמר.</p>'+
         '<label for="icsd-'+id+'">מתי חתמת על הצהרת פתיחת הבקשה?</label><input type="date" id="icsd-'+id+'" value="'+todayISO()+'">'+
         '<button type="button" class="small-btn" data-ics="'+id+'">הוספת תזכורת ליומן</button><span class="ics-n" id="ics-'+id+'" aria-live="polite"></span></div>';
@@ -1165,8 +1166,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=1c6773cd5d')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=1c6773cd5d&t=' + Date.now()); }); })
+  get('data.json?v=85572dc5ef')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=85572dc5ef&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1638,7 +1639,7 @@ function sanitizeData(d){
             var txt=(window.__tashMsg||function(k,v,he){ return he.replace(/\{(\w+)\}/g,function(_,n){ return v[n]; }); })('wdShare',{},'זכויות שכדאי לבדוק (הת"ש שלי):')+'\n'+names.join('\n'); if(navigator.share) navigator.share({title:(window.__tashMsg||function(k,v,he){ return he.replace(/\{(\w+)\}/g,function(_,n){ return v[n]; }); })('wdTitle',{},'מה מגיע לי?'),text:txt}).catch(function(){}); else window.print(); return; }
           window.scrollTo(0,0); drawWD();
         });
-        window.__tashWhatDue=function(){ if(!st.t) st.t=track(); if(st.t!==track() && st.step<4){ st={step:0,t:track(),a:{},topics:[],done:{},filter:'הכל'}; } drawWD(); openPage('whatdue'); };
+        window.__tashWhatDue=function(){ if(!st.t) st.t=track(); if(st.t!==track()){ st={step:0,t:track(),a:{},topics:[],done:st.done||{},filter:'הכל'}; } drawWD(); openPage('whatdue'); };
         /* כניסה: כפתור קומפקטי מתחת לשורת החיפוש */
         var wde=document.createElement('button'); wde.type='button'; wde.className='g-wd-entry';
         wde.innerHTML=ilImg('whatdue','g-wd-il')+'<span><b>מה מגיע לי?</b><small>כמה שאלות קצרות, ונעזור לך לגלות אילו זכויות והטבות כדאי לך להכיר.</small></span><span class="g-wd-go">בואו נבדוק</span>';

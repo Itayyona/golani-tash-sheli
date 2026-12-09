@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=1c6773cd5d').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=85572dc5ef').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
@@ -173,9 +173,24 @@
       var d = document.createElement('p'); d.className = 'he-only'; d.textContent = msg; par.insertBefore(d, first);
     });
   }
+  /* שורה שמתפצלת לכותרת ופירוט: בעברית אין אותיות גדולות, בשפות האחרות הפירוט מתחיל באות גדולה */
+  var UP = /^(\s*)([a-zà-ÿа-яё])/;
+  function capNode(n){ if(n && n.nodeType === 3 && UP.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(UP, function(m, a, b){ return a + b.toUpperCase(); }); }
+  function caps(scope){
+    if(!scope.querySelectorAll) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('.crit .lead'), function(l){ if(!l.closest('[data-he]')) capNode(l.nextSibling); });
+    Array.prototype.forEach.call(scope.querySelectorAll('.crit .sl'), function(e){
+      if(e.closest('[data-he]')) return;
+      var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+      while((n = w.nextNode())){ if(/\S/.test(n.nodeValue)){ capNode(n); break; } }
+    });
+    if(L === 'fr') Array.prototype.forEach.call(scope.querySelectorAll('.crit .sl-k'), function(b){
+      var t = b.lastChild; if(t && t.nodeType === 3 && /[^\u00a0]:$/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/\s*:$/, '\u00a0:');
+    });
+  }
   function run(scope){
     if(!PACK) return;
-    try{ doBlocks(scope); doText(scope); heMark(scope); heNotes(scope); if(HEB.test(document.title)){ var t = tr(document.title); if(t) document.title = t; } }catch(e){ console.warn('i18n', e); }
+    try{ doBlocks(scope); doText(scope); heMark(scope); heNotes(scope); caps(scope); if(HEB.test(document.title)){ var t = tr(document.title); if(t) document.title = t; } }catch(e){ console.warn('i18n', e); }
   }
   var queued = false;
   function schedule(){ if(queued) return; queued = true; requestAnimationFrame(function(){ queued = false; run(document.body); }); }
