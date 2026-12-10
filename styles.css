@@ -1516,3 +1516,9 @@ html.i18n-en.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card
 html.i18n-ru.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Все детали заявки  ⌄"}html.i18n-ru.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Скрыть детали  ⌃"}
 html.i18n-fr.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Tous les détails de la demande  ⌄"}html.i18n-fr.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Fermer les détails  ⌃"}
 article[data-short] [data-i18n-ok]{direction:ltr;text-align:left}
+
+/* מסכים צרים מאוד (320px) בשפות הזרות: מונע גלישה אופקית של הכותרת */
+@media (max-width:340px){
+  html.i18n.theme-olive:not(.hc) body.in-app .seg button{padding:0 .5rem !important;font-size:.8rem !important}
+  html.i18n.theme-olive:not(.hc) body.in-app header .lang-btn{padding:0 5px !important;gap:2px;font-size:.8rem}
+}

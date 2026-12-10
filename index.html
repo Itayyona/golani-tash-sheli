@@ -24,8 +24,8 @@
 -->
 
 
-<script src="i18n.js?v=a9f70f8c20"></script>
-<link rel="stylesheet" href="styles.css?v=a9f70f8c20">
+<script src="i18n.js?v=6c71d90712"></script>
+<link rel="stylesheet" href="styles.css?v=6c71d90712">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -58,19 +58,22 @@
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
-  <aside class="install" id="installBox" hidden aria-label="שמירת האתר כסימניה">
+  <aside class="install" id="installBox" hidden aria-label="הוספת האתר למסך הבית או לסימניות">
     <img src="icon-192.png" alt="" onerror="this.style.display='none'">
     <div class="it">
-      <b>לשמור את "הת"ש שלי" כסימניה</b>
-      <p id="installTxt">כך תמצא/י את האתר בלחיצה אחת, ישר מהדפדפן.</p>
+      <b id="instTitleHome" hidden>להוסיף את "הת"ש שלי" למסך הבית</b>
+      <b id="instTitleBm" hidden>לשמור את "הת"ש שלי" כסימניה</b>
+      <p id="instTxtHome" hidden>כך תפתח/י את האתר בלחיצה אחת, כמו אפליקציה.</p>
+      <p id="instTxtBm" hidden>כך תמצא/י את האתר בלחיצה אחת, ישר מהדפדפן.</p>
       <ol id="bmIOS" hidden>
         <li>לחץ/י על כפתור השיתוף בספארי (ריבוע עם חץ למעלה).</li>
-        <li>בחר/י <b style="display:inline">"הוספת סימניה"</b>.</li>
-        <li>לחץ/י <b style="display:inline">"שמירה"</b>.</li>
+        <li>גלול/י ובחר/י <b style="display:inline">"הוספה למסך הבית"</b>.</li>
+        <li>לחץ/י <b style="display:inline">"הוספה"</b>.</li>
       </ol>
       <ol id="bmAndroid" hidden>
         <li>פתח/י את תפריט הדפדפן (⋮) למעלה.</li>
-        <li>לחץ/י על הכוכב ☆ כדי לשמור סימניה.</li>
+        <li>בחר/י <b style="display:inline">"הוספה למסך הבית"</b> (בחלק מהמכשירים: "התקנת אפליקציה").</li>
+        <li>אשר/י בלחיצה על <b style="display:inline">"הוספה"</b>.</li>
       </ol>
       <ol id="bmDesktop" hidden>
         <li>לחץ/י <b style="display:inline" dir="ltr" id="bmKeys">Ctrl+D</b> או על הכוכב ☆ בשורת הכתובת.</li>
@@ -199,8 +202,8 @@ setTimeout(function(){
   }catch(e){}
 }, 20000);
 </script>
-<script src="firebase-config.js?v=a9f70f8c20" defer></script>
-<script src="app.js?v=a9f70f8c20" defer></script>
-<script type="module" src="cloud.js?v=a9f70f8c20"></script>
+<script src="firebase-config.js?v=6c71d90712" defer></script>
+<script src="app.js?v=6c71d90712" defer></script>
+<script type="module" src="cloud.js?v=6c71d90712"></script>
 </body>
 </html>

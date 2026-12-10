@@ -843,7 +843,7 @@ window.__tashBoot = function(data){
 
   var start = location.hash==='#keva' ? 'קבע' : location.hash==='#sadir' ? 'סדיר' : null; // תמיד פותחים במסך "גם אני בגולני"
   if(start==='סדיר' || start==='קבע') pick(start); else showWelcome();
-  // שמירה כסימניה בדפדפן (לא התקנה כאפליקציה)
+  // הוספה למסך הבית בטלפון / סימניה במחשב (לא התקנה כאפליקציה)
   (function(){
     var box=document.getElementById('installBox'); if(!box) return;
     // הדפדפן לא יציע "התקנת אפליקציה"
@@ -855,6 +855,9 @@ window.__tashBoot = function(data){
     var el=document.getElementById(ios?'bmIOS':android?'bmAndroid':'bmDesktop');
     if(!ios && !android && /Mac/.test(navigator.platform||ua)){ var k=document.getElementById('bmKeys'); if(k) k.textContent='⌘+D'; }
     if(el) el.hidden=false;
+    var mob=ios||android; // בטלפון: הוספה למסך הבית; במחשב: סימניה
+    document.getElementById(mob?'instTitleHome':'instTitleBm').hidden=false;
+    document.getElementById(mob?'instTxtHome':'instTxtBm').hidden=false;
     box.hidden=false;
     document.getElementById('installX').addEventListener('click', function(){ box.hidden=true; save('tash-bm-x', true, true); });
   })();
@@ -1172,8 +1175,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=a9f70f8c20')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=a9f70f8c20&t=' + Date.now()); }); })
+  get('data.json?v=6c71d90712')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=6c71d90712&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
