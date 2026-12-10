@@ -1473,7 +1473,7 @@ html.hc body.in-app .g-menu-btn{color:#fff;border-color:#fff}
 @media (prefers-reduced-motion:reduce){.g-menu,.g-menu-ov{transition:none}}
 
 /* הודעת "לשמור כסימניה" – רק במסך הבית */
-body.in-app #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
+body:not(.at-start) #installBox,body.in-app #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
 
 /* עדכני לשנת 2026 */
 .g-year{margin:.8rem 0 0;font-size:.88rem;color:#6B513B;opacity:.9}
