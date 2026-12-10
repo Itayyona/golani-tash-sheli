@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=990e2e6767').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=61b10bb7f8').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
@@ -178,7 +178,7 @@
     });
   }
   function heNotes(scope){
-    var msg = PACK.meta && PACK.meta.hebrewOnly; if(!msg) return;
+    var M = PACK.meta || {}, msg = (document.documentElement.getAttribute('data-track')==='keva' && M.kevaHebrew) || M.hebrewOnly; if(!msg) return;
     var els = scope.querySelectorAll ? scope.querySelectorAll('article.card[data-he]:not([data-short]),details.faq[data-he],article.g-tipc[data-he],article.kt-card[data-he]') : [];
     Array.prototype.forEach.call(els, function(c){
       var par = c.parentNode; if(!par || par.querySelector(':scope > .he-only')) return;

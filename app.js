@@ -93,6 +93,7 @@ window.__tashBoot = function(data){
     document.body.classList.remove('at-start');
     state.track = t; state.cat = null; state.sec = null; state.faq = false; depth = 0; state.q = ''; document.getElementById('q').value = '';
     save('tash-track', t);
+    document.documentElement.setAttribute('data-track', t==='קבע' ? 'keva' : 'hova');
     // לא שומרים את הבחירה בכתובת – כל פתיחה מתחילה במסך הראשון
     welcome.hidden = true; app.hidden = false;
     document.getElementById('whoLabel').textContent = LABEL[t]; document.getElementById('whoLabel').setAttribute('data-track', t);
@@ -1171,8 +1172,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=990e2e6767')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=990e2e6767&t=' + Date.now()); }); })
+  get('data.json?v=61b10bb7f8')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=61b10bb7f8&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
