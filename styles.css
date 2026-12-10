@@ -1512,6 +1512,7 @@ html.i18n .search svg{left:auto !important;right:1.1rem}
 html.i18n.theme-v2:not(.hc) .search input{padding-inline:1.2rem 3rem}
 
 html.i18n.theme-olive:not(.hc) #topics .topic::after{transform:rotate(135deg)}
-html.i18n-en.theme-olive:not(.hc) article:not([data-he]) .card-h .t::after{content:"All request details  ⌄"}html.i18n-en.theme-olive:not(.hc) article:not([data-he]) .card-h[aria-expanded="true"] .t::after{content:"Close details  ⌃"}
-html.i18n-ru.theme-olive:not(.hc) article:not([data-he]) .card-h .t::after{content:"Все детали заявки  ⌄"}html.i18n-ru.theme-olive:not(.hc) article:not([data-he]) .card-h[aria-expanded="true"] .t::after{content:"Скрыть детали  ⌃"}
-html.i18n-fr.theme-olive:not(.hc) article:not([data-he]) .card-h .t::after{content:"Tous les détails de la demande  ⌄"}html.i18n-fr.theme-olive:not(.hc) article:not([data-he]) .card-h[aria-expanded="true"] .t::after{content:"Fermer les détails  ⌃"}
+html.i18n-en.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"All request details  ⌄"}html.i18n-en.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Close details  ⌃"}
+html.i18n-ru.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Все детали заявки  ⌄"}html.i18n-ru.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Скрыть детали  ⌃"}
+html.i18n-fr.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Tous les détails de la demande  ⌄"}html.i18n-fr.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Fermer les détails  ⌃"}
+article[data-short] [data-i18n-ok]{direction:ltr;text-align:left}

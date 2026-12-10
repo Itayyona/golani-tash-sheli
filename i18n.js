@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=544d25eb6b').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=990e2e6767').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
@@ -66,7 +66,8 @@
       var req = (PACK && PACK.req) || {}, kw = (PACK && PACK.kw) || {}, intros = (PACK && PACK.intros) || {};
       data.requests.forEach(function(r){
         var t = req[r.id];
-        if(t){ r._orig = JSON.parse(JSON.stringify(r)); Object.keys(t).forEach(function(p){ setPath(r, p, t[p]); }); r._tr = 1; }
+        if(t && t._short){ r._orig = JSON.parse(JSON.stringify(r)); r.title = t.title; r.summary = t.summary; r._short = L; r._shortNote = (PACK.meta && PACK.meta.shortNote) || ''; r._he = 1; }
+        else if(t){ r._orig = JSON.parse(JSON.stringify(r)); Object.keys(t).forEach(function(p){ setPath(r, p, t[p]); }); r._tr = 1; }
         else r._he = 1;
         if(kw[r.id]) r.kw = (Array.isArray(r.kw) ? r.kw : []).concat(kw[r.id]);
       });
@@ -129,7 +130,13 @@
     }
     return null;
   }
-  function skip(el){ return !el || el.closest('script,style,textarea,[data-he],.lang-pop,[data-i18n-skip]'); }
+  function skip(el){
+    if(!el) return true;
+    var s = el.closest('script,style,textarea,[data-he],.lang-pop,[data-i18n-skip]');
+    /* בכרטיס עם תרגום מקוצר מתרגמים רק את רכיבי הממשק הקבועים (סימון data-i18n-ok) */
+    if(s && s.hasAttribute('data-short') && el.closest('[data-i18n-ok]')) return false;
+    return s;
+  }
   function doBlocks(scope){
     var B = PACK.blocks || {};
     var els = scope.querySelectorAll ? scope.querySelectorAll('*') : [];
@@ -172,7 +179,7 @@
   }
   function heNotes(scope){
     var msg = PACK.meta && PACK.meta.hebrewOnly; if(!msg) return;
-    var els = scope.querySelectorAll ? scope.querySelectorAll('article.card[data-he],details.faq[data-he],article.g-tipc[data-he],article.kt-card[data-he]') : [];
+    var els = scope.querySelectorAll ? scope.querySelectorAll('article.card[data-he]:not([data-short]),details.faq[data-he],article.g-tipc[data-he],article.kt-card[data-he]') : [];
     Array.prototype.forEach.call(els, function(c){
       var par = c.parentNode; if(!par || par.querySelector(':scope > .he-only')) return;
       var first = par.querySelector(':scope > [data-he]') || c;
