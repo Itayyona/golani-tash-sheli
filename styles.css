@@ -1473,7 +1473,7 @@ html.hc body.in-app .g-menu-btn{color:#fff;border-color:#fff}
 @media (prefers-reduced-motion:reduce){.g-menu,.g-menu-ov{transition:none}}
 
 /* הודעת "לשמור כסימניה" – רק במסך הבית */
-body:not([data-mode="home"]) #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
+body.in-app #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
 
 /* עדכני לשנת 2026 */
 .g-year{margin:.8rem 0 0;font-size:.88rem;color:#6B513B;opacity:.9}
@@ -1525,3 +1525,8 @@ article[data-short] [data-i18n-ok]{direction:ltr;text-align:left}
 
 /* מסך הפתיחה: כפתור השפה צמוד לכפתור הנגישות */
 body.at-start header .top .lang-btn{position:absolute;top:2px;inset-inline-end:calc(var(--a11yw,76px) + .5rem);margin:0}
+
+/* הודעת התקנה: הוראות לאייפון ולאנדרואיד (רק במסך הפתיחה) */
+.install .os{margin-top:.5rem}
+.install .os-h{font-size:.95rem !important;margin-top:.2rem}
+.install .os ol{margin:.2rem 0 .1rem}

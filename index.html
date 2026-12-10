@@ -24,8 +24,8 @@
 -->
 
 
-<script src="i18n.js?v=5351e3dd98"></script>
-<link rel="stylesheet" href="styles.css?v=5351e3dd98">
+<script src="i18n.js?v=b1d8cdf57f"></script>
+<link rel="stylesheet" href="styles.css?v=b1d8cdf57f">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -58,26 +58,27 @@
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
-  <aside class="install" id="installBox" hidden aria-label="הוספת האתר למסך הבית או לסימניות">
+  <aside class="install" id="installBox" hidden aria-label="הוספת האתר למסך הבית">
     <img src="icon-192.png" alt="" onerror="this.style.display='none'">
     <div class="it">
-      <b id="instTitleHome" hidden>להוסיף את "הת"ש שלי" למסך הבית</b>
-      <b id="instTitleBm" hidden>לשמור את "הת"ש שלי" כסימניה</b>
-      <p id="instTxtHome" hidden>כך תפתח/י את האתר בלחיצה אחת, כמו אפליקציה.</p>
-      <p id="instTxtBm" hidden>כך תמצא/י את האתר בלחיצה אחת, ישר מהדפדפן.</p>
-      <ol id="bmIOS" hidden>
-        <li>לחץ/י על כפתור השיתוף בספארי (ריבוע עם חץ למעלה).</li>
-        <li>גלול/י ובחר/י <b style="display:inline">"הוספה למסך הבית"</b>.</li>
-        <li>לחץ/י <b style="display:inline">"הוספה"</b>.</li>
-      </ol>
-      <ol id="bmAndroid" hidden>
-        <li>פתח/י את תפריט הדפדפן (⋮) למעלה.</li>
-        <li>בחר/י <b style="display:inline">"הוספה למסך הבית"</b> (בחלק מהמכשירים: "התקנת אפליקציה").</li>
-        <li>אשר/י בלחיצה על <b style="display:inline">"הוספה"</b>.</li>
-      </ol>
-      <ol id="bmDesktop" hidden>
-        <li>לחץ/י <b style="display:inline" dir="ltr" id="bmKeys">Ctrl+D</b> או על הכוכב ☆ בשורת הכתובת.</li>
-      </ol>
+      <b>להוסיף את "הת"ש שלי" למסך הבית</b>
+      <p>כך תפתח/י את האתר בלחיצה אחת, כמו אפליקציה.</p>
+      <div class="os" id="osIOS">
+        <b class="os-h">באייפון (Safari)</b>
+        <ol>
+          <li>לחץ/י על כפתור השיתוף בספארי (ריבוע עם חץ למעלה).</li>
+          <li>גלול/י ובחר/י <b style="display:inline">"הוספה למסך הבית"</b>.</li>
+          <li>לחץ/י <b style="display:inline">"הוספה"</b>.</li>
+        </ol>
+      </div>
+      <div class="os" id="osAndroid">
+        <b class="os-h">באנדרואיד (Chrome)</b>
+        <ol>
+          <li>פתח/י את תפריט הדפדפן (⋮) למעלה.</li>
+          <li>בחר/י <b style="display:inline">"הוספה למסך הבית"</b> (בחלק מהמכשירים: "התקנת אפליקציה").</li>
+          <li>אשר/י בלחיצה על <b style="display:inline">"הוספה"</b>.</li>
+        </ol>
+      </div>
     </div>
     <button class="x" id="installX" aria-label="סגירה">×</button>
   </aside>
@@ -202,8 +203,8 @@ setTimeout(function(){
   }catch(e){}
 }, 20000);
 </script>
-<script src="firebase-config.js?v=5351e3dd98" defer></script>
-<script src="app.js?v=5351e3dd98" defer></script>
-<script type="module" src="cloud.js?v=5351e3dd98"></script>
+<script src="firebase-config.js?v=b1d8cdf57f" defer></script>
+<script src="app.js?v=b1d8cdf57f" defer></script>
+<script type="module" src="cloud.js?v=b1d8cdf57f"></script>
 </body>
 </html>

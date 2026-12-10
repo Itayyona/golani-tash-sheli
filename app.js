@@ -850,14 +850,9 @@ window.__tashBoot = function(data){
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); });
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
     if(standalone || load('tash-bm-x', false)) return;
-    var ua=navigator.userAgent||'', ios=/iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
-    var android=/android/i.test(ua);
-    var el=document.getElementById(ios?'bmIOS':android?'bmAndroid':'bmDesktop');
-    if(!ios && !android && /Mac/.test(navigator.platform||ua)){ var k=document.getElementById('bmKeys'); if(k) k.textContent='⌘+D'; }
-    if(el) el.hidden=false;
-    var mob=ios||android; // בטלפון: הוספה למסך הבית; במחשב: סימניה
-    document.getElementById(mob?'instTitleHome':'instTitleBm').hidden=false;
-    document.getElementById(mob?'instTxtHome':'instTxtBm').hidden=false;
+    // שתי ההוראות מוצגות תמיד; המכשיר הנוכחי (אנדרואיד) מוצג ראשון
+    var android=/android/i.test(navigator.userAgent||'');
+    if(android){ var oi=document.getElementById('osIOS'), oa=document.getElementById('osAndroid'); if(oi&&oa) oi.parentNode.insertBefore(oa, oi); }
     box.hidden=false;
     document.getElementById('installX').addEventListener('click', function(){ box.hidden=true; save('tash-bm-x', true, true); });
   })();
@@ -1175,8 +1170,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=5351e3dd98')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=5351e3dd98&t=' + Date.now()); }); })
+  get('data.json?v=b1d8cdf57f')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=b1d8cdf57f&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
