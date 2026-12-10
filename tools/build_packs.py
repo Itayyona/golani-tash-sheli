@@ -1,15 +1,15 @@
 """בונה את חבילות השפה: i18n/en.json, ru.json, fr.json מתוך המילון, הבלוקים, התבניות ותרגומי התוכן."""
 import json,os,re,sys
 sys.path.insert(0,os.path.dirname(__file__))
-import ui_tr, lone_tr, short_tr
+import ui_tr, lone_tr, short_tr, full_tr
 out=sys.argv[1]
 norm=lambda s:re.sub(r'\s+',' ',s).strip()
 META={
- 'en':{'kevaHebrew':'Career service (Keva) content is available in Hebrew only.','notice':'<b>Draft translation</b> – pending review by the Golani Personnel Center. The Hebrew version is the binding one.',
+ 'en':{'kevaHebrew':'This content is available in Hebrew only.','notice':'<b>Draft translation</b> – pending review by the Golani Personnel Center. The Hebrew version is the binding one.',
        'hebrewOnly':'This request is not translated yet – it appears in Hebrew.'},
- 'ru':{'kevaHebrew':'Раздел для службы Кева (кадровой военной службы) доступен только на иврите.','notice':'<b>Черновой перевод</b> – ожидает проверки Мерказ Прат Голани (центр поддержки военнослужащих бригады «Голани»). Обязательной является версия на иврите.',
+ 'ru':{'kevaHebrew':'Этот раздел доступен только на иврите.','notice':'<b>Черновой перевод</b> – ожидает проверки Мерказ Прат Голани (центр поддержки военнослужащих бригады «Голани»). Обязательной является версия на иврите.',
        'hebrewOnly':'Эта заявка ещё не переведена – она показана на иврите.'},
- 'fr':{'kevaHebrew':'Le contenu du service de carrière (Keva) est disponible uniquement en hébreu.','notice':'<b>Traduction provisoire</b> – en attente de validation par le Centre du personnel de Golani. Seule la version en hébreu fait foi.',
+ 'fr':{'kevaHebrew':'Ce contenu est disponible uniquement en hébreu.','notice':'<b>Traduction provisoire</b> – en attente de validation par le Centre du personnel de Golani. Seule la version en hébreu fait foi.',
        'hebrewOnly':"Cette demande n'est pas encore traduite – elle s'affiche en hébreu."},
 }
 
@@ -51,7 +51,7 @@ def ru_search_kw(kw):
     reqs=json.load(open(DATA,encoding='utf-8'))['requests']
     out={k:list(v) for k,v in kw.items()}
     for r in reqs:
-        if r.get('track')=='קבע': continue
+        if r.get('track')=='קבע' and not r['id'].startswith('k-lone'): continue   # בקבע מתורגם רק בודד/ה שנכנס/ת לקבע
         title=str(r.get('title') or ''); summ=str(r.get('summary') or '')
         add=[]
         for t in ru_terms.TERMS:
@@ -63,7 +63,7 @@ def ru_search_kw(kw):
         for w in add:
             if w.lower() not in seen: cur.append(w); seen.add(w.lower())
     return out
-# ---- התרגום רק לחובה: בקשות, שאלות נפוצות ופתיחים של קבע לא נכנסים לחבילה (נשארים בעברית). הממשק עצמו מתורגם בכל מקום ----
+# ---- בקבע מתורגם רק התוכן לבודד/ה שנכנס/ת לקבע (lone_tr). שאר תוכן הקבע לא מתורגם ומוצג בעברית ----
 _reqs=json.load(open(DATA,encoding='utf-8'))
 KEVA_IDS={r['id'] for r in _reqs['requests'] if r.get('track')=='קבע'}
 _hcats={r.get('category') for r in _reqs['requests'] if r.get('track')!='קבע'}
@@ -74,16 +74,18 @@ for i,L in enumerate(('en','ru','fr')):
     req={}
     for path,v in lone_tr.T.items():
         rid,p=path.split('/',1)
-        if rid in KEVA_IDS: continue
         req.setdefault(rid,{})[p]=v[i]
+    # תרגום מלא – שלב 2 (חובה: איך מגישים, סיוע כלכלי, תשמ"ש)
+    for path,v in full_tr.T.items():
+        rid,p=path.split('/',1); req.setdefault(rid,{})[p]=v[i]
     # תרגום מקוצר: כותרת ותקציר בלבד (שאר הכרטיס בעברית)
     for rid,f in short_tr.S.items():
         assert rid not in req, rid
         req[rid]={'title':f['title'][i],'summary':f['summary'][i],'_short':1}
-    kw={rid:[w.strip() for w in v[i].split(',') if w.strip()] for rid,v in lone_tr.KW.items() if rid not in KEVA_IDS}
+    kw={rid:[w.strip() for w in v[i].split(',') if w.strip()] for rid,v in lone_tr.KW.items()}
     if L=='ru': kw=ru_search_kw(kw)
-    intros={k:v[i] for k,v in lone_tr.INTROS.items() if k not in KEVA_CATS}
-    faq={k:{'q':v[i][0],'a':v[i][1]} for k,v in lone_tr.FAQ.items() if k not in KEVA_FAQ}
+    intros={k:v[i] for k,v in lone_tr.INTROS.items()}
+    faq={k:{'q':v[i][0],'a':v[i][1]} for k,v in lone_tr.FAQ.items()}
     pack={'lang':L,'meta':dict(META[L],shortNote=short_tr.NOTE[L]),
       'ui':{norm(k):v[i] for k,v in ui_tr.UI.items()},
       'blocks':{norm(k):v[i] for k,v in ui_tr.BLOCKS.items()},

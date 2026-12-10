@@ -75,54 +75,6 @@ S['s-work-business'] = {
              'Разрешение для случаев, когда у военнослужащего есть доход от собственного бизнеса или он владеет бизнесом, в том числе полученным по наследству.',
              "Une autorisation pour les cas où vous avez des revenus d'une entreprise privée ou en possédez une, y compris une entreprise reçue en héritage."),
 }
-S['s-econ-grant'] = {
- 'title': ('Financial assistance and ongoing shopping vouchers',
-           'Финансовая помощь и регулярные Тавей Кния (ваучеры на покупки)',
-           "Aide financière et bons d'achat réguliers"),
- 'summary': ('A cash grant to your bank account – one-time or monthly for up to a year – or monthly shopping vouchers on your Hoger (military ID card), for a soldier who, or whose family, is facing financial difficulty. The amount depends on your financial situation, the need you raised and the Tash staff’s review. The **minimum** is ₪300 a month, and the decision is at the discretion of the Ktzinat Tash (unit welfare officer).',
-             'Денежная выплата на банковский счёт – единовременно или ежемесячно на срок до года – или ежемесячные Тавей Кния (ваучеры на покупки) на Хогер (военное удостоверение) для военнослужащего, у которого или у чьей семьи есть финансовые трудности. Размер помощи зависит от вашего финансового положения, указанной потребности и решения сотрудников Таш. **Минимальная** сумма – 300 ₪ в месяц; решение принимает Кцинат Таш (офицер по социальным вопросам военнослужащих) по своему усмотрению.',
-             "Une aide versée sur votre compte bancaire – ponctuelle ou mensuelle pendant un an au maximum – ou des bons d'achat mensuels sur le Hoger (carte militaire), pour un(e) soldat(e) qui connaît, ou dont la famille connaît, des difficultés financières. Le montant dépend de votre situation financière, du besoin exprimé et de l'examen par l'équipe Tash. Le montant **minimum** est de 300 ₪ par mois, et la décision relève de l'appréciation de la Ktzinat Tash (officière chargée de l'aide sociale)."),
-}
-S['s-econ-urgent'] = {
- 'title': ('Immediate financial assistance',
-           'Срочная финансовая помощь',
-           'Aide financière immédiate'),
- 'summary': ('**One-time help for an urgent need:** for urgent, exceptional financial hardship – yours or your family’s – when basic needs such as buying food can’t be met, or for an essential, unexpected expense that can’t be postponed. **This does not replace the request for financial assistance and shopping vouchers.** Ongoing financial difficulty is reviewed as ongoing financial assistance, given for a period of time (monthly, up to a year), which you apply for separately. The Tash staff review the circumstances, and the decision is the Ktzinat Tash’s.',
-             '**Единовременная помощь при срочной необходимости:** при срочных и исключительных финансовых трудностях у вас или у вашей семьи – когда невозможно обеспечить базовые потребности, например купить продукты, или справиться с необходимым и непредвиденным расходом, который нельзя отложить. **Это не заменяет заявку на финансовую помощь и Тавей Кния (ваучеры на покупки).** Постоянные финансовые трудности рассматриваются в рамках регулярной финансовой помощи, которая предоставляется на определённый срок (ежемесячно, до года) и оформляется отдельной заявкой. Сотрудники Таш рассматривают обстоятельства, а решение принимает Кцинат Таш (офицер по социальным вопросам военнослужащих).',
-             "**Une aide ponctuelle pour un besoin urgent :** en cas de difficulté financière urgente et exceptionnelle, la vôtre ou celle de votre famille – lorsqu'il est impossible de subvenir aux besoins de base, comme acheter de la nourriture, ou de faire face à une dépense essentielle et imprévue qui ne peut pas attendre. **Cela ne remplace pas la demande d'aide financière et de bons d'achat.** Les difficultés financières durables sont examinées dans le cadre de l'aide financière régulière, accordée pour une période (chaque mois, jusqu'à un an), qui fait l'objet d'une demande séparée. L'équipe Tash examine les circonstances, et la décision revient à la Ktzinat Tash."),
-}
-S['s-econ-command-loan'] = {
- 'title': ('Loan',
-           'Ссуда',
-           'Prêt'),
- 'summary': ('A loan to pay off debts. The ceiling is ₪1,200 per year of service, repaid in 12 instalments of ₪100 from your pay. The decision is the Ktzinat Tash’s (unit welfare officer).',
-             'Ссуда на погашение долгов. Максимальная сумма – 1,200 ₪ за год службы; возврат – 12 платежами по 100 ₪ из денежного довольствия. Решение принимает Кцинат Таш (офицер по социальным вопросам военнослужащих).',
-             "Un prêt pour rembourser des dettes. Le plafond est de 1 200 ₪ par année de service, remboursés en 12 mensualités de 100 ₪ prélevées sur la solde. La décision revient à la Ktzinat Tash (officière chargée de l'aide sociale)."),
-}
-S['s-econ-alach-items'] = {
- 'title': ('Electrical appliances and furniture',
-           'Электроприборы и мебель',
-           'Appareils électriques et meubles'),
- 'summary': ('Electrical appliances, furniture and shopping vouchers for basic items for a soldier in financial hardship, including free delivery and installation at home. The decision is the Ktzinat Tash’s (unit welfare officer).',
-             'Электроприборы, мебель и Тавей Кния (ваучеры на покупки) на товары первой необходимости для военнослужащего в трудном финансовом положении – включая бесплатную доставку и установку дома. Решение принимает Кцинат Таш (офицер по социальным вопросам военнослужащих).',
-             "Appareils électriques, meubles et bons d'achat pour des produits de base, pour un(e) soldat(e) en difficulté financière, avec livraison et installation gratuites à domicile. La décision revient à la Ktzinat Tash (officière chargée de l'aide sociale)."),
-}
-S['s-tashmash'] = {
- 'title': ('Tashmash for parents – family payments to your parents',
-           'Ташмаш для родителей – семейные выплаты родителям',
-           'Tashmash parents – allocations familiales versées aux parents'),
- 'summary': ('**What is Tashmash?** A monthly payment that helps the family of a soldier in mandatory service meet basic needs when the family’s income isn’t enough – partly because during your service you can’t work and help support the household. **With Tashmash for parents, the payment goes to your parents.**',
-             '**Что такое Ташмаш?** Ташмаш (семейные выплаты) – ежемесячная выплата, которая помогает семье военнослужащего на службе Хова (срочной военной службе) покрывать базовые потребности, когда доходов семьи не хватает – в том числе потому, что во время службы вы не можете работать и помогать семье. **При Ташмаш для родителей выплата предназначена родителям.**',
-             "**Qu'est-ce que le Tashmash ?** Un versement mensuel qui aide la famille d'un(e) soldat(e) en service obligatoire à couvrir ses besoins de base lorsque ses revenus ne suffisent pas – notamment parce que, pendant le service, vous ne pouvez pas travailler pour aider la famille. **Pour le Tashmash parents, le versement est destiné aux parents.**"),
-}
-S['s-tashmash-married'] = {
- 'title': ('Tashmash for married soldiers – family payments to your spouse',
-           'Ташмаш для состоящих в браке – семейные выплаты супругу/супруге',
-           'Tashmash marié(e) – allocations familiales versées au conjoint'),
- 'summary': ('**What is Tashmash for married soldiers?** A monthly payment that helps the household of a married soldier in mandatory service meet basic needs when the couple’s income isn’t enough. **The payment goes to your spouse.**',
-             '**Что такое Ташмаш для состоящих в браке?** Ташмаш (семейные выплаты) – ежемесячная выплата, которая помогает семье военнослужащего на службе Хова (срочной военной службе), состоящего в браке, покрывать базовые потребности, когда доходов супругов не хватает. **Выплата предназначена супругу/супруге.**',
-             "**Qu'est-ce que le Tashmash marié(e) ?** Un versement mensuel qui aide le foyer d'un(e) soldat(e) marié(e) en service obligatoire à couvrir ses besoins de base lorsque les revenus du couple ne suffisent pas. **Le versement est destiné au conjoint.**"),
-}
 S['s-leave-econ'] = {
  'title': ('Special leave – financial',
            'Хуфша Меюхедет (специальный отпуск) по финансовым причинам',
@@ -250,14 +202,6 @@ S['s-kindergarten'] = {
  'summary': ('A monthly refund of up to ₪580 per child, for pre-compulsory kindergarten, daycare, after-school care or a nanny.',
              'Ежемесячное возмещение до 580 ₪ на каждого ребёнка – за детский сад (до обязательного), ясли, продлёнку или няню.',
              "Un remboursement mensuel jusqu'à 580 ₪ par enfant, pour la maternelle (avant la maternelle obligatoire), la crèche, la garderie périscolaire ou une nounou."),
-}
-S['s-how-submit'] = {
- 'title': ('How to submit a Tash request – rules worth knowing',
-           'Как подать заявку в Таш – важные правила',
-           'Comment déposer une demande Tash – les règles à connaître'),
- 'summary': ('Rules that apply to most requests: where to open them, how long you have to bring documents, when eligibility starts and when to renew.',
-             'Правила, которые действуют для большинства заявок: где их открывать, сколько времени есть на предоставление документов, с какого момента начинается право на льготу и когда его продлевать.',
-             "Les règles qui s'appliquent à la plupart des demandes : où les ouvrir, combien de temps vous avez pour apporter les justificatifs, quand le droit commence et quand le renouveler."),
 }
 S['s-pregnancy'] = {
  'title': ('Pregnant soldier – relief and service conditions',
