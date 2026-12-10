@@ -29,7 +29,7 @@ def is_keva(n):
     if p[0] in ('T','KW'): return p[1].split('/')[0].startswith('k-')
     if p[0]=='FAQ': return 'קבע' in p[1]
     if p[0] in ('INTRO','INTROS'): return True
-    return n in KEVA_UI
+    return False   # הממשק מתורגם בכל מקום – רק תוכן הקבע (בקשות, שאלות, פתיח) לא מתורגם
 KEVA=[n for n in range(1,913) if is_keva(n)]
 _d=json.load(open('/home/claude/golani-tash-sheli/data.json',encoding='utf-8'))
 hetitle={r['id']:r['title'] for r in _d['requests']}; hesum={r['id']:r['summary'] for r in _d['requests']}
@@ -38,9 +38,9 @@ HEAD=PatternFill('solid',fgColor='EFE6D8')
 for code,name,heb,gi in LANGS:
     wb=Workbook(); ws=wb.active; ws.title='הסבר'; ws.sheet_view.rightToLeft=True
     info=[f'בדיקת תרגום ל{heb} – "הת"ש שלי", שלב 1 (טיוטה)','',
-     f'הקובץ מחולק לפי עדיפות. לשונית "{name} – חובה" ({912-len(KEVA)+73} שורות): מה שהכי חשוב לחיילים בחובה – הבקשות של חיילים בודדים וזכאי סיוע (תרגום מלא), השאלות הנפוצות והממשק של האפליקציה. מתחילים כאן.',
-     'בסוף לשונית החובה (שורות 913–985): תרגום מקוצר של שאר 36 בקשות החובה – רק כותרת ותקציר. באפליקציה מוצגים רק הם בשפה, ושאר הכרטיס בעברית עם הודעה מתאימה.',
-     f'לשונית "קבע – לא חובה" ({len(KEVA)} שורות): תוכן שמיועד למשרתי קבע. רוב משרתי הקבע מבינים עברית, ולכן הבדיקה כאן לא חובה – רק אם יש זמן.',
+     f'התרגום הוא לחובה בלבד. בלשונית "{name}" ({912-len(KEVA)+74} שורות): הבקשות של חיילים בודדים וזכאי סיוע (תרגום מלא), השאלות הנפוצות והממשק של האפליקציה.',
+     'בסוף הלשונית (שורות 913–986): תרגום מקוצר של שאר 36 בקשות החובה – רק כותרת ותקציר. באפליקציה מוצגים רק הם בשפה, ושאר הכרטיס בעברית עם הודעה מתאימה.',
+     'תוכן הקבע (בקשות, שאלות נפוצות ופתיחים) לא מתורגם ומוצג בעברית, ולכן הוא לא בקובץ. רכיבי הממשק (תפריטים, כפתורים, כותרות) מתורגמים גם במסכי הקבע, ולכן הם כן בקובץ.',
      f'בכל שורה: הטקסט בעברית (המקור והגרסה המחייבת) והתרגום ל{heb}. המספור (#) זהה לקובץ המלא, ולכן יש קפיצות במספרים.',
      'מה עושים: קוראים את התרגום, ובעמודה "סטטוס" בוחרים: מאושר / לתיקון / לא בטוח/ה.',
      'אם צריך תיקון – כותבים בעמודה "הצעה לתיקון" את הנוסח הנכון, ובעמודה "הערות" למה.',
@@ -48,7 +48,7 @@ for code,name,heb,gi in LANGS:
      'מונחים: המונח העברי בתעתיק + הסבר בסוגריים בפעם הראשונה. הרשימה בלשונית "מונחים" – כדאי לעבור עליה קודם.',
      '"{1}", "{2}", "{t}", "{d}", "{e}", "{n}" הם ערכים שמתחלפים (מספר, תאריך, שם בקשה) – לא לתרגם ולא למחוק אותם.',
      '** מסמן טקסט מודגש באפליקציה.',
-     'אפשר לראות את התרגום באפליקציה עצמה: https://6b1ab047eac231d23c168b8c--golani-tash-sheli.netlify.app/?lang='+code,
+     'אפשר לראות את התרגום באפליקציה עצמה: https://6b1ab1e4b35844b613e3d5e4--golani-tash-sheli.netlify.app/?lang='+code,
      'אין לפרסם את התרגום לציבור לפני אישור צוות מרכז הפרט. בסיום – מחזירים את הקובץ לדנה.']
     for i,t in enumerate(info,1): ws.cell(i,1,t).alignment=Alignment(wrap_text=True,vertical='top')
     ws['A1'].font=Font(bold=True,size=14); ws.column_dimensions['A'].width=110
@@ -57,8 +57,11 @@ for code,name,heb,gi in LANGS:
     for rid,f in short_tr.S.items():
         SR.append(('בקשה – תרגום מקוצר',rid+' / כותרת',hetitle[rid],f['title']))
         SR.append(('בקשה – תרגום מקוצר',rid+' / תקציר',hesum[rid],f['summary']))
+    import importlib.util as _u; _sp=_u.spec_from_file_location('bp_meta','/home/claude/tash-app/i18n/build_packs.py')
+    _src=open('/home/claude/tash-app/i18n/build_packs.py',encoding='utf-8').read(); _META=eval(_src.split('META=',1)[1].split('\n}\n',1)[0]+'\n}')
+    SR.append(('ממשק','הודעה מעל תוכן הקבע','תוכן הקבע מוצג בעברית בלבד.',(_META['en']['kevaHebrew'],_META['ru']['kevaHebrew'],_META['fr']['kevaHebrew'])))
     SR.append(('בקשה – תרגום מקוצר','הודעה בכרטיס','תורגמו רק הכותרת והתקציר. הפרטים המלאים בהמשך בעברית. מש"קית הת"ש תעזור לך בבקשה.',(short_tr.NOTE['en'],short_tr.NOTE['ru'],short_tr.NOTE['fr'])))
-    for title,ns,fill in ((name+' – חובה',[n for n in range(1,913) if n not in KEVA],None),('קבע – לא חובה',KEVA,PatternFill('solid',fgColor='F3F3F3'))):
+    for title,ns,fill in ((name,[n for n in range(1,913) if n not in KEVA],None),):
         s=wb.create_sheet(title); s.sheet_view.rightToLeft=True; s.append(HDR)
         for c in s[1]: c.font=Font(bold=True); c.fill=HEAD
         for n in ns:
@@ -83,4 +86,4 @@ for code,name,heb,gi in LANGS:
         for c in row: c.alignment=Alignment(wrap_text=True,vertical='top')
         row[1].alignment=Alignment(wrap_text=True,vertical='top',horizontal='left')
     wb.active=1
-    out=f'/home/claude/i18n/review/v2/tash-review-{code.upper()}.xlsx'; wb.save(out); print(out,912-len(KEVA),'+',len(KEVA),'rows,',len(glossary.TERMS),'terms')
+    out=f'/home/claude/i18n/review/v2/tash-review-{code.upper()}.xlsx'; wb.save(out); print(out,912-len(KEVA)+74,'rows,',len(glossary.TERMS),'terms')
