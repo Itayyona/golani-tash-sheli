@@ -103,7 +103,7 @@ UI = {
 'היתר עבודה פרטי': ('Private work permit', "Этер Авода Пратит (разрешение на работу вне армии)", 'Autorisation de travail privé'),
 'היתר עבודה': ('Work permit', "Этер Авода (разрешение на работу)", 'Autorisation de travail'),
 'תשלומי משפחה': ('Family payments (Tashmash)', "Ташмаш (семейные выплаты)", 'Allocations familiales (Tashmash)'),
-'חייל/ת בודד/ה וזכאי סיוע': ('Lone soldiers and Zakai Siyua', 'Солдаты-одиночки и заккай сиюа', 'Soldats isolés et Zakai Siyua'),
+'חייל/ת בודד/ה וזכאי סיוע': ('Lone soldiers and Zakai Siyua (entitled to assistance)', 'Хаяль Бодед (солдат-одиночка) и Закай Сиюа (право на помощь)', "Soldats isolés et Zakai Siyua (ayants droit à l'aide)"),
 'חייל/ת בודד/ה': ('Lone soldier', "Хаяль Бодед", 'Soldat(e) isolé(e)'),
 'חייל/ת נשוי/ה והורות': ('Married soldiers and parenthood', "Военнослужащие в браке и родительство", 'Soldats mariés et parentalité'),
 'הלנה ודיור': ('Housing and lodging', "Халана и жильё", 'Hébergement et logement'),
@@ -134,7 +134,7 @@ UI = {
 'דיור והלנות': ('Housing and lodging', "Жильё и Халанот", 'Logement et hébergement'),
 'נסיעות ורכב': ('Travel and car', 'Поездки и автомобиль', 'Déplacements et véhicule'),
 'החזרים ופיצויים': ('Refunds and compensation', 'Возмещения и компенсации', 'Remboursements et indemnités'),
-'קיצור שירות': ('Shortened service', 'Сокращение службы', 'Réduction du service'),
+'קיצור שירות': ('Shortened service', 'Сокращение службы', 'Raccourcissement du service'),
 'שירותים למשפחה': ('Services for the family', 'Услуги для семьи', 'Services pour la famille'),
 # --- כרטיס בקשה ---
 'הסבר על הבקשה': ('About this request', 'О заявке', 'À propos de la demande'),
@@ -530,7 +530,7 @@ UI.update({
 })
 UI['ועוד']=('and more','и не только','et plus')
 UI.update({
-'חייל/ת בודד/ה וזכאי סיוע': ('Lone soldier and Zakai Siyua', "Хаяль Бодед и Закай Сиюа", 'Soldat isolé et Zakai Siyua'),
+'חייל/ת בודד/ה וזכאי סיוע': ('Lone soldier and Zakai Siyua (entitled to assistance)', "Хаяль Бодед (солдат-одиночка) и Закай Сиюа (право на помощь)", "Soldat isolé et Zakai Siyua (ayant droit à l'aide)"),
 'בודד/ה שנכנס/ת לקבע': ('Lone soldier entering career service', "Хаяль Бодед, поступающий на службу Кева", 'Soldat isolé entrant dans le service de carrière'),
 })
 PATTERNS.append((r'^ממלא/ת: (.+)$', ('Filled in by: {1}', 'Заполняет: {1}', 'Rempli par : {1}')))

@@ -198,7 +198,7 @@ S['s-married'] = {
 S['s-kindergarten'] = {
  'title': ('Kindergarten refund – soldier parent',
            'Возмещение расходов на детский сад – военнослужащий-родитель',
-           "Remboursement des frais de garde – soldat(e) parent"),
+           "Remboursement des frais de maternelle et de garde – soldat(e) parent"),
  'summary': ('A monthly refund of up to ₪580 per child, for pre-compulsory kindergarten, daycare, after-school care or a nanny.',
              'Ежемесячное возмещение до 580 ₪ на каждого ребёнка – за детский сад (до обязательного), ясли, продлёнку или няню.',
              "Un remboursement mensuel jusqu'à 580 ₪ par enfant, pour la maternelle (avant la maternelle obligatoire), la crèche, la garderie périscolaire ou une nounou."),

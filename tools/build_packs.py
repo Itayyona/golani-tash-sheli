@@ -19,6 +19,11 @@ def typo(L,x):
     if isinstance(x,dict): return {k:typo(L,v) for k,v in x.items()}
     if isinstance(x,list): return [typo(L,v) for v in x]
     if not isinstance(x,str): return x
+    if L=='en':
+        x=re.sub(r'(\d[\d,.]*) ₪', r'₪\1', x)   # באנגלית הסמל לפני המספר: ₪150
+    if L in('en','fr'):
+        x=re.sub(r"(?<=[A-Za-z\u00c0-\u00ff])'(?=[A-Za-z\u00c0-\u00ff])", '\u2019', x)
+        if L=='en': x=re.sub(r"(?<=s)'(?=[\s,.;:)\]])", '\u2019', x)
     x=re.sub(r'(\d|\}) ₪', r'\1'+NB+'₪', x)
     if L=='ru':
         x=re.sub(r'(\d),(\d{3})(?!\d)', r'\1'+NB+r'\2', x)

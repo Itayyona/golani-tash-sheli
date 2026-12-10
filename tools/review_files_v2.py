@@ -1,5 +1,8 @@
 """קובץ בדיקה נפרד לכל שפה: עברית מול תרגום, סטטוס, הצעה והערות + לשונית מונחים."""
 import json,re,sys
+import re as _re
+_bp=open('/home/claude/tash-app/i18n/build_packs.py',encoding='utf-8').read()
+exec("NB,NNB='\u00a0','\u202f'\n"+"def typo"+_bp.split('def typo',1)[1].split('\n# ----',1)[0])   # אותה טיפוגרפיה כמו באפליקציה
 sys.path.insert(0,'/home/claude/tash-app/i18n')
 src=open('/home/claude/tash-app/i18n/review_sheet.py',encoding='utf-8').read()
 exec(src.split('wb=Workbook()')[0])          # rows, R, d, where() – כמו בקובץ המקורי
@@ -55,7 +58,7 @@ for code,name,heb,gi in LANGS:
      'מונחים: המונח העברי בתעתיק + הסבר בסוגריים בפעם הראשונה. הרשימה בלשונית "מונחים" – כדאי לעבור עליה קודם.',
      '"{1}", "{2}", "{t}", "{d}", "{e}", "{n}" הם ערכים שמתחלפים (מספר, תאריך, שם בקשה) – לא לתרגם ולא למחוק אותם.',
      '** מסמן טקסט מודגש באפליקציה.',
-     'אפשר לראות את התרגום באפליקציה עצמה: https://6b1ab8d2bc46eac5d3be2ff3--golani-tash-sheli.netlify.app/?lang='+code,
+     'אפשר לראות את התרגום באפליקציה עצמה: https://6b1abde1f5b18036ab03c47c--golani-tash-sheli.netlify.app/?lang='+code,
      'אין לפרסם את התרגום לציבור לפני אישור צוות מרכז הפרט. בסיום – מחזירים את הקובץ לדנה.']
     for i,t in enumerate(info,1): ws.cell(i,1,t).alignment=Alignment(wrap_text=True,vertical='top')
     ws['A1'].font=Font(bold=True,size=14); ws.column_dimensions['A'].width=110
@@ -64,9 +67,9 @@ for code,name,heb,gi in LANGS:
         s=wb.create_sheet(title); s.sheet_view.rightToLeft=True; s.append(HDR)
         for c in s[1]: c.font=Font(bold=True); c.fill=HEAD
         for n in ns:
-            a,w,he,v=rows[n-1]; s.append([n,a,w,he,v[gi-1],'ממתין','',''])
+            a,w,he,v=rows[n-1]; s.append([n,a,w,he,typo(code,v[gi-1]),'ממתין','',''])
         if fill is None:
-            for k,(a,w,he,v) in enumerate(SR,913): s.append([k,a,w,he,v[gi-1],'ממתין','',''])
+            for k,(a,w,he,v) in enumerate(SR,913): s.append([k,a,w,he,typo(code,v[gi-1]),'ממתין','',''])
             ns=list(ns)+list(range(913,913+len(SR)))
         for i,wd in enumerate(W): s.column_dimensions['ABCDEFGH'[i]].width=wd
         for row in s.iter_rows(min_row=2):
