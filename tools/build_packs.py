@@ -1,7 +1,7 @@
 """בונה את חבילות השפה: i18n/en.json, ru.json, fr.json מתוך המילון, הבלוקים, התבניות ותרגומי התוכן."""
 import json,os,re,sys
 sys.path.insert(0,os.path.dirname(__file__))
-import ui_tr, lone_tr
+import ui_tr, lone_tr, short_tr
 out=sys.argv[1]
 norm=lambda s:re.sub(r'\s+',' ',s).strip()
 META={
@@ -67,11 +67,15 @@ for i,L in enumerate(('en','ru','fr')):
     req={}
     for path,v in lone_tr.T.items():
         rid,p=path.split('/',1); req.setdefault(rid,{})[p]=v[i]
+    # תרגום מקוצר: כותרת ותקציר בלבד (שאר הכרטיס בעברית)
+    for rid,f in short_tr.S.items():
+        assert rid not in req, rid
+        req[rid]={'title':f['title'][i],'summary':f['summary'][i],'_short':1}
     kw={rid:[w.strip() for w in v[i].split(',') if w.strip()] for rid,v in lone_tr.KW.items()}
     if L=='ru': kw=ru_search_kw(kw)
     intros={k:v[i] for k,v in lone_tr.INTROS.items()}
     faq={k:{'q':v[i][0],'a':v[i][1]} for k,v in lone_tr.FAQ.items()}
-    pack={'lang':L,'meta':META[L],
+    pack={'lang':L,'meta':dict(META[L],shortNote=short_tr.NOTE[L]),
       'ui':{norm(k):v[i] for k,v in ui_tr.UI.items()},
       'blocks':{norm(k):v[i] for k,v in ui_tr.BLOCKS.items()},
       'patterns':[[p,v[i]] for p,v in ui_tr.PATTERNS],

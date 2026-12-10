@@ -31,12 +31,15 @@ def is_keva(n):
     if p[0] in ('INTRO','INTROS'): return True
     return n in KEVA_UI
 KEVA=[n for n in range(1,913) if is_keva(n)]
+_d=json.load(open('/home/claude/golani-tash-sheli/data.json',encoding='utf-8'))
+hetitle={r['id']:r['title'] for r in _d['requests']}; hesum={r['id']:r['summary'] for r in _d['requests']}
 W=[6,16,34,55,55,14,40,30]
 HEAD=PatternFill('solid',fgColor='EFE6D8')
 for code,name,heb,gi in LANGS:
     wb=Workbook(); ws=wb.active; ws.title='הסבר'; ws.sheet_view.rightToLeft=True
     info=[f'בדיקת תרגום ל{heb} – "הת"ש שלי", שלב 1 (טיוטה)','',
-     f'הקובץ מחולק לפי עדיפות. לשונית "{name} – חובה" ({912-len(KEVA)} שורות): מה שהכי חשוב לחיילים בחובה, ובעיקר לחיילים בודדים ועולים – הבקשות, השאלות הנפוצות והממשק של האפליקציה. מתחילים כאן.',
+     f'הקובץ מחולק לפי עדיפות. לשונית "{name} – חובה" ({912-len(KEVA)+73} שורות): מה שהכי חשוב לחיילים בחובה – הבקשות של חיילים בודדים וזכאי סיוע (תרגום מלא), השאלות הנפוצות והממשק של האפליקציה. מתחילים כאן.',
+     'בסוף לשונית החובה (שורות 913–985): תרגום מקוצר של שאר 36 בקשות החובה – רק כותרת ותקציר. באפליקציה מוצגים רק הם בשפה, ושאר הכרטיס בעברית עם הודעה מתאימה.',
      f'לשונית "קבע – לא חובה" ({len(KEVA)} שורות): תוכן שמיועד למשרתי קבע. רוב משרתי הקבע מבינים עברית, ולכן הבדיקה כאן לא חובה – רק אם יש זמן.',
      f'בכל שורה: הטקסט בעברית (המקור והגרסה המחייבת) והתרגום ל{heb}. המספור (#) זהה לקובץ המלא, ולכן יש קפיצות במספרים.',
      'מה עושים: קוראים את התרגום, ובעמודה "סטטוס" בוחרים: מאושר / לתיקון / לא בטוח/ה.',
@@ -49,11 +52,20 @@ for code,name,heb,gi in LANGS:
      'אין לפרסם את התרגום לציבור לפני אישור צוות מרכז הפרט. בסיום – מחזירים את הקובץ לדנה.']
     for i,t in enumerate(info,1): ws.cell(i,1,t).alignment=Alignment(wrap_text=True,vertical='top')
     ws['A1'].font=Font(bold=True,size=14); ws.column_dimensions['A'].width=110
+    import short_tr
+    SR=[]
+    for rid,f in short_tr.S.items():
+        SR.append(('בקשה – תרגום מקוצר',rid+' / כותרת',hetitle[rid],f['title']))
+        SR.append(('בקשה – תרגום מקוצר',rid+' / תקציר',hesum[rid],f['summary']))
+    SR.append(('בקשה – תרגום מקוצר','הודעה בכרטיס','תורגמו רק הכותרת והתקציר. הפרטים המלאים בהמשך בעברית. מש"קית הת"ש תעזור לך בבקשה.',(short_tr.NOTE['en'],short_tr.NOTE['ru'],short_tr.NOTE['fr'])))
     for title,ns,fill in ((name+' – חובה',[n for n in range(1,913) if n not in KEVA],None),('קבע – לא חובה',KEVA,PatternFill('solid',fgColor='F3F3F3'))):
         s=wb.create_sheet(title); s.sheet_view.rightToLeft=True; s.append(HDR)
         for c in s[1]: c.font=Font(bold=True); c.fill=HEAD
         for n in ns:
             a,w,he,v=rows[n-1]; s.append([n,a,w,he,v[gi-1],'ממתין','',''])
+        if fill is None:
+            for k,(a,w,he,v) in enumerate(SR,913): s.append([k,a,w,he,v[gi-1],'ממתין','',''])
+            ns=list(ns)+list(range(913,913+len(SR)))
         for i,wd in enumerate(W): s.column_dimensions['ABCDEFGH'[i]].width=wd
         for row in s.iter_rows(min_row=2):
             for c in row:
