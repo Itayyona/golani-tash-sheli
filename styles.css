@@ -1522,3 +1522,6 @@ article[data-short] [data-i18n-ok]{direction:ltr;text-align:left}
   html.i18n.theme-olive:not(.hc) body.in-app .seg button{padding:0 .5rem !important;font-size:.8rem !important}
   html.i18n.theme-olive:not(.hc) body.in-app header .lang-btn{padding:0 5px !important;gap:2px;font-size:.8rem}
 }
+
+/* מסך הפתיחה: כפתור השפה צמוד לכפתור הנגישות */
+body.at-start header .top .lang-btn{position:absolute;top:2px;inset-inline-end:calc(var(--a11yw,76px) + .5rem);margin:0}

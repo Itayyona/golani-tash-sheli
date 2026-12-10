@@ -218,6 +218,10 @@
       b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>'+(L==='he'?'שפה':L.toUpperCase())+'</span>';
       b.addEventListener('click', function(){ openPicker(b); });
       top.appendChild(b);
+      /* במסך הפתיחה: כפתור השפה צמוד לכפתור הנגישות (באותו צד) */
+      var place = function(){ var a = document.getElementById('a11yToggle'); if(a && a.offsetWidth) top.style.setProperty('--a11yw', a.offsetWidth + 'px'); };
+      place(); window.addEventListener('resize', place);
+      try{ var a0 = document.getElementById('a11yToggle'); if(a0 && window.ResizeObserver) new ResizeObserver(place).observe(a0); if(document.fonts && document.fonts.ready) document.fonts.ready.then(place); }catch(e){}
     }
     if(L !== 'he' && PACK && PACK.meta && !document.getElementById('i18nNote')){
       var main = document.getElementById('main');
