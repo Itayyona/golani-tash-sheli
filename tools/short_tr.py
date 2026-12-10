@@ -156,9 +156,9 @@ S['s-housing-alach'] = {
              "Un appartement meublé et équipé, avec un approvisionnement régulier en nourriture et en produits d'entretien. Destiné aux soldat(e)s isolé(e)s, aux Zakai Siyua, aux ayants droit à l'hébergement pour raisons personnelles et aux évacué(e)s. Il existe aussi des appartements pour combattants (chambre individuelle) et pour soldats haredim."),
 }
 S['s-housing-kibbutz'] = {
- 'title': ('Kibbutz adoption',
-           '«Усыновление» в кибуце',
-           'Adoption en kibboutz'),
+ 'title': ('Kibbutz hosting arrangements',
+           'Программа проживания и поддержки в кибуце',
+           'Accueil en kibboutz'),
  'summary': ('A single room on a kibbutz, including food, laundry and support from an adoptive family (if you want).',
              'Комната на одного в кибуце – с питанием, стиркой и поддержкой принимающей семьи (по желанию).',
              'Une chambre individuelle dans un kibboutz, avec repas, lessive et accompagnement par une famille d’accueil (si vous le souhaitez).'),
