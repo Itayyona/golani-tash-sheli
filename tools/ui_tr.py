@@ -103,7 +103,7 @@ UI = {
 'היתר עבודה פרטי': ('Private work permit', "Этер Авода Пратит (разрешение на работу вне армии)", 'Autorisation de travail privé'),
 'היתר עבודה': ('Work permit', "Этер Авода (разрешение на работу)", 'Autorisation de travail'),
 'תשלומי משפחה': ('Family payments (Tashmash)', "Ташмаш (семейные выплаты)", 'Allocations familiales (Tashmash)'),
-'חייל/ת בודד/ה וזכאי סיוע': ('Lone soldiers and Zakai Siyua (entitled to assistance)', 'Хаяль Бодед (солдат-одиночка) и Закай Сиюа (право на помощь)', "Soldats isolés et Zakai Siyua (ayants droit à l'aide)"),
+'חייל/ת בודד/ה וזכאי סיוע': ('Hayal Boded (lone soldiers) and Zakai Siyua (entitled to assistance)', 'Хаяль Бодед (одинокий военнослужащий) и Закай Сиюа (право на помощь)', "Hayal Boded (soldat(e)s isolé(e)s) et Zakai Siyua (ayants droit à l'aide)"),
 'חייל/ת בודד/ה': ('Lone soldier', "Хаяль Бодед", 'Soldat(e) isolé(e)'),
 'חייל/ת נשוי/ה והורות': ('Married soldiers and parenthood', "Военнослужащие в браке и родительство", 'Soldats mariés et parentalité'),
 'הלנה ודיור': ('Housing and lodging', "Халана и жильё", 'Hébergement et logement'),
@@ -530,7 +530,7 @@ UI.update({
 })
 UI['ועוד']=('and more','и не только','et plus')
 UI.update({
-'חייל/ת בודד/ה וזכאי סיוע': ('Lone soldier and Zakai Siyua (entitled to assistance)', "Хаяль Бодед (солдат-одиночка) и Закай Сиюа (право на помощь)", "Soldat isolé et Zakai Siyua (ayant droit à l'aide)"),
+'חייל/ת בודד/ה וזכאי סיוע': ('Hayal Boded (lone soldier) and Zakai Siyua (entitled to assistance)', "Хаяль Бодед (одинокий военнослужащий) и Закай Сиюа (право на помощь)", "Hayal Boded (soldat(e) isolé(e)) et Zakai Siyua (ayant droit à l'aide)"),
 'בודד/ה שנכנס/ת לקבע': ('Lone soldier entering career service', "Хаяль Бодед, поступающий на службу Кева", 'Soldat isolé entrant dans le service de carrière'),
 })
 PATTERNS.append((r'^ממלא/ת: (.+)$', ('Filled in by: {1}', 'Заполняет: {1}', 'Rempli par : {1}')))

@@ -89,6 +89,14 @@ for i,L in enumerate(('en','ru','fr')):
         req[rid]={'title':f['title'][i],'summary':f['summary'][i],'_short':1}
     kw={rid:[w.strip() for w in v[i].split(',') if w.strip()] for rid,v in lone_tr.KW.items()}
     if L=='ru': kw=ru_search_kw(kw)
+    # ביטויי חיפוש חופשי (search_kw.py) – לפי צרכים קיימים ב-data.json
+    import json as _json, search_kw as _skw
+    _needs={n['id']:n for n in _json.load(open('/home/claude/golani-tash-sheli/data.json',encoding='utf-8'))['needs']}
+    for _nid,_ph in _skw.NEED_PHRASES.items():
+        for _rid in list(dict.fromkeys((_needs[_nid].get('sadir') or [])+(_needs[_nid].get('keva') or []))):
+            kw.setdefault(_rid,[])
+            for _w in _ph[L]:
+                if _w not in kw[_rid]: kw[_rid].append(_w)
     intros={k:v[i] for k,v in lone_tr.INTROS.items()}
     faq={k:{'q':v[i][0],'a':v[i][1]} for k,v in lone_tr.FAQ.items()}
     pack={'lang':L,'meta':dict(META[L],shortNote=short_tr.NOTE[L]),

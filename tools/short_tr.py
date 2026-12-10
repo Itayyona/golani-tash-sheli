@@ -104,7 +104,7 @@ S['s-leave-abroad'] = {
            'Хуфша Меюхедет (специальный отпуск) для поездки к родственнику первой степени за границу',
            "Congé spécial pour rendre visite à un proche au premier degré à l'étranger"),
  'summary': ('Leave for a soldier (who is not a lone soldier) whose parent, child or spouse lives abroad. The request also needs a border-crossing record (Template Gvulot) from the Population Authority, showing that the relative has lived abroad for more than half a year – the Tash staff produce it after the request is opened and the conditions are met.',
-             'Отпуск для военнослужащего (не в статусе Хаяль Бодед – солдат-одиночка), у которого один из родителей, ребёнок или супруг/супруга живёт за границей. Для заявки также нужен Темплейт Гвулот (выписка о пересечении границы из Министерства внутренних дел), подтверждающий, что родственник живёт за границей более полугода. Его оформляют сотрудники Таш после открытия заявки и при соблюдении условий.',
+             'Отпуск для военнослужащего (не в статусе Хаяль Бодед – одинокий военнослужащий), у которого один из родителей, ребёнок или супруг/супруга живёт за границей. Для заявки также нужен Темплейт Гвулот (выписка о пересечении границы из Министерства внутренних дел), подтверждающий, что родственник живёт за границей более полугода. Его оформляют сотрудники Таш после открытия заявки и при соблюдении условий.',
              "Un congé pour un(e) soldat(e) (qui n'est pas soldat(e) isolé(e)) dont un parent, un enfant ou le/la conjoint(e) vit à l'étranger. La demande nécessite aussi un relevé des passages de frontière (Template Gvoulot) du ministère de l'Intérieur, montrant que le proche vit à l'étranger depuis plus de six mois – l'équipe Tash l'établit après l'ouverture de la demande, si les conditions sont remplies."),
 }
 S['s-hatash'] = {
@@ -152,13 +152,13 @@ S['s-housing-alach'] = {
            'Дират Алах',
            'Appartement Alach'),
  'summary': ('A furnished and equipped apartment, including a regular supply of food and cleaning products. For lone soldiers, Zakai Siyua soldiers, soldiers entitled to housing for personal reasons, and evacuees. There are also combat soldiers’ apartments (single room) and apartments for Haredi soldiers.',
-             'Дират Алах (жильё, предоставляемое в рамках программы ЦАХАЛа) – меблированная и оборудованная квартира с регулярным снабжением продуктами и моющими средствами. Для Хаяль Бодед (солдат-одиночек), Закай Сиюа (военнослужащих, имеющих право на помощь), имеющих право на Халана по личным причинам и эвакуированных. Есть также квартиры для бойцов (комната на одного) и квартиры для ультраортодоксальных военнослужащих.',
+             'Дират Алах (жильё, предоставляемое в рамках программы ЦАХАЛа) – меблированная и оборудованная квартира с регулярным снабжением продуктами и моющими средствами. Для Хаяль Бодед (одиноких военнослужащих), Закай Сиюа (военнослужащих, имеющих право на помощь), имеющих право на Халана по личным причинам и эвакуированных. Есть также квартиры для бойцов (комната на одного) и квартиры для ультраортодоксальных военнослужащих.',
              "Un appartement meublé et équipé, avec un approvisionnement régulier en nourriture et en produits d'entretien. Destiné aux soldat(e)s isolé(e)s, aux Zakai Siyua, aux ayants droit à l'hébergement pour raisons personnelles et aux évacué(e)s. Il existe aussi des appartements pour combattants (chambre individuelle) et pour soldats haredim."),
 }
 S['s-housing-kibbutz'] = {
- 'title': ('Kibbutz hosting arrangements',
-           'Программа проживания и поддержки в кибуце',
-           'Accueil en kibboutz'),
+ 'title': ('Imutz BaKibbutz (kibbutz hosting and support program)',
+           'Имуц ба-кибуц (программа проживания и поддержки в кибуце)',
+           'Imutz BaKibbutz (programme d’accueil et de soutien dans un kibboutz)'),
  'summary': ('A single room on a kibbutz, including food, laundry and support from an adoptive family (if you want).',
              'Комната на одного в кибуце – с питанием, стиркой и поддержкой принимающей семьи (по желанию).',
              'Une chambre individuelle dans un kibboutz, avec repas, lessive et accompagnement par une famille d’accueil (si vous le souhaitez).'),
