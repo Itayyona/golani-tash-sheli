@@ -48,7 +48,7 @@ for code,name,heb,gi in LANGS:
      'מונחים: המונח העברי בתעתיק + הסבר בסוגריים בפעם הראשונה. הרשימה בלשונית "מונחים" – כדאי לעבור עליה קודם.',
      '"{1}", "{2}", "{t}", "{d}", "{e}", "{n}" הם ערכים שמתחלפים (מספר, תאריך, שם בקשה) – לא לתרגם ולא למחוק אותם.',
      '** מסמן טקסט מודגש באפליקציה.',
-     'אפשר לראות את התרגום באפליקציה עצמה: https://6b19c2354942624319d9c5a6--golani-tash-sheli.netlify.app/?lang='+code,
+     'אפשר לראות את התרגום באפליקציה עצמה: https://6b1ab047eac231d23c168b8c--golani-tash-sheli.netlify.app/?lang='+code,
      'אין לפרסם את התרגום לציבור לפני אישור צוות מרכז הפרט. בסיום – מחזירים את הקובץ לדנה.']
     for i,t in enumerate(info,1): ws.cell(i,1,t).alignment=Alignment(wrap_text=True,vertical='top')
     ws['A1'].font=Font(bold=True,size=14); ws.column_dimensions['A'].width=110
