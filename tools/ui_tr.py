@@ -349,7 +349,6 @@ UI = {
 'כך תמצא/י את האתר בלחיצה אחת, ישר מהדפדפן.': ("That way you'll find the site in one tap, straight from your browser.", 'Так вы найдёте сайт одним нажатием прямо из браузера.', "Ainsi, vous retrouverez le site en un clic, directement depuis votre navigateur."),
 'לחץ/י על כפתור השיתוף בספארי (ריבוע עם חץ למעלה).': ('Tap the share button in Safari (a square with an arrow pointing up).', 'Нажмите кнопку «Поделиться» в Safari (квадрат со стрелкой вверх).', 'Touchez le bouton de partage dans Safari (un carré avec une flèche vers le haut).'),
 'פתח/י את תפריט הדפדפן (⋮) למעלה.': ('Open the browser menu (⋮) at the top.', 'Откройте меню браузера (⋮) вверху.', 'Ouvrez le menu du navigateur (⋮) en haut.'),
-'לחץ/י על הכוכב ☆ כדי לשמור סימניה.': ('Tap the star ☆ to save a bookmark.', 'Нажмите на звёздочку ☆, чтобы сохранить закладку.', "Touchez l'étoile ☆ pour enregistrer un favori."),
 # --- שגיאות ---
 'כדי להשתמש באפליקציה צריך להפעיל JavaScript בדפדפן.': ('To use the app, please enable JavaScript in your browser.', 'Чтобы пользоваться приложением, включите JavaScript в браузере.', "Pour utiliser l'application, activez JavaScript dans votre navigateur."),
 'לא הצלחנו לטעון את האתר. בדקו שיש חיבור לאינטרנט ונסו שוב.': ("We couldn't load the site. Check your internet connection and try again.", 'Не удалось загрузить сайт. Проверьте подключение к интернету и попробуйте снова.', "Impossible de charger le site. Vérifiez votre connexion Internet et réessayez."),
@@ -419,9 +418,7 @@ BLOCKS = {
   "<b>✍️ Après avoir rempli et signé</b> – remettez le formulaire à la Mashakit Tash / à l'équipe Tash de l'unité."),
 'מוצג עבור: חובה': ('Shown for: <b>mandatory service</b>', "Показано для: <b>службы Хова (срочной)</b>", 'Affiché pour : <b>service obligatoire</b>'),
 'מוצג עבור: קבע': ('Shown for: <b>career service</b>', "Показано для: <b>службы Кева (кадровой)</b>", 'Affiché pour : <b>service de carrière</b>'),
-'לחץ/י Ctrl+D או על הכוכב ☆ בשורת הכתובת.': ('Press <b>Ctrl+D</b> or click the star ☆ in the address bar.', 'Нажмите <b>Ctrl+D</b> или звёздочку ☆ в адресной строке.', "Appuyez sur <b>Ctrl+D</b> ou cliquez sur l'étoile ☆ dans la barre d'adresse."),
-'בחר/י "הוספת סימניה".': ('Choose <b>"Add bookmark"</b>.', 'Выберите <b>«Добавить закладку»</b>.', 'Choisissez <b>« Ajouter un favori »</b>.'),
-'לחץ/י "שמירה".': ('Tap <b>"Save"</b>.', 'Нажмите <b>«Сохранить»</b>.', 'Touchez <b>« Enregistrer »</b>.'),
+'לחץ/י Ctrl+D או על הכוכב ☆ בשורת הכתובת.': ('Press <b style=\"display:inline\" dir=\"ltr\">Ctrl+D</b> or click the star ☆ in the address bar.', 'Нажмите <b style=\"display:inline\" dir=\"ltr\">Ctrl+D</b> или звёздочку ☆ в адресной строке.', "Appuyez sur <b style=\"display:inline\" dir=\"ltr\">Ctrl+D</b> ou cliquez sur l'étoile ☆ dans la barre d'adresse."),
 }
 
 # תבניות עם מספרים / שמות (regex → תבנית לכל שפה; {1},{2} = קבוצות)
@@ -661,3 +658,16 @@ PATTERNS.append((r'^קשור ל: (.+)$', ('Related to: {1}', 'Связано с:
 UI['את כל התנאים בודקים בעמוד הבקשה.'] = ('All the conditions are checked on the request page.', 'Все условия проверяются на странице заявки.', 'Toutes les conditions se vérifient sur la page de la demande.')
 MSG['icsDesc'] = (MSG['icsDesc'][0], 'Срок 30 дней на загрузку документов для заявки «{t}» (с момента подписания декларации об открытии заявки) заканчивается {d} (напоминание от «Мой Таш»).', MSG['icsDesc'][2])
 UI['🔒 הקישור נפתח באתר הרשמי של צה"ל ויבקש קודם הזדהות עם המשתמש האישי שלך.'] = ('🔒 The link opens on the official IDF website and will first ask you to identify with your personal account.', '🔒 Ссылка откроется на официальном сайте ЦАХАЛа и сначала попросит войти под вашей личной учётной записью.', "🔒 Le lien s'ouvre sur le site officiel de Tsahal et vous demandera d'abord de vous identifier avec votre compte personnel.")
+
+# --- הוספה למסך הבית (טלפון) ---
+UI.update({
+'הוספת האתר למסך הבית או לסימניות': ('Add the site to your home screen or bookmarks', 'Добавить сайт на главный экран или в закладки', "Ajouter le site à l’écran d’accueil ou aux favoris"),
+'להוסיף את "הת"ש שלי" למסך הבית': ('Add "My Tash" to your home screen', 'Добавить «Мой Таш» на главный экран', 'Ajouter « Mon Tash » à l’écran d’accueil'),
+'כך תפתח/י את האתר בלחיצה אחת, כמו אפליקציה.': ('That way you can open the site in one tap, like an app.', 'Так вы сможете открывать сайт одним нажатием, как приложение.', 'Ainsi, vous ouvrirez le site en un geste, comme une application.'),
+})
+BLOCKS.update({
+'גלול/י ובחר/י "הוספה למסך הבית".': ('Scroll and choose <b style=\"display:inline\">"Add to Home Screen"</b>.', 'Прокрутите список и выберите <b style=\"display:inline\">«На экран „Домой“»</b>.', 'Faites défiler et choisissez <b style=\"display:inline\">« Sur l’écran d’accueil »</b>.'),
+'לחץ/י "הוספה".': ('Tap <b style=\"display:inline\">"Add"</b>.', 'Нажмите <b style=\"display:inline\">«Добавить»</b>.', 'Touchez <b style=\"display:inline\">« Ajouter »</b>.'),
+'בחר/י "הוספה למסך הבית" (בחלק מהמכשירים: "התקנת אפליקציה").': ('Choose <b style=\"display:inline\">"Add to Home screen"</b> (on some devices: "Install app").', 'Выберите <b style=\"display:inline\">«Добавить на главный экран»</b> (на некоторых устройствах – «Установить приложение»).', 'Choisissez <b style=\"display:inline\">« Ajouter à l’écran d’accueil »</b> (sur certains appareils : « Installer l’application »).'),
+'אשר/י בלחיצה על "הוספה".': ('Confirm by tapping <b style=\"display:inline\">"Add"</b>.', 'Подтвердите, нажав <b style=\"display:inline\">«Добавить»</b>.', 'Confirmez en touchant <b style=\"display:inline\">« Ajouter »</b>.'),
+})
