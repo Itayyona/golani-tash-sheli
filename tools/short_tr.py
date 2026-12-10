@@ -143,9 +143,9 @@ S['s-halana-distance'] = {
  'title': ('Housing due to distance',
            'Халана из-за удалённости',
            'Hébergement pour raison de distance'),
- 'summary': ('An accommodation solution for a soldier assigned to a unit far from home that has no permanent sleeping arrangements: Beit HaHayal, the Ana center in Petah Tikva, or a conversion to room rent up to 35 km from the unit.',
-             'Халана (размещение) для военнослужащего, направленного в подразделение далеко от дома, где нет постоянных условий для ночлега: Бейт ха-Хаяль (Дом солдата), «Ана» в Петах-Тикве или компенсация аренды комнаты не дальше 35 км от подразделения.',
-             "Une solution d'hébergement pour un(e) soldat(e) affecté(e) à une unité éloignée de chez lui/elle et sans hébergement permanent : Beit HaHayal, le centre Ana à Petah Tikva, ou une conversion en location de chambre à 35 km au maximum de l'unité."),
+ 'summary': ('An accommodation solution for a soldier assigned to a unit far from home that has no permanent sleeping arrangements: Beit HaHayal, the ANA lodging facility in Petah Tikva, or a conversion to room rent up to 35 km from the unit.',
+             'Халана (размещение) для военнослужащего, направленного в подразделение далеко от дома, где нет постоянных условий для ночлега: Бейт ха-Хаяль (Дом солдата), место проживания «АНА» в Петах-Тикве или компенсация аренды комнаты не дальше 35 км от подразделения.',
+             "Une solution d'hébergement pour un(e) soldat(e) affecté(e) à une unité éloignée de chez lui/elle et sans hébergement permanent : Beit HaHayal, le lieu d'hébergement ANA à Petah Tikva, ou une conversion en location de chambre à 35 km au maximum de l'unité."),
 }
 S['s-housing-alach'] = {
  'title': ('Alach apartment',
