@@ -1473,7 +1473,7 @@ html.hc body.in-app .g-menu-btn{color:#fff;border-color:#fff}
 @media (prefers-reduced-motion:reduce){.g-menu,.g-menu-ov{transition:none}}
 
 /* הודעת "לשמור כסימניה" – רק במסך הבית */
-body:not([data-mode="home"]) #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
+body:not(.at-start) #installBox,body.in-app #installBox,body.gp-open #installBox,body.kt-open #installBox{display:none !important}
 
 /* עדכני לשנת 2026 */
 .g-year{margin:.8rem 0 0;font-size:.88rem;color:#6B513B;opacity:.9}
@@ -1483,42 +1483,50 @@ html.hc .g-year{color:#fff}
 /* הקראה בקול – רק כשהופעלה בתפריט הנגישות */
 html:not(.tts-on) .ttsbar{display:none !important}
 
-/* ---------- שפות (עברית / English / Français / Русский) – ראו i18n.js ---------- */
-html.i18n-wait body{visibility:hidden}
-.lang-pick{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;align-items:center}
-.lang-pick button{font:inherit;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-weight:700;font-size:.9rem;line-height:1.1;min-height:40px;padding:0 .8rem;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
-.lang-pick button[aria-pressed="true"]{background:#493C2E;color:#FAF8F3;border-color:#493C2E}
-.lang-pick button:focus-visible{outline:3px solid #38452B;outline-offset:2px}
-.lang-start{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:1rem auto .4rem;padding:0 .5rem;flex-wrap:wrap;color:#493C2E;max-width:100%}
-.lang-globe{font-size:1.2rem}
-.lang-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
-.lang-row .lang-pick{justify-content:flex-start}
-.g-menu-lang{padding:.2rem 1rem .6rem;color:#493C2E}
-.g-menu-lang .lang-pick{justify-content:flex-start}
-html.hc .lang-pick button{color:#fff;border-color:#fff;background:#000}
-html.hc .lang-pick button[aria-pressed="true"]{background:#fff;color:#000}
-html.hc .lang-start,html.hc .g-menu-lang{color:#fff}
-/* שפות משמאל לימין: חיצים שמצביעים "אחורה" מתהפכים */
-html[dir="ltr"] .back > span[aria-hidden="true"],html[dir="ltr"] .fab [data-f="back"] svg{display:inline-block;transform:scaleX(-1)}
-html.lang-en.theme-olive:not(.hc) .card-h .t::after{content:"All request details  ⌄"}
-html.lang-en.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"Close details  ⌃"}
-html.lang-fr.theme-olive:not(.hc) .card-h .t::after{content:"Tous les détails  ⌄"}
-html.lang-fr.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"Fermer les détails  ⌃"}
-html.lang-ru.theme-olive:not(.hc) .card-h .t::after{content:"Все детали заявки  ⌄"}
-html.lang-ru.theme-olive:not(.hc) .card-h[aria-expanded="true"] .t::after{content:"Скрыть детали  ⌃"}
-/* מילים ארוכות (צרפתית/רוסית) לא דוחפות את המסך הצידה */
-html[lang="fr"] body,html[lang="ru"] body,html[lang="en"] body{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
-/* שפות זרות: מילים ארוכות יותר – לאפשר שבירת שורה בכפתורים צרים */
-html.lang-en .g-wd-go, html.lang-fr .g-wd-go, html.lang-ru .g-wd-go{white-space:normal;text-align:center;flex-shrink:1;min-width:0}
-html.lang-en.theme-olive:not(.hc) #app > .g-wd-entry,html.lang-fr.theme-olive:not(.hc) #app > .g-wd-entry,html.lang-ru.theme-olive:not(.hc) #app > .g-wd-entry{grid-template-columns:48px minmax(0,1fr)}
-html.lang-en .g-wd-go,html.lang-fr .g-wd-go,html.lang-ru .g-wd-go{grid-column:1/-1;justify-self:stretch;text-align:center}
-html.lang-en.theme-olive:not(.hc) .g-wd-il,html.lang-fr.theme-olive:not(.hc) .g-wd-il,html.lang-ru.theme-olive:not(.hc) .g-wd-il{width:48px;height:40px}
-/* מסכים צרים מאוד (320–360px) עם טקסט גדול: כרטיסי קבע בטאץ' בטור אחד במקום שניים, שלא יגלשו הצידה */
-@media (max-width:360px){html.theme-olive:not(.hc) #gKT .kt-grid{grid-template-columns:minmax(0,1fr)}}
-/* מרכזי סיוע במסך צר: הכפתורים יורדים לשורה מתחת לשם השירות */
-@media (max-width:420px){
-html.theme-olive:not(.hc) #gKT .kt-center li,html.theme-olive:not(.hc) .gpage .kt-center li{grid-template-columns:minmax(0,1fr)}
-html.theme-olive:not(.hc) #gKT .kt-center .kt-act,html.theme-olive:not(.hc) .gpage .kt-center .kt-act{flex-wrap:wrap}
-html.theme-olive:not(.hc) #gKT .kt-center .kt-info,html.theme-olive:not(.hc) #gKT .kt-center .kt-go,html.theme-olive:not(.hc) .gpage .kt-center .kt-info,html.theme-olive:not(.hc) .gpage .kt-center .kt-go{flex:1}
+/* ---------- שפות ---------- */
+.lang-btn{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;order:2;margin-inline-start:auto}
+.lang-btn:focus-visible{outline:3px solid #f3c969;outline-offset:2px}
+header .top{flex-wrap:nowrap}
+.lang-pop{position:absolute;z-index:1000;background:#fff;color:#2a221c;border-radius:14px;box-shadow:0 10px 30px rgba(40,30,20,.25);padding:6px;min-width:160px}
+.lang-pop ul{list-style:none;margin:0;padding:0}
+.lang-pop button{display:block;width:100%;text-align:start;padding:12px 14px;border:0;background:none;font:inherit;font-size:1rem;border-radius:10px;cursor:pointer;color:inherit}
+.lang-pop button:hover,.lang-pop button:focus-visible{background:#f1ebe3;outline:none}
+.lang-pop button[aria-current]{font-weight:800}
+.i18n-note{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 12px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid #e6cf8f;color:#4a3a12;font-size:.86rem;line-height:1.45}
+.i18n-note button{flex:none;border:1px solid #b9993f;background:#fff;color:#4a3a12;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.he-only{margin:12px 4px 4px;font-size:.8rem;color:#6b5a49;font-style:italic}
+html.i18n body{font-family:"Assistant",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html.i18n-ru body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html.i18n [data-he]{text-align:right;font-family:"Assistant",system-ui,sans-serif}
+
+body.in-app .lang-btn{display:none}
+.lang-pop.lang-sheet{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);min-width:240px;padding:10px;box-shadow:0 0 0 100vmax rgba(30,22,16,.45),0 14px 40px rgba(0,0,0,.3)}
+.lang-pop.lang-sheet button{font-size:1.1rem;padding:14px 16px}
+.g-mi-l{display:block;font-size:.8rem;opacity:.75;font-weight:600}
+html.i18n [data-f="back"] svg,html.i18n .join svg,html.i18n .g-tile-go svg{transform:scaleX(-1)}
+
+html.i18n body:not(.at-start) header .top{flex-wrap:nowrap !important;gap:.45rem !important}
+html.i18n body.in-app .seg button{padding:0 .6rem !important;font-size:.82rem !important;white-space:nowrap}
+html.i18n body.in-app header .top h1,html.i18n body.in-app header .top .brand{white-space:nowrap;min-width:0}
+html.i18n .search svg{left:auto !important;right:1.1rem}
+html.i18n.theme-v2:not(.hc) .search input{padding-inline:1.2rem 3rem}
+
+html.i18n.theme-olive:not(.hc) #topics .topic::after{transform:rotate(135deg)}
+html.i18n-en.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"All request details  ⌄"}html.i18n-en.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Close details  ⌃"}
+html.i18n-ru.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Все детали заявки  ⌄"}html.i18n-ru.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Скрыть детали  ⌃"}
+html.i18n-fr.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Tous les détails de la demande  ⌄"}html.i18n-fr.theme-olive:not(.hc) article:is(:not([data-he]),[data-short]) .card-h[aria-expanded="true"] .t::after{content:"Fermer les détails  ⌃"}
+article[data-short] [data-i18n-ok]{direction:ltr;text-align:left}
+
+/* מסכים צרים מאוד (320px) בשפות הזרות: מונע גלישה אופקית של הכותרת */
+@media (max-width:340px){
+  html.i18n.theme-olive:not(.hc) body.in-app .seg button{padding:0 .5rem !important;font-size:.8rem !important}
+  html.i18n.theme-olive:not(.hc) body.in-app header .lang-btn{padding:0 5px !important;gap:2px;font-size:.8rem}
 }
-html[lang="fr"] :is(button,.fab,.kt-go,.kt-info),html[lang="ru"] :is(button,.fab,.kt-go,.kt-info),html[lang="en"] :is(button,.fab,.kt-go,.kt-info){-webkit-hyphens:manual;hyphens:manual}
+
+/* מסך הפתיחה: כפתור השפה צמוד לכפתור הנגישות */
+body.at-start header .top .lang-btn{position:absolute;top:2px;inset-inline-end:calc(var(--a11yw,76px) + .5rem);margin:0}
+
+/* הודעת התקנה: הוראות לאייפון ולאנדרואיד (רק במסך הפתיחה) */
+.install .os{margin-top:.5rem}
+.install .os-h{font-size:.95rem !important;margin-top:.2rem}
+.install .os ol{margin:.2rem 0 .1rem}

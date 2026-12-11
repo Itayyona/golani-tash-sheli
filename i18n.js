@@ -1,201 +1,245 @@
-/* הת"ש שלי – שפות (עברית / English / Français / Русский)
-   עברית היא ברירת המחדל: בעברית הקובץ הזה לא נוגע בכלום.
-   בשפה אחרת: מחליפים כל טקסט בעברית שמופיע במסך בתרגום מהמילון (i18n/<lang>.js).
-   טקסט שאין לו תרגום (למשל תוכן חדש שנוסף ל-data.json) נשאר בעברית – לא נשבר כלום.
-   השפה נשמרת בטלפון בלבד (localStorage, מפתח tash-lang) ולא נשלחת לענן. */
+/* הת"ש שלי – שפות (עברית / English / Русский / Français).
+   העברית היא המקור והגרסה המחייבת. התרגום נטען מקובץ נפרד לכל שפה (i18n/<lang>.json):
+   - תוכן הבקשות מוחלף בנתונים לפני הציור (בקשה בלי תרגום נשארת בעברית ומסומנת).
+   - טקסטים של הממשק מתורגמים במילון, גם כשהם נוצרים מחדש.
+   בחירת השפה נשמרת במכשיר בלבד (tash-lang). לא נשלח שום מידע לשרת. */
 (function(){
-  var LANGS = {
-    he: { dir: 'rtl', name: 'עברית', tts: 'he-IL' },
-    en: { dir: 'ltr', name: 'English', tts: 'en-US' },
-    fr: { dir: 'ltr', name: 'Français', tts: 'fr-FR' },
-    ru: { dir: 'ltr', name: 'Русский', tts: 'ru-RU' }
-  };
-  var ORDER = ['he', 'en', 'fr', 'ru'];
-  var VER = '54d3b3f582';
-  var lang = 'he';
-  try { var s = JSON.parse(localStorage.getItem('tash-lang')); if (LANGS[s]) lang = s; } catch (e) {}
-  try { var m = /[?&]lang=(he|en|fr|ru)\b/.exec(location.search); if (m) { lang = m[1]; try { localStorage.setItem('tash-lang', JSON.stringify(lang)); } catch (e) {} } } catch (e) {}
-
+  'use strict';
+  var LANGS = ['he','en','ru','fr'];
+  var NAMES = {he:'עברית', en:'English', ru:'Русский', fr:'Français'};
+  var L = 'he';
+  try{
+    var m = location.search.match(/[?&]lang=(he|en|ru|fr)(?:&|$)/);
+    if(m){ L = m[1]; localStorage.setItem('tash-lang', L); }
+    else { var s = localStorage.getItem('tash-lang'); if(LANGS.indexOf(s) > -1) L = s; }
+  }catch(e){}
+  window.__tashLang = L;
   var root = document.documentElement;
-  var HEB = /[֐-׿]/;
-  var NUM = /\d+(?:[.,:\/]\d+)*/g;
-  var dict = null, missing = {}, cache = {};
+  if(L !== 'he'){ root.lang = L; root.dir = 'ltr'; root.classList.add('i18n', 'i18n-'+L); }
 
-  function key(s) {
-    var nums = [], i = 0;
-    var k = String(s).replace(/\s+/g, ' ').trim().replace(NUM, function (x) { nums.push(x); return '{' + (i++) + '}'; });
-    return { k: k, nums: nums };
+  var PACK = null;
+  window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
+    fetch('i18n/'+L+'.json?v=a9f70f8c20').then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
+
+  function setPath(obj, path, val){
+    var ks = path.split('/'), o = obj;
+    for(var i=0;i<ks.length-1;i++){ if(o == null) return; o = o[ks[i]]; }
+    if(o != null && ks[ks.length-1] in o) o[ks[ks.length-1]] = val;
   }
-  function lookup(s) {
-    if (!dict || !s || !HEB.test(s)) return null;
-    if (Object.prototype.hasOwnProperty.call(cache, s)) return cache[s];
-    var o = key(s), v = Object.prototype.hasOwnProperty.call(dict, o.k) ? dict[o.k] : null;
-    if (v == null) {
-      var k2 = o.k.replace(/[״“”]/g, '"').replace(/[׳‘’]/g, "'");
-      if (k2 !== o.k && Object.prototype.hasOwnProperty.call(dict, k2)) v = dict[k2];
-    }
-    if (v == null) v = compose(o.k);
-    if (v == null) { missing[o.k] = 1; cache[s] = null; return null; }
-    v = String(v).replace(/\{(\d+)\}/g, function (x, n) { return o.nums[+n] != null ? o.nums[+n] : ''; });
-    var lead = /^\s*/.exec(s)[0], trail = /\s*$/.exec(s)[0];
-    return (cache[s] = lead + v + trail);
+  function choose(l){
+    try{ localStorage.setItem('tash-lang', l); }catch(e){}
+    var q = location.search.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,'');
+    location.replace(location.pathname + q + location.hash);
   }
-  /* צירופים קבועים: "לבקשה: X", "שמירה במועדפים: X", "למימוש: X (אתר חיצוני, נדרשת הזדהות)" וכו' */
-  var PREFIXES = ['לבקשה:', 'שמירה במועדפים:', 'למימוש:', 'קשור ל:', 'הסרה מהמועדפים:', 'ממלא/ת:', 'להגשה דרך'];
-  var TAILS = [' (אתר חיצוני, נדרשת הזדהות)', ' (אתר חיצוני)'];
-  var HEB = /[\u0590-\u05FF]/;
-  function dget(k) { return Object.prototype.hasOwnProperty.call(dict, k) ? dict[k] : null; }
-  function part(k) { if (!HEB.test(k)) return k; var v = dget(k); return v != null ? v : compose(k, 1); }
-  function compose(k, depth) {
-    if ((depth || 0) > 3) return null;
-    if (k.indexOf(' · ') > 0) {
-      var ps = k.split(' · '), out = [];
-      for (var j = 0; j < ps.length; j++) { var x = ps[j] ? part(ps[j]) : ''; if (x == null) return null; out.push(x); }
-      return out.join(' · ');
+
+  /* ---------- בורר שפה ---------- */
+  var pop = null, btnRef = null;
+  function openPicker(anchor){
+    if(pop){ closePicker(); return; }
+    btnRef = anchor || document.getElementById('gLangBtn');
+    pop = document.createElement('div');
+    pop.className = 'lang-pop'; pop.setAttribute('data-i18n-skip',''); pop.setAttribute('role','dialog'); pop.setAttribute('aria-label','Language / שפה');
+    pop.innerHTML = '<ul>' + LANGS.map(function(l){
+      return '<li><button type="button" data-lang="'+l+'" lang="'+l+'"'+(l===L?' aria-current="true"':'')+'>'+NAMES[l]+(l===L?' ✓':'')+'</button></li>';
+    }).join('') + '</ul>';
+    document.body.appendChild(pop);
+    if(btnRef && !btnRef.getClientRects().length) btnRef = null;
+    if(!btnRef){ pop.classList.add('lang-sheet'); btnRef = document.getElementById('gMenuBtn'); }
+    else { btnRef.setAttribute('aria-expanded','true');
+      var r = btnRef.getBoundingClientRect();
+      pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+      if(L === 'he') pop.style.left = Math.max(8, r.left) + 'px'; else pop.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
     }
-    for (var t = 0; t < TAILS.length; t++) {
-      var tl = TAILS[t];
-      if (k.length > tl.length && k.slice(-tl.length) === tl) {
-        var body = part(k.slice(0, -tl.length)), tv = dget(tl.trim());
-        return (body == null || tv == null) ? null : body + ' ' + tv;
-      }
+    pop.addEventListener('click', function(e){ var b = e.target.closest('[data-lang]'); if(b){ if(b.dataset.lang === L) closePicker(); else choose(b.dataset.lang); } });
+    var f = pop.querySelector('[aria-current]') || pop.querySelector('button'); if(f) f.focus();
+    setTimeout(function(){ document.addEventListener('click', outside, true); }, 0);
+  }
+  function outside(e){ if(pop && !pop.contains(e.target) && !(btnRef && btnRef.id === 'gLangBtn' && btnRef.contains(e.target))) closePicker(); }
+  function closePicker(){ if(!pop) return; pop.remove(); pop = null; document.removeEventListener('click', outside, true); if(btnRef){ if(btnRef.id === 'gLangBtn') btnRef.setAttribute('aria-expanded','false'); btnRef.focus(); } }
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && pop) closePicker(); });
+
+  window.__tashI18n = {
+    lang: L, names: NAMES, open: openPicker, set: choose, t: function(x){ return tr(x); },
+    apply: function(data){
+      if(L === 'he' || !data || !data.requests) return data;
+      var req = (PACK && PACK.req) || {}, kw = (PACK && PACK.kw) || {}, intros = (PACK && PACK.intros) || {};
+      data.requests.forEach(function(r){
+        var t = req[r.id];
+        if(t && t._short){ r._orig = JSON.parse(JSON.stringify(r)); r.title = t.title; r.summary = t.summary; r._short = L; r._shortNote = (PACK.meta && PACK.meta.shortNote) || ''; r._he = 1; }
+        else if(t){ r._orig = JSON.parse(JSON.stringify(r)); Object.keys(t).forEach(function(p){ setPath(r, p, t[p]); }); r._tr = 1; }
+        else r._he = 1;
+        if(kw[r.id]) r.kw = (Array.isArray(r.kw) ? r.kw : []).concat(kw[r.id]);
+      });
+      var fq = (PACK && PACK.faq) || {};
+      (Array.isArray(data.faq) ? data.faq : []).forEach(function(f){ var t = f && fq[f.q]; if(t){ f.q = t.q; f.a = t.a; } });
+      var ti = data.topicIntros || {};
+      Object.keys(ti).forEach(function(k){ if(intros[k]) ti[k] = intros[k]; else if(ti[k]) ti[k]._he = 1; });
+      return data;
     }
-    for (var i = 0; i < PREFIXES.length; i++) {
-      var p = PREFIXES[i];
-      if (k.indexOf(p + ' ') !== 0) continue;
-      var pre = dget(p), mid = part(k.slice(p.length + 1));
-      return (pre == null || mid == null) ? null : pre + ' ' + mid;
+  };
+
+  /* הודעות שנבנות בקוד (תזכורת, מחשבון, העתקת רשימה) – מקובץ השפה, עם העברית כגיבוי */
+  var LOC = {en:'en-US', ru:'ru-RU', fr:'fr-FR'}[L];
+  if(L !== 'he'){
+    window.__tashLoc = LOC;
+    window.__tashDate = function(d){ try{ return d.toLocaleDateString(LOC, {day:'numeric', month:'long', year:'numeric'}); }catch(e){ return d.toLocaleDateString(); } };
+    window.__tashMsg = function(k, v, he){
+      var t = (PACK && PACK.msg && PACK.msg[k]) || he;
+      return String(t).replace(/\{(\w+)\}/g, function(_, n){ return v[n] != null ? v[n] : ''; });
+    };
+    window.__tashT = function(x){ var t = tr(x); return t == null ? x : t; };
+  }
+
+  /* ---------- תרגום הממשק ---------- */
+  var HEB = /[֐-׿]/;
+  var norm = function(s){ return String(s).replace(/\s+/g,' ').trim(); };
+  var PAT = null;
+  function tv(v){
+    var u = PACK.ui || {};
+    var t = (PACK.inner && PACK.inner[v]) || u[v] || tr(v);
+    if(t != null) return t;
+    if(v.indexOf(', ') > -1){ var ok = true, r = v.split(', ').map(function(x){ var y = (PACK.inner && PACK.inner[x]) || u[x] || tr(x); if(y == null){ ok = false; return x; } return y; }); if(ok) return r.join(', '); }
+    return HEB.test(v) ? v : typo(v);
+  }
+  // a value that is already translated lost its non-breaking spaces in norm(): put them back
+  function typo(v){
+    v = v.replace(/(\d) ₪/g, '$1\u00a0₪');
+    if(L === 'fr') v = v.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ :/g, '\u00a0:').replace(/ ([?!;])/g, '\u202f$1');
+    return v;
+  }
+  function tr(text){
+    if(!PACK) return null;
+    var k = norm(text); if(!k || !HEB.test(k)) return null;
+    var u = PACK.ui || {};
+    if(u[k] != null) return u[k];
+    if(k.indexOf(' · ') > -1){
+      var more = PACK.inner && PACK.inner['ועוד'], tail = '';
+      var kk = k.replace(/ ועוד$/, function(){ tail = ' ' + (more || u['ועוד'] || '…'); return ''; });
+      return kk.split(' · ').map(function(x){ var t = u[x] != null ? u[x] : tr(x); return t == null ? x : t; }).join(' · ') + tail;
+    }
+    if(!PAT) PAT = (PACK.patterns || []).map(function(p){ return [new RegExp(p[0]), p[1]]; });
+    for(var i=0;i<PAT.length;i++){
+      var mm = k.match(PAT[i][0]);
+      if(mm) return PAT[i][1].replace(/\{(\d)\}/g, function(x, n){ var v = mm[+n] || ''; return tv(v); });
+    }
+    if(k.indexOf(' – ') > -1){
+      var parts = k.split(' – '), res = [];
+      for(var j=0;j<parts.length;j++){ var pt = u[parts[j]] != null ? u[parts[j]] : null; if(pt == null) return null; res.push(pt); }
+      return res.join(' – ');
     }
     return null;
   }
-  /* תרגום מחרוזת שלמה (לחיפוש, הקראה, העתקה). מחזיר את המקור אם אין תרגום. */
-  function T(s) {
-    if (lang === 'he' || s == null) return s;
-    s = String(s);
-    var v = lookup(s); if (v != null) return v;
-    if (s.indexOf('**') > -1) {
-      v = lookup(s.replace(/\*\*/g, '')); if (v != null) return v;
-      return s.split('**').map(function (p) { var x = lookup(p); return x != null ? x : p; }).join('**');
-    }
-    if (/\n/.test(s)) return s.split('\n').map(function (p) { var x = lookup(p); return x != null ? x : p; }).join('\n');
+  function skip(el){
+    if(!el) return true;
+    var s = el.closest('script,style,textarea,[data-he],.lang-pop,[data-i18n-skip]');
+    /* בכרטיס עם תרגום מקוצר מתרגמים רק את רכיבי הממשק הקבועים (סימון data-i18n-ok) */
+    if(s && s.hasAttribute('data-short') && el.closest('[data-i18n-ok]')) return false;
     return s;
   }
-
-  /* ---------- החלפת טקסט במסך ---------- */
-  var orig = typeof WeakMap === 'function' ? new WeakMap() : null;
-  var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
-  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, TEMPLATE: 1 };
-  function skipEl(el) {
-    for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
-      if (SKIP[e.tagName] || e.getAttribute('translate') === 'no' || (e.classList && e.classList.contains('notranslate'))) return true;
-      if (e === document.body) break;
+  function doBlocks(scope){
+    var B = PACK.blocks || {};
+    var els = scope.querySelectorAll ? scope.querySelectorAll('*') : [];
+    var list = [scope].concat(Array.prototype.slice.call(els));
+    list.forEach(function(el){
+      if(el.nodeType !== 1 || !el.children.length || skip(el)) return;
+      var direct = false; el.childNodes.forEach(function(c){ if(c.nodeType === 3 && HEB.test(c.nodeValue)) direct = true; });
+      if(!direct) return;
+      var k = norm(el.textContent); if(B[k] != null) el.innerHTML = B[k];
+    });
+  }
+  function doText(scope){
+    var w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n, todo = [];
+    while((n = w.nextNode())) if(HEB.test(n.nodeValue) && !skip(n.parentElement)) todo.push(n);
+    var FL = {'→':'←','←':'→','‹':'›','›':'‹'}, w2 = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), m2;
+    while((m2 = w2.nextNode())){
+      var v = m2.nodeValue.trim(), pe = m2.parentElement;
+      if(FL[v] && pe && pe.getAttribute('aria-hidden') === 'true' && !pe.hasAttribute('data-fl')){ pe.setAttribute('data-fl',''); m2.nodeValue = m2.nodeValue.replace(v, FL[v]); }
     }
-    return false;
+    todo.forEach(function(n){
+      var t = tr(n.nodeValue); if(t == null) return;
+      var lead = n.nodeValue.match(/^\s*/)[0], trail = n.nodeValue.match(/\s*$/)[0];
+      n.nodeValue = lead + t + trail;
+    });
+    var A = ['aria-label','placeholder','title','alt'];
+    var els = scope.querySelectorAll ? scope.querySelectorAll('[aria-label],[placeholder],[title],[alt]') : [];
+    Array.prototype.forEach.call(els, function(el){
+      if(skip(el)) return;
+      A.forEach(function(a){ var v = el.getAttribute(a); if(v && HEB.test(v)){ var t = tr(v); if(t != null) el.setAttribute(a, t); } });
+    });
   }
-  function doText(n) {
-    var d = n.data; if (!d || !HEB.test(d)) return;
-    var p = n.parentNode; if (!p || skipEl(p)) return;
-    var v = lookup(d); if (v == null || v === d) return;
-    if (orig) orig.set(n, { o: d, t: v });
-    n.data = v;
+  /* תוכן שעדיין לא תורגם (שאלות נפוצות, טיפים, מדריכים...) מוצג בעברית מימין לשמאל, עם הערה אחת לכל רשימה */
+  var HE_BLOCKS = '.g-res > h4,.g-res > p:not(.g-why),.g-cond li,details.faq,article.g-tipc,article.kt-card,article.kt-center,li.g-rq,details.g-fcat > summary,details.g-ev > summary,.kt-grp > h3';
+  function heMark(scope){
+    var els = scope.querySelectorAll ? scope.querySelectorAll(HE_BLOCKS) : [];
+    Array.prototype.forEach.call(els, function(el){
+      if(el.hasAttribute('data-he') || el.closest('[data-he]')) return;
+      if(HEB.test(el.textContent)){ el.setAttribute('lang','he'); el.setAttribute('dir','rtl'); el.setAttribute('data-he','1'); }
+    });
   }
-  function doAttrs(el) {
-    if (skipEl(el)) return;
-    for (var i = 0; i < ATTRS.length; i++) {
-      var a = ATTRS[i], val = el.getAttribute(a);
-      if (!val || !HEB.test(val)) continue;
-      var v = lookup(val); if (v == null || v === val) continue;
-      el.setAttribute(a, v);
+  function heNotes(scope){
+    var M = PACK.meta || {}, msg = (document.documentElement.getAttribute('data-track')==='keva' && M.kevaHebrew) || M.hebrewOnly; if(!msg) return;
+    var els = scope.querySelectorAll ? scope.querySelectorAll('article.card[data-he]:not([data-short]),details.faq[data-he],article.g-tipc[data-he],article.kt-card[data-he]') : [];
+    Array.prototype.forEach.call(els, function(c){
+      var par = c.parentNode; if(!par || par.querySelector(':scope > .he-only')) return;
+      var first = par.querySelector(':scope > [data-he]') || c;
+      var d = document.createElement('p'); d.className = 'he-only'; d.textContent = msg; par.insertBefore(d, first);
+    });
+  }
+  /* שורה שמתפצלת לכותרת ופירוט: בעברית אין אותיות גדולות, בשפות האחרות הפירוט מתחיל באות גדולה */
+  var UP = /^(\s*)([a-zà-ÿа-яё])/;
+  function capNode(n){ if(n && n.nodeType === 3 && UP.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(UP, function(m, a, b){ return a + b.toUpperCase(); }); }
+  function caps(scope){
+    if(!scope.querySelectorAll) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('.crit .lead'), function(l){ if(!l.closest('[data-he]')) capNode(l.nextSibling); });
+    Array.prototype.forEach.call(scope.querySelectorAll('.crit .sl'), function(e){
+      if(e.closest('[data-he]')) return;
+      var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+      while((n = w.nextNode())){ if(/\S/.test(n.nodeValue)){ capNode(n); break; } }
+    });
+    if(L === 'fr') Array.prototype.forEach.call(scope.querySelectorAll('.crit .sl-k'), function(b){
+      var t = b.lastChild; if(t && t.nodeType === 3 && /[^\u00a0]:$/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/\s*:$/, '\u00a0:');
+    });
+  }
+  function run(scope){
+    if(!PACK) return;
+    try{ doBlocks(scope); doText(scope); heMark(scope); heNotes(scope); caps(scope); if(HEB.test(document.title)){ var t = tr(document.title); if(t) document.title = t; } }catch(e){ console.warn('i18n', e); }
+  }
+  var queued = false;
+  function schedule(){ if(queued) return; queued = true; requestAnimationFrame(function(){ queued = false; run(document.body); }); }
+
+  function setupUI(){
+    var top = document.querySelector('header .top');
+    if(top && !document.getElementById('gLangBtn')){
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'gLangBtn'; b.className = 'lang-btn'; b.setAttribute('data-i18n-skip','');
+      b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-expanded','false');
+      b.setAttribute('aria-label', 'Language / שפה: ' + NAMES[L]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>'+(L==='he'?'שפה':L.toUpperCase())+'</span>';
+      b.addEventListener('click', function(){ openPicker(b); });
+      top.appendChild(b);
+      /* במסך הפתיחה: כפתור השפה צמוד לכפתור הנגישות (באותו צד) */
+      var place = function(){ var a = document.getElementById('a11yToggle'); if(a && a.offsetWidth) top.style.setProperty('--a11yw', a.offsetWidth + 'px'); };
+      place(); window.addEventListener('resize', place);
+      try{ var a0 = document.getElementById('a11yToggle'); if(a0 && window.ResizeObserver) new ResizeObserver(place).observe(a0); if(document.fonts && document.fonts.ready) document.fonts.ready.then(place); }catch(e){}
     }
-    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && HEB.test(el.value || '')) { var w = lookup(el.value); if (w != null) el.value = w; }
+    if(L !== 'he' && PACK && PACK.meta && !document.getElementById('i18nNote')){
+      var main = document.getElementById('main');
+      if(main){
+        var d = document.createElement('div'); d.id = 'i18nNote'; d.className = 'i18n-note'; d.setAttribute('role','note'); d.setAttribute('data-i18n-skip','');
+        d.innerHTML = '<span>'+PACK.meta.notice+'</span> <button type="button" lang="he">עברית</button>';
+        d.querySelector('button').addEventListener('click', function(){ choose('he'); });
+        main.insertBefore(d, main.firstChild);
+      }
+    }
   }
-  function walk(rootNode) {
-    if (!rootNode) return;
-    if (rootNode.nodeType === 3) { doText(rootNode); return; }
-    if (rootNode.nodeType !== 1 && rootNode.nodeType !== 9 && rootNode.nodeType !== 11) return;
-    if (rootNode.nodeType === 1) { if (SKIP[rootNode.tagName]) return; doAttrs(rootNode); }
-    var tw = document.createTreeWalker(rootNode, 5 /* SHOW_ELEMENT|SHOW_TEXT */, null, false), n;
-    while ((n = tw.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+  function start(){
+    setupUI();
+    if(L === 'he') return;
+    window.__tashI18nReady.then(function(){
+      setupUI(); run(document.body);
+      new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['aria-label','placeholder','title']});
+    });
   }
-  /* הטקסט המקורי (בעברית) של אלמנט – כדי שהלוגיקה באפליקציה תמשיך לעבוד גם כשהמסך מתורגם */
-  function origText(el) {
-    if (!el) return '';
-    if (lang === 'he' || !orig) return el.textContent || '';
-    if (el.nodeType === 3) { var r = orig.get(el); return r && r.t === el.data ? r.o : el.data; }
-    var out = '', tw = document.createTreeWalker(el, 4 /* SHOW_TEXT */, null, false), n;
-    while ((n = tw.nextNode())) { var x = orig.get(n); out += (x && x.t === n.data) ? x.o : n.data; }
-    return out;
-  }
-
-  window.__tashLang = lang;
-  window.__tashLangs = LANGS;
-  window.__tashT = T;
-  window.__tashOrig = origText;
-  window.__tashTTSLang = LANGS[lang].tts;
-  window.__tashI18nMissing = function () { return Object.keys(missing); };
-  window.__tashSetLang = function (l) {
-    if (!LANGS[l]) return;
-    var saved = false;
-    try { localStorage.setItem('tash-lang', JSON.stringify(l)); saved = JSON.parse(localStorage.getItem('tash-lang')) === l; } catch (e) {}
-    if (l === lang) return;
-    try {
-      var base = location.href.split('#')[0].replace(/([?&])lang=[a-z]+&?/, '$1').replace(/[?&]$/, ''), hash = location.hash || '';
-      /* אם אי אפשר לשמור בטלפון (מצב פרטי/חסום) – השפה עוברת בכתובת */
-      if (!saved) { location.replace(base + (base.indexOf('?') > -1 ? '&' : '?') + 'lang=' + l + hash); return; }
-      if (base + hash !== location.href) { location.replace(base + hash); return; }
-    } catch (e) {}
-    location.reload();
-  };
-
-  /* ---------- בורר השפה (מוצב ע"י app – ראו buildPicker) ---------- */
-  window.__tashLangPicker = function (cls) {
-    return '<div class="lang-pick notranslate ' + (cls || '') + '" role="group" aria-label="Language" translate="no" lang="">' + ORDER.map(function (l) {
-      return '<button type="button" data-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === lang) + '">' + LANGS[l].name + '</button>';
-    }).join('') + '</div>';
-  };
-  document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('[data-lang]');
-    if (!b) return;
-    e.preventDefault();
-    window.__tashSetLang(b.getAttribute('data-lang'));
-  });
-
-  function markPickers() { try { document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); }); } catch (e) {} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markPickers); else markPickers();
-
-  if (lang === 'he') return;
-
-  /* ---------- שפה אחרת ---------- */
-  root.setAttribute('lang', lang);
-  root.setAttribute('dir', LANGS[lang].dir);
-  root.classList.add('i18n-wait', 'lang-' + lang);
-  var released = false;
-  function release() { if (released) return; released = true; root.classList.remove('i18n-wait'); }
-  setTimeout(release, 3500); // בכל מקרה לא משאירים מסך ריק
-
-  function start() {
-    var titleT = lookup(document.title); if (titleT) document.title = titleT;
-    if (document.body) walk(document.body);
-    release();
-    try {
-      new MutationObserver(function (recs) {
-        for (var i = 0; i < recs.length; i++) {
-          var r = recs[i];
-          if (r.type === 'characterData') doText(r.target);
-          else if (r.type === 'attributes') { if (r.target.nodeType === 1) doAttrs(r.target); }
-          else for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
-        }
-      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-    } catch (e) {}
-  }
-  function onDict() {
-    dict = window['__tashDict_' + lang] || null;
-    if (!dict) { release(); return; }
-    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  }
-  var sc = document.createElement('script');
-  sc.src = 'i18n/' + lang + '.js?v=' + VER;
-  sc.onload = onDict;
-  sc.onerror = function () { release(); };
-  (document.head || root).appendChild(sc);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
