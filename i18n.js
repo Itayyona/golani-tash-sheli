@@ -33,7 +33,9 @@
     location.replace(location.pathname + q + location.hash);
   }
 
-  /* ---------- בורר שפה ---------- */
+  /* ---------- בורר שפה (פינה ימנית עליונה, עם דגלים) ----------
+     הדגלים הם ציורי SVG ב-styles.css (.lang-flag-xx), כי אימוג'י של דגלים לא מופיעים ב-Windows */
+  function FLAG(l){ return '<i class="lang-flag lang-flag-'+l+'" aria-hidden="true"></i>'; }
   var pop = null, btnRef = null;
   function openPicker(anchor){
     if(pop){ closePicker(); return; }
@@ -41,7 +43,7 @@
     pop = document.createElement('div');
     pop.className = 'lang-pop'; pop.setAttribute('data-i18n-skip',''); pop.setAttribute('role','dialog'); pop.setAttribute('aria-label','Language / שפה');
     pop.innerHTML = '<ul>' + LANGS.map(function(l){
-      return '<li><button type="button" data-lang="'+l+'" lang="'+l+'"'+(l===L?' aria-current="true"':'')+'>'+NAMES[l]+(l===L?' ✓':'')+'</button></li>';
+      return '<li><button type="button" data-lang="'+l+'" lang="'+l+'"'+(l===L?' aria-current="true"':'')+'>'+FLAG(l)+'<span>'+NAMES[l]+'</span>'+(l===L?'<span class="lang-ok" aria-hidden="true">✓</span>':'')+'</button></li>';
     }).join('') + '</ul>';
     document.body.appendChild(pop);
     if(btnRef && !btnRef.getClientRects().length) btnRef = null;
@@ -49,7 +51,7 @@
     else { btnRef.setAttribute('aria-expanded','true');
       var r = btnRef.getBoundingClientRect();
       pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
-      if(L === 'he') pop.style.left = Math.max(8, r.left) + 'px'; else pop.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
+      pop.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
     }
     pop.addEventListener('click', function(e){ var b = e.target.closest('[data-lang]'); if(b){ if(b.dataset.lang === L) closePicker(); else choose(b.dataset.lang); } });
     var f = pop.querySelector('[aria-current]') || pop.querySelector('button'); if(f) f.focus();
@@ -215,7 +217,7 @@
       b.type = 'button'; b.id = 'gLangBtn'; b.className = 'lang-btn'; b.setAttribute('data-i18n-skip','');
       b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-expanded','false');
       b.setAttribute('aria-label', 'Language / שפה: ' + NAMES[L]);
-      b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>'+(L==='he'?'שפה':L.toUpperCase())+'</span>';
+      b.innerHTML = FLAG(L) + '<span>' + L.toUpperCase() + '</span><svg class="lang-chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
       b.addEventListener('click', function(){ openPicker(b); });
       top.appendChild(b);
       /* במסך הפתיחה: כפתור השפה צמוד לכפתור הנגישות (באותו צד) */

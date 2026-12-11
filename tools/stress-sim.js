@@ -8,6 +8,7 @@ const BASE = process.argv[4] || 'http://localhost:8765/';
 const OUT = process.argv[5] || 'results.json';
 const CONC = +(process.env.CONC || 4);
 const STEPS = +(process.env.STEPS || 40);
+const SESSION_MAX = +(process.env.SESSION_MAX || 300000); // a session stuck this long is dropped (reported as HARNESS)
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -197,7 +198,9 @@ async function runSession(browser, seed) {
         }
         case 'lang-switch': {
           const langs = (process.env.LANGS || 'he').split(','); const l = pick(langs);
-          const clicked = await page.evaluate(l => { const b = [...document.querySelectorAll('[data-lang="' + l + '"]')].find(x => x.offsetParent); if (b) { b.click(); return 'click'; } if (window.__tashSetLang) { window.__tashSetLang(l); return 'api'; } return 'none'; }, l).catch(() => 'nav');
+          let clicked = null;
+          if (chance(0.7) && await page.locator('#gLangBtn').isVisible().catch(() => false)) clicked = await page.click('#gLangBtn', { timeout: 3000 }).then(() => page.click('.lang-pop [data-lang="' + l + '"]', { timeout: 3000 })).then(() => 'corner').catch(() => null);
+          if (!clicked) clicked = await page.evaluate(l => { const b = [...document.querySelectorAll('[data-lang="' + l + '"]')].find(x => x.offsetParent); if (b) { b.click(); return 'click'; } if (window.__tashI18n && window.__tashI18n.set) { window.__tashI18n.set(l); return 'api'; } return 'none'; }, l).catch(() => 'nav');
           await page.waitForTimeout(500); await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
           await page.waitForFunction(() => window.__tashBooted || document.querySelector('.load-err'), null, { timeout: 12000 }).catch(() => { if (!offline) log('BOOT-TIMEOUT', 'after lang switch', step); });
           const st = await page.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang })).catch(() => null);
@@ -247,7 +250,7 @@ async function runSession(browser, seed) {
   async function worker() {
     while (next < end) {
       const s = next++;
-      try { const r = await runSession(browser, s); results.push(r); process.stdout.write(r.issues.length ? 'X' : '.'); }
+      try { const r = await Promise.race([runSession(browser, s), new Promise((_, rej) => setTimeout(() => rej(new Error('session over ' + SESSION_MAX / 1000 + 's (harness)')), SESSION_MAX))]); results.push(r); process.stdout.write(r.issues.length ? 'X' : '.'); }
       catch (e) { results.push({ sc: { seed: s }, issues: [{ type: 'HARNESS', msg: e.message }] }); process.stdout.write('!'); }
     }
   }
