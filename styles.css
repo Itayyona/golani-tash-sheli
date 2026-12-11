@@ -1530,3 +1530,60 @@ body.at-start header .top .lang-btn{position:absolute;top:2px;inset-inline-end:c
 .install .os{margin-top:.5rem}
 .install .os-h{font-size:.95rem !important;margin-top:.2rem}
 .install .os ol{margin:.2rem 0 .1rem}
+
+/* ---------- בורר השפה בפינה הימנית העליונה, עם דגלים (בכל המסכים) ---------- */
+.lang-flag{display:inline-block;flex:none;width:22px;height:15px;border-radius:3px;background:#ddd center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.lang-flag-he{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Crect width='22' height='16' fill='%23fff'/%3E%3Crect y='1.6' width='22' height='2.4' fill='%230038b8'/%3E%3Crect y='12' width='22' height='2.4' fill='%230038b8'/%3E%3Cpath d='M11 4.4l3.12 5.4H7.88zM11 11.6L7.88 6.2h6.24z' fill='none' stroke='%230038b8' stroke-width='.6'/%3E%3C/svg%3E")}
+.lang-flag-en{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30 15h30v15zv15H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Crect width='60' height='30' fill='%23012169'/%3E%3Cpath d='M0 0l60 30M60 0L0 30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0 0l60 30M60 0L0 30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E")}
+.lang-flag-fr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='1' height='2' fill='%23002654'/%3E%3Crect x='1' width='1' height='2' fill='%23fff'/%3E%3Crect x='2' width='1' height='2' fill='%23CE1126'/%3E%3C/svg%3E")}
+.lang-flag-ru{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='3' height='2' fill='%23fff'/%3E%3Crect y='.667' width='3' height='.667' fill='%230039A6'/%3E%3Crect y='1.333' width='3' height='.667' fill='%23D52B1E'/%3E%3C/svg%3E")}
+header .top .lang-btn{gap:.35rem;height:40px;min-height:40px;padding:0 .65rem;border-width:1.5px;color:#493C2E;background:rgba(250,248,243,.55);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-weight:800;font-size:.85rem;line-height:1;white-space:nowrap;flex:none}
+header .top .lang-btn span{letter-spacing:.03em}
+html.hc header .top .lang-btn{color:#fff;background:#000;border-color:#fff}
+.lang-pop{background:#FAF8F3;color:#493C2E;border:1px solid rgba(73,60,46,.25);min-width:180px;max-width:calc(100vw - 16px)}
+.lang-pop button{display:flex;align-items:center;gap:.7rem;min-height:46px;padding:0 .75rem;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-weight:700}
+.lang-pop button .lang-flag{width:28px;height:19px}
+.lang-pop button[aria-current]{background:#efe6d2}
+.lang-pop .lang-ok{margin-inline-start:auto;font-weight:800}
+html.hc .lang-pop{background:#000;color:#fff;border-color:#fff}
+html.hc .lang-pop button[aria-current]{background:#333}
+/* מסך הפתיחה וניגודיות גבוהה: הכפתור בפינה הימנית; בשפות משמאל-לימין כפתור הנגישות עובר לשמאל */
+body.at-start header .top .lang-btn,html.hc header .top .lang-btn{position:absolute;top:0;left:auto;right:0;margin:0;z-index:5}
+html[dir="ltr"] header .top .hbtn{inset-inline-end:auto;inset-inline-start:0}
+/* בתוך האפליקציה: הכפתור מוצג (במקום רק בתפריט) והוא הפריט הימני ביותר בשורה העליונה */
+body.in-app .lang-btn{display:inline-flex}
+html.theme-v2:not(.hc) body:not(.at-start) header .top .lang-btn{position:relative;order:-1;margin:0}
+html.theme-v2[dir="ltr"]:not(.hc) body:not(.at-start) header .top .lang-btn{order:99}
+/* מסך צר: השורה העליונה יכולה לרדת שורה (במקום לגלוש הצידה); בשפות משמאל-לימין הכפתור נשאר למעלה מימין */
+@media (max-width:759px){
+  html.theme-v2:not(.hc) body:not(.at-start) header .top{flex-wrap:wrap !important}
+  html.theme-v2[dir="ltr"]:not(.hc) body:not(.at-start) header .top .lang-btn{order:1}
+  html.theme-v2[dir="ltr"]:not(.hc) body:not(.at-start) header .top::after{content:"";flex-basis:100%;height:0;order:1}
+  html.theme-v2[dir="ltr"]:not(.hc) body:not(.at-start) header .top .bar-name{flex:1 1 0;min-width:0;white-space:normal}
+}
+@media (max-width:399px){header .top .lang-btn{padding:0 .5rem !important;gap:.3rem !important}header .top .lang-btn .lang-chev{display:none}}
+@media print{.lang-btn{display:none}}
+/* אריחי הנושאים: מילים ארוכות לא דוחפות את המסך הצידה */
+html.theme-olive:not(.hc) #topics{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+#topics .topic{min-width:0}
+#topics .topic .tn,#topics .topic .ts{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+html.theme-olive[dir="ltr"]:not(.hc) #topics .topic .tc{position:static !important;align-self:start;margin-top:.35rem;padding-inline-end:1.8rem !important}
+/* מסך צר מאוד עם טקסט גדול: כרטיסי קבע בטאץ' בטור אחד */
+@media (max-width:360px){html.theme-olive:not(.hc) #gKT .kt-grid{grid-template-columns:minmax(0,1fr)}}
+/* שפות זרות, מסך צר וטקסט גדול: כפתור "מה מגיע לי" והודעת השמירה לא גולשים הצידה */
+html.i18n .g-wd-go{white-space:normal;text-align:center;flex-shrink:1;min-width:0}
+html.i18n.theme-olive:not(.hc) #app > .g-wd-entry{grid-template-columns:48px minmax(0,1fr)}
+html.i18n .g-wd-go{grid-column:1/-1;justify-self:stretch;text-align:center}
+html.i18n.theme-olive:not(.hc) .g-wd-il{width:48px;height:40px}
+.install .it{min-width:0;overflow-wrap:anywhere}
+html.theme-v2:not(.hc) .feats-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feats-l .fe-t{min-width:0;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+/* מרכזי סיוע בקבע בטאץ' במסך צר: הכפתורים יורדים לשורה מתחת לשם השירות */
+@media (max-width:420px){
+html.theme-olive:not(.hc) #gKT .kt-center li,html.theme-olive:not(.hc) .gpage .kt-center li{grid-template-columns:minmax(0,1fr)}
+html.theme-olive:not(.hc) #gKT .kt-center .kt-act,html.theme-olive:not(.hc) .gpage .kt-center .kt-act{flex-wrap:wrap}
+html.theme-olive:not(.hc) #gKT .kt-center .kt-info,html.theme-olive:not(.hc) #gKT .kt-center .kt-go,html.theme-olive:not(.hc) .gpage .kt-center .kt-info,html.theme-olive:not(.hc) .gpage .kt-center .kt-go{flex:1}
+}
+#gKT .kt-info,#gKT .kt-go{min-width:0;white-space:normal;text-align:center}
+#gKT input{max-width:100%;box-sizing:border-box}
+.grp{flex-wrap:wrap;overflow-wrap:anywhere;min-width:0}
