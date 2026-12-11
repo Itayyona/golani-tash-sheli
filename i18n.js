@@ -28,9 +28,14 @@
     if(o != null && ks[ks.length-1] in o) o[ks[ks.length-1]] = val;
   }
   function choose(l){
-    try{ localStorage.setItem('tash-lang', l); }catch(e){}
+    var saved = false;
+    try{ localStorage.setItem('tash-lang', l); saved = localStorage.getItem('tash-lang') === l; }catch(e){}
     var q = location.search.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,'');
-    location.replace(location.pathname + q + location.hash);
+    /* אם אי אפשר לשמור בטלפון (מצב פרטי/חסום) – השפה עוברת בכתובת */
+    if(!saved) q += (q ? '&' : '?') + 'lang=' + l;
+    var target = location.pathname + q + location.hash;
+    /* אותה כתובת (למשל כשיש #topic) – replace לא טוען מחדש, אז טוענים מחדש במפורש */
+    if(target === location.pathname + location.search + location.hash) location.reload(); else location.replace(target);
   }
 
   /* ---------- בורר שפה (פינה ימנית עליונה, עם דגלים) ----------
