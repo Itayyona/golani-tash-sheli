@@ -1170,8 +1170,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=e1245085c3')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e1245085c3&t=' + Date.now()); }); })
+  get('data.json?v=4c955fbd36')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4c955fbd36&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1700,7 +1700,7 @@ function sanitizeData(d){
 (function(){
   var YEAR_TXT='המידע והסכומים באפליקציה עדכניים לשנת 2026.';
   function foot(){ var lu=document.getElementById('lastUpd'); if(lu && !document.getElementById('gYear')){ var p=document.createElement('p'); p.id='gYear'; p.className='g-year-foot'; p.textContent=YEAR_TXT; lu.parentNode.insertBefore(p, lu.nextSibling); } }
-  function mark(b){ if(!b || b.hidden || b.querySelector('.g-year')) return; if((b.textContent||'').indexOf('₪')<0 && !b.querySelector('img[alt*="₪"]')) return; var p=document.createElement('p'); p.className='g-year'; p.textContent='הסכומים עדכניים לשנת 2026.'; b.appendChild(p); }
+  function mark(b){ if(!b || b.hidden || b.querySelector('.g-year')) return; if((b.textContent||'').indexOf('₪')<0 && !b.querySelector('img[alt*="₪"]')) return; var rid=String(b.id||'').replace(/^b-/,''), rq=(((window.__tashData||{}).requests)||[]).filter(function(x){ return x.id===rid; })[0]; var p=document.createElement('p'); p.className='g-year'; p.textContent='הסכומים עדכניים לשנת '+((rq&&rq.amountsYear)||'2026')+'.'; b.appendChild(p); }
   function scan(){ document.querySelectorAll('.card-b:not([hidden])').forEach(mark); }
   function init(){
     foot(); scan();
