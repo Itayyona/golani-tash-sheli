@@ -515,7 +515,7 @@ window.__tashBoot = function(data){
       var R2 = r.rich;
       h += '<section class="sec rich"><div class="warnbox rich-box"><b class="k">⚠ חשוב לדעת</b>';
       (R2.blocks||[]).forEach(function(bk){
-        if(bk.title) h += '<h4 class="rich-h">'+esc(bk.title)+'</h4>';
+        if(bk.title) h += '<h4 class="rich-h">'+esc(bk.title).replace(/\n/g,'<br>')+'</h4>';
         if(bk.lead) h += '<p class="rich-lead">'+esc(bk.lead)+'</p>';
         if(bk.type==='prices'){
           h += '<div class="pr-list">'+(bk.rows||[]).map(function(row){
@@ -529,8 +529,13 @@ window.__tashBoot = function(data){
         } else if(bk.type==='lines'){
           h += '<ul class="rich-lines">'+(bk.lines||[]).map(function(ln){
             var body = esc(ln.text).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>');
-            return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+'</b> – '+body+'</li>';
+            return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+':</b> '+body+'</li>';
           }).join('')+'</ul>';
+        } else if(bk.type==='table'){
+          var cell = function(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>'); };
+          h += '<div class="rt-wrap"><table class="rich-table"><thead><tr>'+(bk.head||[]).map(function(c){ return '<th scope="col">'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+            (bk.rows||[]).map(function(row){ return '<tr>'+row.map(function(c,i){ return i===0 ? '<th scope="row">'+cell(c)+'</th>' : '<td>'+cell(c)+'</td>'; }).join('')+'</tr>'; }).join('')+
+            '</tbody></table></div>'+(bk.note?'<p class="pr-note">'+cell(bk.note)+'</p>':'');
         } else if(bk.type==='items'){
           h += '<ul class="rich-items">'+(bk.items||[]).map(function(it){
             return '<li><span class="ri-when">'+esc(it.when)+'</span><span class="ri-what">'+(it.amount?'<b class="ri-amt">'+esc(it.amount)+'</b> ':'')+esc(it.text||'')+'</span></li>';
@@ -1170,8 +1175,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=e1245085c3')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=e1245085c3&t=' + Date.now()); }); })
+  get('data.json?v=81cc5437eb')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=81cc5437eb&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1700,7 +1705,7 @@ function sanitizeData(d){
 (function(){
   var YEAR_TXT='המידע והסכומים באפליקציה עדכניים לשנת 2026.';
   function foot(){ var lu=document.getElementById('lastUpd'); if(lu && !document.getElementById('gYear')){ var p=document.createElement('p'); p.id='gYear'; p.className='g-year-foot'; p.textContent=YEAR_TXT; lu.parentNode.insertBefore(p, lu.nextSibling); } }
-  function mark(b){ if(!b || b.hidden || b.querySelector('.g-year')) return; if((b.textContent||'').indexOf('₪')<0 && !b.querySelector('img[alt*="₪"]')) return; var p=document.createElement('p'); p.className='g-year'; p.textContent='הסכומים עדכניים לשנת 2026.'; b.appendChild(p); }
+  function mark(b){ if(!b || b.hidden || b.querySelector('.g-year')) return; if((b.textContent||'').indexOf('₪')<0 && !b.querySelector('img[alt*="₪"]')) return; var rid=String(b.id||'').replace(/^b-/,''), rq=(((window.__tashData||{}).requests)||[]).filter(function(x){ return x.id===rid; })[0]; var p=document.createElement('p'); p.className='g-year'; p.textContent='הסכומים עדכניים לשנת '+((rq&&rq.amountsYear)||'2026')+'.'; b.appendChild(p); }
   function scan(){ document.querySelectorAll('.card-b:not([hidden])').forEach(mark); }
   function init(){
     foot(); scan();
