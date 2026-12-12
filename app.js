@@ -531,6 +531,11 @@ window.__tashBoot = function(data){
             var body = esc(ln.text).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>');
             return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+'</b> – '+body+'</li>';
           }).join('')+'</ul>';
+        } else if(bk.type==='table'){
+          var cell = function(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>'); };
+          h += '<div class="rt-wrap"><table class="rich-table"><thead><tr>'+(bk.head||[]).map(function(c){ return '<th scope="col">'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+            (bk.rows||[]).map(function(row){ return '<tr>'+row.map(function(c,i){ return i===0 ? '<th scope="row">'+cell(c)+'</th>' : '<td>'+cell(c)+'</td>'; }).join('')+'</tr>'; }).join('')+
+            '</tbody></table></div>'+(bk.note?'<p class="pr-note">'+cell(bk.note)+'</p>':'');
         } else if(bk.type==='items'){
           h += '<ul class="rich-items">'+(bk.items||[]).map(function(it){
             return '<li><span class="ri-when">'+esc(it.when)+'</span><span class="ri-what">'+(it.amount?'<b class="ri-amt">'+esc(it.amount)+'</b> ':'')+esc(it.text||'')+'</span></li>';
@@ -1170,8 +1175,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=0f3ba11dd2')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=0f3ba11dd2&t=' + Date.now()); }); })
+  get('data.json?v=02c4a77f96')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=02c4a77f96&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
