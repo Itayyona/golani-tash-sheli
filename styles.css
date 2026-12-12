@@ -1592,16 +1592,16 @@ html.theme-olive:not(.hc) #gKT .kt-center .kt-info,html.theme-olive:not(.hc) #gK
 .card-b .rich-box h4.rich-h{margin:1.4rem 0 .6rem;padding-top:.9rem;border-top:2px solid rgba(107,82,68,.28);font-size:1.08rem}
 .card-b .rich-box h4.rich-h:first-of-type{margin-top:.4rem;padding-top:0;border-top:0}
 html.hc .card-b .rich-box h4.rich-h{border-top-color:#000}
-/* טבלה בתוך "חשוב לדעת" */
-.rt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.rich-table{width:100%;border-collapse:separate;border-spacing:0;background:#fffdf8;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden;font-size:.9rem;line-height:1.4}
-.rich-table th,.rich-table td{padding:.45rem .5rem;text-align:start;vertical-align:top;border-bottom:1px solid rgba(0,0,0,.08)}
-.rich-table tbody tr:last-child th,.rich-table tbody tr:last-child td{border-bottom:0}
-.rich-table thead th{background:rgba(107,82,68,.12);font-size:.82rem;font-weight:800;color:var(--ink)}
-.rich-table tbody th{font-weight:800;color:var(--ink)}
-html.hc .rich-table{background:#fff;border-color:#000}
-html.hc .rich-table th,html.hc .rich-table td{border-color:#000}
-html.hc .rich-table thead th{background:#fff}
+/* טבלה בתוך "חשוב לדעת" – בסגנון טבלאות מרכז פרט גולני (מסגרת חומה, כותרות חאקי, תאים בהירים) */
+.rt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#d9c4a1;border:2px solid #8f7657;border-radius:4px;padding:6px}
+.card-b .rich-table{width:100%;border-collapse:separate;border-spacing:5px;background:transparent;border:0;border-radius:0;font-size:.9rem;line-height:1.35;margin:-5px 0}
+.card-b .rich-table th,.card-b .rich-table td{padding:.45rem .4rem;text-align:center;vertical-align:middle;border:1.5px solid #3b2c20;border-radius:0}
+.card-b .rich-table thead th{background:#a8916f;color:#2e2117;font-family:"Karantina","Assistant",system-ui,sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.01em;line-height:1.1}
+.card-b .rich-table tbody th{background:#a8916f;color:#2e2117;font-weight:800;font-size:.88rem;line-height:1.3}
+.card-b .rich-table td{background:#fffaf0;color:#2e2117;font-weight:700}
+.card-b .rich-table .rl-b{color:#2e2117;font-weight:800}
+html.hc .rt-wrap{background:#fff;border-color:#000}
+html.hc .card-b .rich-table th,html.hc .card-b .rich-table td{background:#fff;color:#000;border-color:#000}
 
 .rich-box .pr-list + ul.rich-lines,.rich-box .rt-wrap + ul.rich-lines,.rich-box .pr-note + ul.rich-lines{margin-top:.9rem}
-@media (max-width:360px){.rich-table{font-size:.82rem}.rich-table th,.rich-table td{padding:.4rem .3rem}}
+@media (max-width:360px){.rt-wrap{padding:4px}.card-b .rich-table{font-size:.8rem;border-spacing:3px;margin:-3px 0}.card-b .rich-table th,.card-b .rich-table td{padding:.35rem .25rem}.card-b .rich-table thead th{font-size:1rem}.card-b .rich-table tbody th{font-size:.8rem}}
