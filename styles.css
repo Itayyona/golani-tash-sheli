@@ -1589,7 +1589,7 @@ html.theme-olive:not(.hc) #gKT .kt-center .kt-info,html.theme-olive:not(.hc) #gK
 .grp{flex-wrap:wrap;overflow-wrap:anywhere;min-width:0}
 
 /* חשוב לדעת: הפרדה ברורה בין תתי-הכותרות */
-.card-b .rich-box h4.rich-h{margin:1.4rem 0 .6rem;padding-top:.9rem;border-top:2px solid rgba(107,82,68,.28);font-size:1.08rem}
+.card-b .rich-box h4.rich-h{margin:1.4rem 0 .6rem;padding-top:.9rem;border-top:2px solid rgba(107,82,68,.28);font-size:1.22rem;line-height:1.35}
 .card-b .rich-box h4.rich-h:first-of-type{margin-top:.4rem;padding-top:0;border-top:0}
 html.hc .card-b .rich-box h4.rich-h{border-top-color:#000}
 /* טבלה בתוך "חשוב לדעת" – בסגנון טבלאות מרכז פרט גולני (מסגרת חומה, כותרות חאקי, תאים בהירים) */
