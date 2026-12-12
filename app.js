@@ -515,7 +515,7 @@ window.__tashBoot = function(data){
       var R2 = r.rich;
       h += '<section class="sec rich"><div class="warnbox rich-box"><b class="k">⚠ חשוב לדעת</b>';
       (R2.blocks||[]).forEach(function(bk){
-        if(bk.title) h += '<h4 class="rich-h">'+esc(bk.title)+'</h4>';
+        if(bk.title) h += '<h4 class="rich-h">'+esc(bk.title).replace(/\n/g,'<br>')+'</h4>';
         if(bk.lead) h += '<p class="rich-lead">'+esc(bk.lead)+'</p>';
         if(bk.type==='prices'){
           h += '<div class="pr-list">'+(bk.rows||[]).map(function(row){
@@ -529,7 +529,7 @@ window.__tashBoot = function(data){
         } else if(bk.type==='lines'){
           h += '<ul class="rich-lines">'+(bk.lines||[]).map(function(ln){
             var body = esc(ln.text).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>');
-            return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+'</b> – '+body+'</li>';
+            return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+':</b> '+body+'</li>';
           }).join('')+'</ul>';
         } else if(bk.type==='table'){
           var cell = function(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>'); };
@@ -1175,8 +1175,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=284b0f24b0')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=284b0f24b0&t=' + Date.now()); }); })
+  get('data.json?v=81cc5437eb')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=81cc5437eb&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
