@@ -1605,3 +1605,84 @@ html.hc .card-b .rich-table th,html.hc .card-b .rich-table td{background:#fff;co
 
 .rich-box .pr-list + ul.rich-lines,.rich-box .rt-wrap + ul.rich-lines,.rich-box .pr-note + ul.rich-lines{margin-top:.9rem}
 @media (max-width:360px){.rt-wrap{padding:4px}.card-b .rich-table{font-size:.8rem;border-spacing:3px;margin:-3px 0}.card-b .rich-table th,.card-b .rich-table td{padding:.35rem .25rem}.card-b .rich-table thead th{font-size:1rem}.card-b .rich-table tbody th{font-size:.8rem}}
+
+/* ===== כרטיסי זכאות (חופשות דרך משרד המשא"ן) וימי סידורים ===== */
+html.theme-olive:not(.hc) article.card.ent .card-h .t::after{content:"לכל פרטי הזכאות  ⌄"}
+html.theme-olive:not(.hc) article.card.ent .card-h[aria-expanded="true"] .t::after{content:"סגירת הפרטים  ⌃"}
+.grp-intro{margin:-.2rem 0 .8rem;color:#5a4636;font-size:.98rem;line-height:1.55}
+.ent-h{display:flex;align-items:center;gap:.5rem}
+.ent-i{display:inline-flex;flex:none;width:30px;height:30px;border-radius:50%;background:#f1e9db;color:#6B513B;align-items:center;justify-content:center}
+.ent-i svg{width:19px;height:19px}
+.ent-s+.ent-s{border-top:1px solid #E9DFCF;padding-top:.85rem}
+.ent-give{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.4rem}
+.ent-give li{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:#f6f0e4;border:1px solid #ebe0cc;border-radius:10px;padding:.55rem .8rem;line-height:1.45}
+.eg-t{flex:1}
+.eg-v{flex:none;white-space:nowrap;color:#493C2E;font-weight:800}
+.ent-p{margin:.3rem 0 0;line-height:1.6}
+.ent-note{color:#5a4636;font-size:.95rem}
+.ent-rel{display:grid;gap:.45rem;margin-top:.35rem}
+.ent-go{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;text-align:start;background:#f6f0e4;border:1px solid #e3d6bf;border-radius:10px;padding:.6rem .8rem;font:inherit;font-weight:700;color:#493C2E;cursor:pointer;line-height:1.4}
+.ent-go:hover{background:#efe5d3}
+.ent-go:focus-visible{outline:3px solid #6B513B;outline-offset:2px}
+.ent-go .ent-i{width:26px;height:26px;background:#fff8ec}
+.ent-l{flex:1}
+.ent-more{margin:.4rem 0 .9rem}
+
+html.i18n-en.theme-olive:not(.hc) article.card.ent:is(:not([data-he]),[data-short]) .card-h .t::after{content:"All entitlement details  ⌄"}
+html.i18n-ru.theme-olive:not(.hc) article.card.ent:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Все детали права  ⌄"}
+html.i18n-fr.theme-olive:not(.hc) article.card.ent:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Tous les détails du droit  ⌄"}
+
+/* ===== חופשות מיוחדות: רשימה קומפקטית (שורה לכל חופשה, נפתחת במקום) ===== */
+article.card.crow{margin-bottom:.5rem}
+html.theme-olive:not(.hc) article.card.crow .card-h .t::after,html.i18n.theme-olive:not(.hc) article.card.crow:is(:not([data-he]),[data-short]) .card-h .t::after{content:none !important;display:none !important}
+article.card.crow .card-h{display:flex !important;align-items:center;gap:.75rem;padding:.75rem .85rem !important;min-height:58px}
+article.card.crow .card-h .route,article.card.crow .card-h .meta,article.card.crow .card-h .lede,article.card.crow .card-h .subt,article.card.crow .card-h .why{display:none !important}
+article.card.crow .card-h .t{flex:1;min-width:0;display:block}
+article.card.crow .card-h h3{margin:0 !important;font-size:1.02rem !important;line-height:1.4 !important}
+.row-i{flex:none;width:36px;height:36px;border-radius:11px;background:#f1e9db;color:#6B513B;display:flex;align-items:center;justify-content:center}
+.row-i svg{width:21px;height:21px}
+article.card.crow .card-h .chev{display:block !important;position:static !important;flex:none;width:20px !important;height:20px !important;color:#6B513B;transform:rotate(90deg);transition:transform .25s ease}
+html[dir="ltr"] article.card.crow .card-h .chev{transform:rotate(-90deg)}
+article.card.crow .card-h[aria-expanded="true"] .chev{transform:rotate(0)}
+article.card.crow .card-b:not([hidden]){animation:crowIn .28s ease-out}
+@keyframes crowIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.crow-route{margin:0 0 .75rem}
+.crow-route .route{margin-top:0 !important}
+@media (prefers-reduced-motion:reduce){article.card.crow .card-b:not([hidden]){animation:none}article.card.crow .card-h .chev{transition:none}}
+/* ===== חשוב לדעת: אריח כמו אריחי הנושאים ===== */
+.g-know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:.3rem}
+.g-know-t{position:relative;display:flex;flex-direction:column;gap:.5rem;padding:8px 8px 42px;border:1px solid #e2d5bf;border-radius:22px;background:#FAF8F3;color:#3a2a1d;text-align:start;font:inherit;cursor:pointer}
+.g-know-t:hover{background:#f7f2e8}
+.g-know-t:focus-visible{outline:3px solid #6B513B;outline-offset:2px}
+.g-know-il{display:flex;align-items:center;justify-content:center;height:112px;border-radius:16px;background-color:#f6f0e6;overflow:hidden}
+.g-know-il img{display:block;width:100%;height:100%;object-fit:contain}
+.g-know-n{font-weight:800;font-size:1.08rem;color:#493C2E;padding:0 .35rem;line-height:1.3}
+.g-know-s{font-size:.88rem;font-weight:600;color:#6B513B;padding:0 .35rem;line-height:1.4}
+.g-know-t::after{content:"";position:absolute;left:18px;bottom:18px;width:9px;height:9px;border-left:2px solid #6B513B;border-bottom:2px solid #6B513B;transform:rotate(45deg)}
+html[dir="ltr"] .g-know-t::after{left:auto;right:18px;border:0;border-right:2px solid #6B513B;border-top:2px solid #6B513B}
+/* ===== עמוד ימי סידורים ===== */
+.err-h{margin:1.3rem 0 .6rem;font-size:1.2rem;font-weight:800;color:#493C2E}
+.gp-body>.err-h:first-child{margin-top:.3rem}
+.err-pops{display:grid;gap:.6rem}
+.err-pop{background:#FAF8F3;border:1px solid #e2d5bf;border-radius:16px;padding:.8rem .9rem}
+.err-pop h4{margin:0 0 .5rem;font-size:1.03rem;font-weight:800;color:#493C2E;line-height:1.4}
+.err-pn{margin:-.3rem 0 .5rem;font-size:.9rem;color:#6B513B}
+.err-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.err-pop li{display:flex;justify-content:space-between;align-items:center;gap:.7rem;background:#f4ecde;border-radius:10px;padding:.5rem .75rem}
+.err-w{color:#5a4636;font-size:.95rem;line-height:1.4}
+.err-f{flex:none;white-space:nowrap;color:#493C2E;font-weight:800;background:#e6d6bb;border-radius:999px;padding:.12rem .75rem}
+.err-know{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.err-know li{background:#FAF8F3;border:1px solid #e2d5bf;border-radius:12px;padding:.6rem .8rem;line-height:1.55;color:#3a2a1d}
+.err-know b{color:#493C2E}
+.err-note{margin:0 !important}
+/* ===== כרטיסייה קטנה: ימי סידורים בעמודי האוכלוסיות ובחיפוש ===== */
+.err-card{display:flex;gap:.8rem;align-items:center;margin:.35rem 0 1.1rem;background:#FAF8F3;border:1px solid #e2d5bf;border-radius:16px;padding:.7rem .8rem}
+.err-il{flex:none;width:70px;height:54px;border-radius:12px;background:#f6f0e6 url(img/il-errands.webp) center/contain no-repeat}
+.err-il.sm{width:34px;height:28px;border-radius:8px}
+.err-c{flex:1;display:grid;gap:.15rem;min-width:0}
+.err-ct{font-weight:800;color:#493C2E;font-size:1.02rem}
+.err-cs{font-size:.92rem;color:#5a4636;line-height:1.45}
+.err-more{justify-self:start;background:none;border:0;padding:.15rem 0;font:inherit;font-size:.95rem;font-weight:800;color:#6B513B;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.err-more:focus-visible{outline:3px solid #6B513B;outline-offset:2px;border-radius:4px}
+html.hc .row-i,html.hc .err-card,html.hc .err-pop,html.hc .err-pop li,html.hc .err-know li,html.hc .g-know-t,html.hc .ent-give li,html.hc .ent-go{background:#000;color:#fff;border-color:#fff}
+html.hc .err-f,html.hc .err-ct,html.hc .err-cs,html.hc .err-w,html.hc .g-know-n,html.hc .g-know-s{color:#fff;background:none}
