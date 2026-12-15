@@ -142,6 +142,8 @@ window.__tashBoot = function(data){
   function runNeeds(text, forced){
     var hits = forced ? [forced] : matchNeeds(text);
     state.needErr = hits.some(function(h){ return h.errands; });
+    state.needKnow = [];
+    hits.forEach(function(h){ if(h.errands && state.needKnow.indexOf('errands')<0) state.needKnow.push('errands'); (h.know||[]).forEach(function(k){ if(state.needKnow.indexOf(k)<0) state.needKnow.push(k); }); });
     var scores = {}, why = {};
     hits.forEach(function(nd){
       var ids = state.track==='קבע' ? nd.keva : nd.sadir;
@@ -428,7 +430,11 @@ window.__tashBoot = function(data){
     stroller:'<path d="M3.5 5h2.2l1.8 9h10.3l1.7-6H7"/><path d="M13 5.5A5.5 5.5 0 0 1 19 8"/><circle cx="9" cy="18.5" r="1.8"/><circle cx="16.5" cy="18.5" r="1.8"/>',
     heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7 12.5h3l1.2-2 1.8 4 1.2-2H17"/>',
     bottle:'<path d="M10 2.8h4M10.5 2.8v2.6M13.5 2.8v2.6"/><path d="M9 7.5c0-1.2 1-2.1 3-2.1s3 .9 3 2.1V19a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M9 11h2.5M9 14.5h2.5"/>',
-    aid:'<rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M9 7V5h6v2M12 10.5v6M9 13.5h6"/>'
+    aid:'<rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M9 7V5h6v2M12 10.5v6M9 13.5h6"/>',
+    up:'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/>',
+    check:'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.6"/>',
+    route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
+    bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
   };
   function esvg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EI[k]||'')+'</svg>'; }
   window.__tashEsvg = esvg;
@@ -467,6 +473,22 @@ window.__tashBoot = function(data){
       '<button type="button" class="err-more" data-errands>למידע נוסף <span aria-hidden="true" dir="ltr">‹</span></button></span></aside>';
   }
   function errandsPtr(){ return errandsCard(''); }
+  function knowTile(id){ return ((data.know||{}).tiles||[]).filter(function(t){ return t.id===id; })[0]; }
+  function knowCard(id){
+    if(id==='errands') return errandsCard('');
+    var t = knowTile(id); if(!t) return '';
+    return '<aside class="err-card" aria-label="'+esc(t.title)+'"><span class="err-il kp-il" aria-hidden="true"><img src="'+esc(t.il)+'" alt="" width="480" height="360"></span><span class="err-c"><b class="err-ct">'+esc(t.title)+'</b><span class="err-cs">'+esc(t.sub)+'</span>'+
+      '<button type="button" class="err-more" data-know-open="'+esc(id)+'">למידע נוסף <span aria-hidden="true" dir="ltr">‹</span></button></span></aside>';
+  }
+  function kwHit(n, list){ return (list||[]).some(function(k){ k = norm(k); return k && (n.indexOf(k)>-1 || (n.length>=4 && k.indexOf(n)>-1)); }); }
+  function knowMatches(q){
+    if(state.track!=='סדיר') return [];
+    var n = norm(q).replace(/["']/g,''); if(n.length<3) return [];
+    var out = errandsMatch(q) ? ['errands'] : [];
+    var KP = data.knowPages||{};
+    Object.keys(KP).forEach(function(id){ if(kwHit(n, KP[id].kw)) out.push(id); });
+    return out;
+  }
   function errandsMatch(q){
     var E = data.errands; if(!E || state.track!=='סדיר') return false;
     var n = norm(q).replace(/["']/g,''); if(n.length<3) return false;
@@ -475,6 +497,10 @@ window.__tashBoot = function(data){
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-errands]'); if(!b) return;
     e.preventDefault(); if(window.__tashErrands) window.__tashErrands();
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-know-open]'); if(!b) return;
+    e.preventDefault(); if(window.__tashKnowOpen) window.__tashKnowOpen(b.getAttribute('data-know-open'));
   });
 
   var grouped = false, compactNow = false;
@@ -862,9 +888,10 @@ window.__tashBoot = function(data){
       grouped = false;
     }
     /* ימי סידורים הם עמוד מידע ולא בקשה – בחיפוש ובהכוונה מציגים הפניה אליו */
-    if(state.track==='סדיר' && ((mode==='search' && errandsMatch(state.q)) || (mode==='needs' && state.needErr))){
+    var KM = state.track==='סדיר' ? (mode==='search' ? knowMatches(state.q) : (mode==='needs' ? (state.needKnow||[]) : [])) : [];
+    if(KM.length){
       if(!list.length) el.innerHTML = '';
-      el.insertAdjacentHTML('afterbegin', errandsPtr());
+      el.insertAdjacentHTML('afterbegin', KM.map(knowCard).join(''));
     }
     document.getElementById('count').textContent = (mode==='home' || mode==='section' || mode==='faq' || !list.length) ? '' : (list.length===1?'בקשה אחת':list.length+' בקשות וזכויות');
     wire(el); renderUpdates();
@@ -1285,8 +1312,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=993205ad8a')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=993205ad8a&t=' + Date.now()); }); })
+  get('data.json?v=9f0f7f8455')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=9f0f7f8455&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1630,7 +1657,7 @@ function sanitizeData(d){
         knb.innerHTML='<div class="g-know">'+(KN.tiles||[]).map(function(t){
           return '<button type="button" class="g-know-t" data-know="'+esc(t.id)+'"><span class="g-know-il" aria-hidden="true"><img src="'+esc(/^img\/il-[a-z-]+\.webp$/.test(t.il||'') ? t.il : 'img/il-errands-page.webp')+'" alt="" width="480" height="360" decoding="async" onerror="this.onerror=null;this.src=\'img/il-errands-page.webp\'"></span><span class="g-know-n">'+esc(t.title)+'</span><span class="g-know-s">'+esc(t.sub)+'</span></button>';
         }).join('')+'</div>';
-        knb.addEventListener('click', function(e){ var b=e.target.closest('[data-know]'); if(b && b.dataset.know==='errands') openErr(); });
+        knb.addEventListener('click', function(e){ var b=e.target.closest('[data-know]'); if(!b) return; if(b.dataset.know==='errands') openErr(); else openInfo(b.dataset.know); });
         var erb=page('errands',ER.title,esc(ER.intro),'errands-page');
         erb.innerHTML=
           '<h3 class="err-h">'+esc(ER.whoTitle)+'</h3>'+
@@ -1645,6 +1672,50 @@ function sanitizeData(d){
         function openErr(){ if(track()!=='סדיר' && window.__tashPick) window.__tashPick('סדיר'); openPage('errands'); }
         window.__tashErrands=openErr;
         window.__tashKnow=function(){ openPage('know'); };
+        /* עמודי מידע נוספים ב"חשוב לדעת" – נבנים מ-data.knowPages (מקור תוכן אחד) */
+        var KP=D.knowPages||{}, EV=window.__tashEsvg||function(){ return ''; };
+        var CHEV='<svg class="kp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        var ARR=' <span aria-hidden="true" dir="ltr">‹</span>';
+        function reqLink(b){ return (b.req && REQ[b.req]) ? '<button type="button" class="kp-req" data-faq-open="'+esc(b.req)+'">'+esc(b.reqLabel||REQ[b.req].title)+ARR+'</button>' : ''; }
+        function ul(items,cls){ return '<ul class="'+(cls||'kp-list')+'">'+(items||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
+        function timeItem(t){ return '<div class="kp-time"><b class="kp-num">'+esc(t.num)+'</b><span class="kp-tw"><span class="kp-what">'+esc(t.what)+'</span><span class="kp-from">'+esc(t.from)+'</span></span></div>'; }
+        function pop(p){ return '<div class="kp-pop"><b class="kp-who">'+esc(p.who)+'</b><p>'+esc(p.text)+'</p>'+(p.extra?'<p class="kp-x">'+esc(p.extra)+'</p>':'')+reqLink(p)+'</div>'; }
+        function blk(b){
+          switch(b.type){
+            case 'section': return '<details class="kp-sec"'+(b.open?' open':'')+'><summary><span class="kp-st">'+esc(b.title)+'</span>'+CHEV+'</summary><div class="kp-sb">'+(b.blocks||[]).map(blk).join('')+'</div></details>';
+            case 'heading': return '<h3 class="err-h">'+esc(b.title)+'</h3>';
+            case 'subheading': return '<h4 class="kp-h4">'+esc(b.title)+'</h4>';
+            case 'text': return '<p class="kp-p">'+esc(b.text)+'</p>';
+            case 'list': return ul(b.items);
+            case 'small': return '<p class="kp-small">'+esc(b.text)+'</p>';
+            case 'tip': return '<p class="kp-tip">'+esc(b.text)+'</p>';
+            case 'note': return '<p class="route r-other kp-note">📍 <b>'+esc(b.text)+'</b></p>';
+            case 'know': return '<div class="warnbox kp-know"><b class="k"><span aria-hidden="true">⚠</span> חשוב לדעת</b><span>'+esc(b.text)+'</span></div>';
+            case 'card': return '<article class="kp-card"><h4>'+esc(b.title)+'</h4>'+
+                (b.rows||[]).map(function(r){ return '<div class="kp-row"><b class="kp-rh">'+esc(r.h)+'</b>'+(r.text?'<p>'+esc(r.text)+'</p>':'')+(r.list?ul(r.list):'')+'</div>'; }).join('')+
+                (b.pops?'<div class="kp-pops">'+b.pops.map(pop).join('')+'</div>':'')+(b.foot?'<p class="kp-small">'+esc(b.foot)+'</p>':'')+'</article>';
+            case 'pops': return '<div class="kp-pops">'+(b.items||[]).map(pop).join('')+'</div>';
+            case 'steps': return '<ol class="kp-steps">'+(b.items||[]).map(function(st,i){
+                return '<li class="kp-step"><span class="kp-n" aria-hidden="true">'+(i+1)+'</span><div class="kp-sc"><h4><span class="ent-i" aria-hidden="true">'+EV(st.icon)+'</span><span>'+esc(st.title)+'</span></h4>'+
+                  (st.paras||[]).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+(st.list?ul(st.list):'')+(st.after||[]).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div></li>';
+              }).join('')+'</ol>';
+            case 'tash': return /^https:\/\//.test(D.tashTouchUrl||'') ? '<a class="cta kp-tash" href="'+esc(D.tashTouchUrl)+'" target="_blank" rel="noopener">'+esc(b.label)+'</a><p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>' : '';
+            case 'faq': return '<div class="kp-faq">'+(b.items||[]).map(function(f){ return '<details class="kp-fq"><summary><span>'+esc(f.q)+'</span>'+CHEV+'</summary><p>'+esc(f.a)+'</p></details>'; }).join('')+'</div>';
+            case 'ptr': return '<aside class="kp-ptr"><b class="kp-pt">'+esc(b.title)+'</b><p>'+esc(b.text)+'</p><button type="button" class="err-more" data-know-open="'+esc(b.page)+'">'+esc(b.btn)+ARR+'</button></aside>';
+            case 'pagebtn': return '<button type="button" class="ent-go kp-pagebtn" data-know-open="'+esc(b.page)+'"><span class="ent-l">'+esc(b.label)+'</span><span aria-hidden="true" dir="ltr">‹</span></button>';
+            case 'big': return '<div class="kp-big"><b class="kp-num">'+esc(b.num)+'</b><span class="kp-what">'+esc(b.what)+'</span><span class="kp-from">'+esc(b.from)+'</span>'+(b.note?'<p class="kp-bnote">'+esc(b.note)+'</p>':'')+'</div>';
+            case 'more': return '<details class="more-d"><summary>'+esc(b.title)+'</summary>'+ul(b.items,'crit')+'</details>';
+            case 'times': return '<div class="kp-times">'+(b.items||[]).map(timeItem).join('')+'</div>';
+            case 'group': return '<section class="kp-group"><h4 class="kp-h4">'+esc(b.title)+'</h4><div class="kp-times">'+(b.items||[]).map(timeItem).join('')+'</div>'+(b.notes||[]).map(function(x){ return '<p class="kp-small">'+esc(x)+'</p>'; }).join('')+reqLink(b)+'</section>';
+          }
+          return '';
+        }
+        Object.keys(KP).forEach(function(id){
+          var P=KP[id]; var body=page(id, P.title, esc(P.intro||''), id);
+          body.innerHTML=(P.blocks||[]).map(blk).join('');
+        });
+        function openInfo(id){ if(!KP[id]) return; if(track()!=='סדיר' && window.__tashPick) window.__tashPick('סדיר'); openPage(id); }
+        window.__tashKnowOpen=function(id){ if(id==='errands') openErr(); else openInfo(id); };
       }
 
       /* ===================== משפחת גולני ===================== */

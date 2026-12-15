@@ -19,7 +19,7 @@
 
   var PACK = null;
   window.__tashI18nReady = (L === 'he') ? Promise.resolve() :
-    fetch('i18n/'+L+'.json?v=993205ad8a').then(function(r){ return r.ok ? r.json() : null; })
+    fetch('i18n/'+L+'.json?v=9f0f7f8455').then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ PACK = j; }).catch(function(){ PACK = null; });
 
   function setPath(obj, path, val){
@@ -78,6 +78,9 @@
         else r._he = 1;
         if(kw[r.id]) r.kw = (Array.isArray(r.kw) ? r.kw : []).concat(kw[r.id]);
       });
+      var KP = data.knowPages || {};
+      Object.keys(KP).forEach(function(id){ if(kw['know:'+id]) KP[id].kw = (KP[id].kw || []).concat(kw['know:'+id]); });
+      if(data.errands && kw['know:errands']) data.errands.kw = (data.errands.kw || []).concat(kw['know:errands']);
       var fq = (PACK && PACK.faq) || {};
       (Array.isArray(data.faq) ? data.faq : []).forEach(function(f){ var t = f && fq[f.q]; if(t){ f.q = t.q; f.a = t.a; } });
       var ti = data.topicIntros || {};

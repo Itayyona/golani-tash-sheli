@@ -1686,3 +1686,73 @@ html[dir="ltr"] .g-know-t::after{left:auto;right:18px;border:0;border-right:2px 
 .err-more:focus-visible{outline:3px solid #6B513B;outline-offset:2px;border-radius:4px}
 html.hc .row-i,html.hc .err-card,html.hc .err-pop,html.hc .err-pop li,html.hc .err-know li,html.hc .g-know-t,html.hc .ent-give li,html.hc .ent-go{background:#000;color:#fff;border-color:#fff}
 html.hc .err-f,html.hc .err-ct,html.hc .err-cs,html.hc .err-w,html.hc .g-know-n,html.hc .g-know-s{color:#fff;background:none}
+/* ===== חשוב לדעת: עמודי מידע (חגים, הגשתי בקשה, זמני טיפול) ===== */
+.g-know-t{height:100%}
+.kp-sec{background:#FAF8F3;border:1px solid #e2d5bf;border-radius:16px;margin:.7rem 0;overflow:hidden}
+.kp-sec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.85rem 1rem;cursor:pointer;font-weight:800;font-size:1.08rem;color:#493C2E}
+.kp-sec>summary::-webkit-details-marker{display:none}
+.kp-sec>summary:focus-visible,.kp-fq>summary:focus-visible{outline:3px solid #6B513B;outline-offset:-3px;border-radius:14px}
+.kp-chev{flex:none;width:20px;height:20px;color:#6B513B;transition:transform .25s ease}
+.kp-sec[open]>summary .kp-chev,.kp-fq[open]>summary .kp-chev{transform:rotate(180deg)}
+.kp-sb{padding:0 .85rem .9rem;border-top:1px solid #ece2d1}
+.kp-p{margin:.6rem 0;line-height:1.6;color:#3a2a1d}
+.kp-list{margin:.35rem 0 .6rem;padding-inline-start:1.2rem;line-height:1.6;color:#3a2a1d}
+.kp-list li{margin:.2rem 0}
+.kp-small{margin:.5rem 0;font-size:.9rem;color:#6B513B;line-height:1.5}
+.kp-h4{margin:1rem 0 .5rem;font-size:1.04rem;font-weight:800;color:#493C2E}
+.kp-tip{margin:.7rem 0;background:#f4ecde;border-radius:12px;padding:.6rem .8rem;font-weight:700;color:#493C2E;line-height:1.5}
+.kp-note{margin:.9rem 0 .4rem !important}
+.kp-card{background:#fff;border:1px solid #ebe0cc;border-radius:14px;padding:.75rem .85rem;margin:.75rem 0}
+.kp-card>h4{margin:0 0 .45rem;font-size:1.05rem;font-weight:800;color:#493C2E}
+.kp-row{padding:.45rem 0;border-top:1px dashed #ebe0cc}
+.kp-row:first-of-type{border-top:0;padding-top:.1rem}
+.kp-rh{display:block;color:#6B513B;font-size:.95rem}
+.kp-row p{margin:.2rem 0 0;line-height:1.55;color:#3a2a1d}
+.kp-row .kp-list{margin:.25rem 0 0}
+.kp-pops{display:grid;gap:.5rem;margin-top:.5rem}
+.kp-pop{background:#f6f0e4;border:1px solid #ebe0cc;border-radius:12px;padding:.6rem .75rem}
+.kp-who{display:block;color:#493C2E;font-size:1rem;margin-bottom:.15rem}
+.kp-pop p{margin:.15rem 0;line-height:1.55;color:#3a2a1d}
+.kp-pop .kp-x{font-size:.92rem;color:#6B513B}
+.kp-req{display:inline-flex;align-items:center;gap:.25rem;margin-top:.35rem;background:none;border:0;padding:.15rem 0;font:inherit;font-size:.93rem;font-weight:800;color:#6B513B;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:start}
+.kp-req:focus-visible{outline:3px solid #6B513B;outline-offset:2px;border-radius:4px}
+.kp-steps{list-style:none;margin:.4rem 0 1rem;padding:0;position:relative}
+.kp-step{position:relative;display:flex;gap:.75rem;padding-bottom:.9rem}
+.kp-step:not(:last-child)::before{content:"";position:absolute;inset-inline-start:17px;top:38px;bottom:0;width:2px;background:#d9c7a8}
+.kp-n{flex:none;width:36px;height:36px;border-radius:50%;background:#493C2E;color:#FAF8F3;display:flex;align-items:center;justify-content:center;font-weight:800;position:relative;z-index:1}
+.kp-sc{flex:1;min-width:0;background:#FAF8F3;border:1px solid #e2d5bf;border-radius:14px;padding:.65rem .8rem}
+.kp-sc h4{display:flex;align-items:center;gap:.5rem;margin:0 0 .35rem;font-size:1.03rem;font-weight:800;color:#493C2E}
+.kp-sc p{margin:.3rem 0;line-height:1.55;color:#3a2a1d}
+.kp-tash{display:block;text-align:center;margin:.9rem 0 .3rem}
+.kp-faq{display:grid;gap:.45rem}
+.kp-fq{background:#FAF8F3;border:1px solid #e2d5bf;border-radius:12px}
+.kp-fq>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .85rem;cursor:pointer;font-weight:700;color:#493C2E;line-height:1.45}
+.kp-fq>summary::-webkit-details-marker{display:none}
+.kp-fq>p{margin:0;padding:0 .85rem .8rem;line-height:1.6;color:#3a2a1d}
+.kp-ptr{display:grid;gap:.3rem;margin:1.1rem 0;background:#f4ecde;border:1px solid #e2d5bf;border-radius:16px;padding:.85rem .95rem}
+.kp-pt{color:#493C2E;font-size:1.02rem}
+.kp-ptr p{margin:0;color:#5a4636;line-height:1.5}
+.kp-pagebtn{margin:.5rem 0}
+.kp-big{display:grid;justify-items:center;text-align:center;gap:.2rem;background:#FAF8F3;border:1px solid #e2d5bf;border-radius:18px;padding:1rem .9rem;margin:.4rem 0 .8rem}
+.kp-big .kp-num{font-size:2rem;line-height:1.1}
+.kp-big .kp-what{font-weight:700;color:#493C2E}
+.kp-big .kp-from{font-size:.93rem;color:#6B513B}
+.kp-bnote{margin:.45rem 0 0;font-size:.92rem;color:#5a4636;background:#f4ecde;border-radius:10px;padding:.45rem .7rem;line-height:1.5}
+.kp-num{display:inline-block;font-weight:800;color:#493C2E;white-space:nowrap}
+.kp-times{display:grid;gap:.5rem;margin:.4rem 0 .5rem}
+.kp-time{display:flex;align-items:flex-start;gap:.8rem;background:#FAF8F3;border:1px solid #e2d5bf;border-radius:14px;padding:.65rem .8rem}
+.kp-time .kp-num{flex:none;min-width:5.2rem;text-align:center;background:#e6d6bb;border-radius:999px;padding:.2rem .6rem;font-size:1rem}
+.kp-tw{display:grid;gap:.1rem;min-width:0}
+.kp-what{font-weight:700;color:#3a2a1d;line-height:1.45}
+.kp-from{font-size:.92rem;color:#6B513B;line-height:1.45}
+.kp-know{margin:.6rem 0 .8rem;line-height:1.55}
+.kp-know .k{display:block;margin-bottom:.2rem}
+.kp-group{margin:.8rem 0 1rem}
+.kp-il{display:flex;align-items:center;justify-content:center;background-image:none !important;background-color:#f6f0e6}
+.kp-il img{width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.kp-chev{transition:none}}
+html.hc .kp-sec,html.hc .kp-card,html.hc .kp-pop,html.hc .kp-sc,html.hc .kp-fq,html.hc .kp-ptr,html.hc .kp-big,html.hc .kp-time,html.hc .kp-tip,html.hc .kp-bnote{background:#000;color:#fff;border-color:#fff}
+html.hc .kp-time .kp-num,html.hc .kp-n{background:#fff;color:#000}
+html.hc .kp-p,html.hc .kp-list,html.hc .kp-small,html.hc .kp-what,html.hc .kp-from,html.hc .kp-who,html.hc .kp-rh,html.hc .kp-h4,html.hc .kp-req{color:#fff}
+.g-know{grid-auto-rows:1fr}
+html.theme-olive:not(.hc) :is(#gp-holidays,#gp-submitted,#gp-times) .gp-head h2{padding-inline-end:84px !important}
