@@ -1285,8 +1285,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=ed92365d1e')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=ed92365d1e&t=' + Date.now()); }); })
+  get('data.json?v=f1671d9d45')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=f1671d9d45&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1543,7 +1543,7 @@ function sanitizeData(d){
       var REQ={}; D.requests.forEach(function(r){ REQ[r.id]=r; });
       function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
       function track(){ var b=document.querySelector('.seg button[aria-pressed="true"]'); return b?b.dataset.seg:'סדיר'; }
-      function ilImg(k,cls){ return '<span class="'+(cls||'g-il')+'" aria-hidden="true" style="background-image:url(img/il-'+k+(k==='errands'?'.svg':'.webp')+')"></span>'; }
+      function ilImg(k,cls){ return '<span class="'+(cls||'g-il')+'" aria-hidden="true" style="background-image:url(img/il-'+k+'.webp)"></span>'; }
       var DRAFT=(D.tips&&D.tips.status==='draft')?'<span class="g-draft">טיוטה – ממתין לאישור צוות מרכז הפרט</span>':'';
       function tipBtn(x){ return x.page==='errands' ? (D.errands?'<button type="button" class="kt-info" data-errands>למידע המלא</button>':'') : reqBtn(x.req,'למידע המלא'); }
       function reqBtn(id,label){ return REQ[id]?'<button type="button" class="kt-info" data-faq-open="'+esc(id)+'">'+(label||'למידע')+'</button>':''; }

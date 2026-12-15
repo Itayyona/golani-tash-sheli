@@ -1676,7 +1676,7 @@ html[dir="ltr"] .g-know-t::after{left:auto;right:18px;border:0;border-right:2px 
 .err-note{margin:0 !important}
 /* ===== כרטיסייה קטנה: ימי סידורים בעמודי האוכלוסיות ובחיפוש ===== */
 .err-card{display:flex;gap:.8rem;align-items:center;margin:.35rem 0 1.1rem;background:#FAF8F3;border:1px solid #e2d5bf;border-radius:16px;padding:.7rem .8rem}
-.err-il{flex:none;width:70px;height:54px;border-radius:12px;background:#f6f0e6 url(img/il-errands.svg) center/contain no-repeat}
+.err-il{flex:none;width:70px;height:54px;border-radius:12px;background:#f6f0e6 url(img/il-errands.webp) center/contain no-repeat}
 .err-il.sm{width:34px;height:28px;border-radius:8px}
 .err-c{flex:1;display:grid;gap:.15rem;min-width:0}
 .err-ct{font-weight:800;color:#493C2E;font-size:1.02rem}
