@@ -434,7 +434,13 @@ window.__tashBoot = function(data){
     up:'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/>',
     check:'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.6"/>',
     route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
-    bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
+    bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    moon:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    meal:'<path d="M3 13.5h18"/><path d="M4.5 13.5a7.5 7.5 0 0 1 15 0"/><path d="M12 6V4.5M2.5 17h19M7 20h10"/>',
+    phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
   };
   function esvg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EI[k]||'')+'</svg>'; }
   window.__tashEsvg = esvg;
@@ -1312,8 +1318,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=9f0f7f8455')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=9f0f7f8455&t=' + Date.now()); }); })
+  get('data.json?v=21677b05b4')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=21677b05b4&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1576,28 +1582,87 @@ function sanitizeData(d){
       function reqBtn(id,label){ return REQ[id]?'<button type="button" class="kt-info" data-faq-open="'+esc(id)+'">'+(label||'למידע')+'</button>':''; }
       function reqRow(id){ var r=REQ[id]; if(!r) return ''; return '<li class="g-rq"><span><b>'+esc(r.title)+'</b>'+(r.summary?'<small>'+esc(r.summary).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')+'</small>':'')+'</span>'+reqBtn(id,'למידע')+'</li>'; }
       /* ---- מנהל עמודים ---- */
-      var pages={}, openName=null;
+      var pages={}, openName=null, gpStack=[], gpEp=0, gpSeq=0, shownAt=0, scrollMem={}, viaLink=false;
+      var KNOW_SUB={errands:1,holidays:1,submitted:1,times:1};
+      var BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
       function page(name,title,lead,il){
-        var s=document.createElement('section'); s.className='gpage'; s.id='gp-'+name; s.hidden=true; s.setAttribute('aria-labelledby','gpT-'+name);
-        s.innerHTML='<div class="kt-head gp-head">'+(il?ilImg(il,'gp-il'):'')+'<nav class="crumbs kt-crumbs" aria-label="איפה אני"><button type="button" data-gp-close>ראשי</button> › <span>'+esc(title)+'</span></nav>'+
+        var s=document.createElement('section'); s.className='gpage'+(KNOW_SUB[name]?' kd-page':''); s.id='gp-'+name; s.hidden=true; s.setAttribute('aria-labelledby','gpT-'+name);
+        s.innerHTML=(KNOW_SUB[name]?'<button type="button" class="kd-back" data-know-back>'+BACKI+'<span>חזרה לחשוב לדעת</span></button>':'')+
+          '<div class="kt-head gp-head">'+(il?ilImg(il,'gp-il'):'')+'<nav class="crumbs kt-crumbs" aria-label="איפה אני"><button type="button" data-gp-close>ראשי</button> › <span>'+esc(title)+'</span></nav>'+
           '<h2 id="gpT-'+name+'" tabindex="-1">'+esc(title)+'</h2><p class="kt-lead">'+lead+'</p></div>'+DRAFT+'<div class="gp-body"></div>';
         app.insertBefore(s, app.firstChild); pages[name]=s; return s.querySelector('.gp-body');
       }
-      function openPage(name){
+      function show(name){
         Object.keys(pages).forEach(function(n){ pages[n].hidden = n!==name; });
-        openName=name; document.body.classList.add('gp-open'); document.body.classList.add('has-fab'); window.scrollTo(0,0);
-        try{ history.pushState({gp:name},''); }catch(e){}
+        openName=name; gpSeq++; shownAt=Date.now(); document.body.classList.add('gp-open'); document.body.classList.add('has-fab');
+      }
+      function openPage(name){
+        if(openName) scrollMem[openName]=window.scrollY;
+        show(name); window.scrollTo(0,0);
+        try{ history.pushState({gp:name, ep:gpEp, i:gpStack.length},''); gpStack.push(name); }catch(e){}
         var t=document.getElementById('gpT-'+name); if(t) t.focus({preventScroll:true});
       }
-      function closePages(){ if(!openName) return; Object.keys(pages).forEach(function(n){ pages[n].hidden=true; }); openName=null; document.body.classList.remove('gp-open'); if(document.body.getAttribute('data-mode')==='home') document.body.classList.remove('has-fab'); }
+      /* חזרה לעמוד שכבר היה פתוח: אותו מיקום גלילה, והפוקוס על האריח שממנו יצאנו */
+      function restore(name, from){
+        show(name);
+        var y=scrollMem[name]||0; window.scrollTo(0,y);
+        requestAnimationFrame(function(){ window.scrollTo(0,y); });
+        var f=(name==='know' && from) ? pages.know.querySelector('[data-know="'+from+'"]') : null;
+        if(!f) f=document.getElementById('gpT-'+name);
+        if(f) f.focus({preventScroll:true});
+      }
+      function closePages(keep){
+        if(!openName) return;
+        Object.keys(pages).forEach(function(n){ pages[n].hidden=true; }); openName=null; document.body.classList.remove('gp-open');
+        if(document.body.getAttribute('data-mode')==='home') document.body.classList.remove('has-fab');
+        if(!keep){ gpEp++; gpStack=[]; scrollMem={}; }
+      }
+      /* כפתור "חזרה לחשוב לדעת": אם התפריט נמצא בהיסטוריה חוזרים אליו (כמו כפתור החזרה של הדפדפן), ואחרת מחליפים את העמוד בתפריט */
+      function backToKnow(){
+        var top=gpStack.length-1, j=-1;
+        for(var k=top-1;k>=0;k--){ if(gpStack[k]==='know'){ j=k; break; } }
+        if(j>-1){ history.go(j-top); return; }
+        var from=openName; if(openName) scrollMem[openName]=window.scrollY;
+        if(top<0){ openPage('know'); return; }
+        try{ history.replaceState({gp:'know', ep:gpEp, i:top},''); }catch(e){}
+        gpStack[top]='know'; scrollMem.know=0; restore('know', from);
+      }
+      window.addEventListener('popstate', function(e){
+        var st=e.state;
+        if(st && st.gp && st.ep===gpEp && pages[st.gp]){
+          var from=openName; if(openName) scrollMem[openName]=window.scrollY;
+          gpStack=gpStack.slice(0, st.i); gpStack[st.i]=st.gp;
+          restore(st.gp, from); return;
+        }
+        if(openName) closePages();
+      });
       document.addEventListener('click', function(e){
         if(!e.target.closest) return;
+        if(e.target.closest('[data-know-back]')){ backToKnow(); return; }
         if(e.target.closest('[data-gp-close]')){ closePages(); var h=fab.querySelector('[data-f="home"]'); if(h && document.body.getAttribute('data-mode')!=='home') h.click(); window.scrollTo(0,0); }
         if(e.target.closest('.seg')) closePages();
       });
-      fab.addEventListener('click', function(){ if(openName){ closePages(); window.scrollTo(0,0); } }, true);
-      window.addEventListener('popstate', function(){ if(openName) closePages(); });
-      new MutationObserver(function(){ closePages(); }).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+      /* מעבר מעמוד לכרטיס בקשה: שומרים את מיקום העמוד, כדי שכפתור החזרה של הדפדפן יחזיר אליו */
+      document.addEventListener('click', function(e){
+        if(openName && e.target.closest && e.target.closest('.gpage [data-faq-open]')){
+          scrollMem[openName]=window.scrollY; viaLink=true;
+          var fromKnow=KNOW_SUB[openName];
+          setTimeout(function(){ viaLink=false; if(fromKnow){ try{ history.pushState({gpcard:1},''); }catch(e){} } },0);
+        }
+      }, true);
+      fab.addEventListener('click', function(e){
+        if(!openName) return;
+        if(KNOW_SUB[openName] && e.target.closest && e.target.closest('[data-f="back"]')){
+          e.stopImmediatePropagation(); e.preventDefault();
+          if(gpStack.length>1) history.back(); else backToKnow();
+          return;
+        }
+        closePages(); window.scrollTo(0,0);
+      }, true);
+      /* כשעמוד פתוח, סרגל החזרה/ראשי נשאר גלוי גם אם רכיב אחר מסתיר אותו */
+      new MutationObserver(function(){ if(openName && !document.body.classList.contains('has-fab')) document.body.classList.add('has-fab'); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+      /* שינוי מצב המסך הראשי סוגר את העמודים – רגע אחרי, כדי שחזרה לעמוד (כפתור החזרה) או פתיחה מיידית של עמוד לא ייסגרו בטעות */
+      new MutationObserver(function(){ var keep=viaLink, s0=gpSeq; viaLink=false; setTimeout(function(){ if(gpSeq===s0 && Date.now()-shownAt>60) closePages(keep); },0); }).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
 
       /* ===================== חשוב שתדע ===================== */
       var TP=D.tips; 
@@ -1658,64 +1723,107 @@ function sanitizeData(d){
           return '<button type="button" class="g-know-t" data-know="'+esc(t.id)+'"><span class="g-know-il" aria-hidden="true"><img src="'+esc(/^img\/il-[a-z-]+\.webp$/.test(t.il||'') ? t.il : 'img/il-errands-page.webp')+'" alt="" width="480" height="360" decoding="async" onerror="this.onerror=null;this.src=\'img/il-errands-page.webp\'"></span><span class="g-know-n">'+esc(t.title)+'</span><span class="g-know-s">'+esc(t.sub)+'</span></button>';
         }).join('')+'</div>';
         knb.addEventListener('click', function(e){ var b=e.target.closest('[data-know]'); if(!b) return; if(b.dataset.know==='errands') openErr(); else openInfo(b.dataset.know); });
-        var erb=page('errands',ER.title,esc(ER.intro),'errands-page');
-        erb.innerHTML=
-          '<h3 class="err-h">'+esc(ER.whoTitle)+'</h3>'+
-          '<div class="err-pops">'+(ER.pops||[]).map(function(p){
-            return '<article class="err-pop"><h4>'+esc(p.who)+'</h4>'+(p.note?'<p class="err-pn">'+esc(p.note)+'</p>':'')+
-              '<ul>'+p.rows.map(function(x){ return '<li><span class="err-w">'+esc(x[0])+'</span><b class="err-f">'+esc(x[1])+'</b></li>'; }).join('')+'</ul></article>';
-          }).join('')+'</div>'+
-          '<h3 class="err-h">'+esc(ER.knowTitle)+'</h3>'+
-          '<ul class="err-know">'+(ER.know||[]).map(function(k){ return '<li><b>'+esc(k.who)+'</b> <span>'+esc(k.text)+'</span></li>'; }).join('')+'</ul>'+
-          '<h3 class="err-h">'+esc(ER.howTitle)+'</h3>'+
-          '<p class="route r-other err-note">📍 <b>'+esc(ER.note)+'</b></p>';
-        function openErr(){ if(track()!=='סדיר' && window.__tashPick) window.__tashPick('סדיר'); openPage('errands'); }
-        window.__tashErrands=openErr;
-        window.__tashKnow=function(){ openPage('know'); };
-        /* עמודי מידע נוספים ב"חשוב לדעת" – נבנים מ-data.knowPages (מקור תוכן אחד) */
         var KP=D.knowPages||{}, EV=window.__tashEsvg||function(){ return ''; };
         var CHEV='<svg class="kp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
         var ARR=' <span aria-hidden="true" dir="ltr">‹</span>';
+        /* **מילה** = מודגש, ==נתון== = הדגשה ברקע בז' */
+        function rt(t){ return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/==([^=]+)==/g,'<mark class="kd-hl">$1</mark>'); }
+        function ico(k){ return '<span class="kd-ic" aria-hidden="true">'+EV(k)+'</span>'; }
         function reqLink(b){ return (b.req && REQ[b.req]) ? '<button type="button" class="kp-req" data-faq-open="'+esc(b.req)+'">'+esc(b.reqLabel||REQ[b.req].title)+ARR+'</button>' : ''; }
-        function ul(items,cls){ return '<ul class="'+(cls||'kp-list')+'">'+(items||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; }
-        function timeItem(t){ return '<div class="kp-time"><b class="kp-num">'+esc(t.num)+'</b><span class="kp-tw"><span class="kp-what">'+esc(t.what)+'</span><span class="kp-from">'+esc(t.from)+'</span></span></div>'; }
-        function pop(p){ return '<div class="kp-pop"><b class="kp-who">'+esc(p.who)+'</b><p>'+esc(p.text)+'</p>'+(p.extra?'<p class="kp-x">'+esc(p.extra)+'</p>':'')+reqLink(p)+'</div>'; }
-        function blk(b){
+        function lines(items,icon){ return '<ul class="kd-lines'+(icon?' kd-l-'+icon:'')+'">'+(items||[]).map(function(x){ return '<li>'+(icon?ico(icon):'<span class="kd-dot" aria-hidden="true"></span>')+'<span>'+rt(x)+'</span></li>'; }).join('')+'</ul>'; }
+        function acc(title,desc,body,cls){ return '<details class="kd-acc kd-anim'+(cls?' '+cls:'')+'"><summary><span class="kd-at"><b class="kd-an">'+esc(title)+'</b>'+(desc?'<span class="kd-ad">'+esc(desc)+'</span>':'')+'</span>'+CHEV+'</summary><div class="kd-ab">'+body+'</div></details>'; }
+        function noteCard(title,text){ return '<aside class="kd-note"><span class="kd-ni" aria-hidden="true">'+EV('pin')+'</span><div>'+(title?'<h3>'+esc(title)+'</h3>':'')+'<p>'+rt(text)+'</p></div></aside>'; }
+        function topic(o,inner,pid){ return '<section class="kd-topic"'+(o.id?' id="kd-'+pid+'-'+o.id+'"':'')+'><div class="kd-th">'+'<span class="kd-ti" aria-hidden="true">'+EV(o.icon)+'</span><span class="kd-tt"><h3>'+esc(o.title)+'</h3>'+(o.sub?'<span class="kd-ts">'+esc(o.sub)+'</span>':'')+'</span></div>'+inner+'</section>'; }
+        function timeRow(t){ return '<div class="kd-tr">'+(t.stage?'<span class="kd-stage">'+esc(t.stage)+'</span>':'')+'<div class="kd-trr"><b class="kd-num">'+esc(t.num)+'</b><span class="kd-tw"><b class="kd-what">'+esc(t.what)+'</b><span class="kd-from">'+ico('clock')+'<span>'+esc(t.from)+'</span></span></span></div></div>'; }
+        function blk(b,pid){
           switch(b.type){
-            case 'section': return '<details class="kp-sec"'+(b.open?' open':'')+'><summary><span class="kp-st">'+esc(b.title)+'</span>'+CHEV+'</summary><div class="kp-sb">'+(b.blocks||[]).map(blk).join('')+'</div></details>';
-            case 'heading': return '<h3 class="err-h">'+esc(b.title)+'</h3>';
-            case 'subheading': return '<h4 class="kp-h4">'+esc(b.title)+'</h4>';
-            case 'text': return '<p class="kp-p">'+esc(b.text)+'</p>';
-            case 'list': return ul(b.items);
-            case 'small': return '<p class="kp-small">'+esc(b.text)+'</p>';
-            case 'tip': return '<p class="kp-tip">'+esc(b.text)+'</p>';
-            case 'note': return '<p class="route r-other kp-note">📍 <b>'+esc(b.text)+'</b></p>';
-            case 'know': return '<div class="warnbox kp-know"><b class="k"><span aria-hidden="true">⚠</span> חשוב לדעת</b><span>'+esc(b.text)+'</span></div>';
-            case 'card': return '<article class="kp-card"><h4>'+esc(b.title)+'</h4>'+
-                (b.rows||[]).map(function(r){ return '<div class="kp-row"><b class="kp-rh">'+esc(r.h)+'</b>'+(r.text?'<p>'+esc(r.text)+'</p>':'')+(r.list?ul(r.list):'')+'</div>'; }).join('')+
-                (b.pops?'<div class="kp-pops">'+b.pops.map(pop).join('')+'</div>':'')+(b.foot?'<p class="kp-small">'+esc(b.foot)+'</p>':'')+'</article>';
-            case 'pops': return '<div class="kp-pops">'+(b.items||[]).map(pop).join('')+'</div>';
-            case 'steps': return '<ol class="kp-steps">'+(b.items||[]).map(function(st,i){
-                return '<li class="kp-step"><span class="kp-n" aria-hidden="true">'+(i+1)+'</span><div class="kp-sc"><h4><span class="ent-i" aria-hidden="true">'+EV(st.icon)+'</span><span>'+esc(st.title)+'</span></h4>'+
-                  (st.paras||[]).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+(st.list?ul(st.list):'')+(st.after||[]).map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'</div></li>';
+            case 'topic': return topic(b,(b.blocks||[]).map(function(x){ return blk(x,pid); }).join(''),pid);
+            case 'acc': return acc(b.title,b.desc,(b.blocks||[]).map(function(x){ return blk(x,pid); }).join(''));
+            case 'sub': return '<h4 class="kd-sub">'+esc(b.title)+'</h4>';
+            case 'p': return '<p class="kd-p">'+rt(b.text)+'</p>';
+            case 'small': return '<p class="kd-small">'+rt(b.text)+'</p>';
+            case 'lines': return lines(b.items,b.icon);
+            case 'chips': return '<ul class="kd-chips">'+(b.items||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>';
+            case 'callout': return '<div class="kd-call">'+(b.icon?'<span class="kd-ci" aria-hidden="true">'+EV(b.icon)+'</span>':'')+'<div>'+(b.title?'<b class="kd-ct">'+esc(b.title)+'</b>':'')+'<p>'+rt(b.text)+'</p></div></div>';
+            case 'note': return noteCard(b.title,b.text);
+            case 'req': return reqLink(b);
+            case 'pops': return '<div class="kd-pops">'+(b.items||[]).map(function(p){ return '<div class="kd-pop"><b class="kd-who">'+esc(p.who)+'</b><p>'+rt(p.text)+'</p>'+reqLink(p)+'</div>'; }).join('')+'</div>';
+            case 'timecards': return '<div class="kd-tcs">'+(b.items||[]).map(function(t){
+                return '<article class="kd-tc"><div class="kd-tcb"><b>'+esc(t.big)+'</b><span>'+esc(t.small)+'</span></div><div class="kd-tcc"><span class="kd-tag">'+esc(t.tag)+'</span><h4>'+esc(t.who)+'</h4><p>'+rt(t.text)+'</p>'+(t.extra?'<p class="kd-x">'+esc(t.extra)+'</p>':'')+reqLink(t)+'</div></article>';
+              }).join('')+'</div>';
+            case 'legend': return '<div class="kd-legend"><span class="kd-tag you">'+esc(b.you)+'</span><span class="kd-tag">'+esc(b.staff)+'</span></div><p class="kd-small kd-disc">'+esc(b.text)+'</p>';
+            case 'steps': return '<ol class="kd-steps">'+(b.items||[]).map(function(st,i){
+                return '<li class="kd-step'+(st.actor==='you'?' you':'')+'"><span class="kd-n" aria-hidden="true">'+(i+1)+'</span><div class="kd-sc">'+
+                  '<div class="kd-sh"><span class="kd-si" aria-hidden="true">'+EV(st.icon)+'</span><h4><span class="sr">שלב '+(i+1)+': </span>'+esc(st.title)+'</h4></div>'+
+                  '<span class="kd-tag'+(st.actor==='you'?' you':'')+'">'+esc(st.tag)+'</span>'+
+                  (st.paras||[]).map(function(x){ return '<p>'+rt(x)+'</p>'; }).join('')+(st.list?lines(st.list):'')+
+                  (st.do?'<p class="kd-do">'+rt(st.do)+'</p>':'')+
+                  (st.key?'<div class="kd-call kd-key"><span class="kd-ci" aria-hidden="true">'+EV('know')+'</span><p>'+rt(st.key)+'</p></div>':'')+
+                  (st.more?'<details class="kd-more kd-anim"><summary><span>מידע נוסף</span>'+CHEV+'</summary><div class="kd-ab">'+st.more.map(function(x){ return '<p>'+rt(x)+'</p>'; }).join('')+'</div></details>':'')+
+                  '</div></li>';
               }).join('')+'</ol>';
+            case 'flow': return '<div class="kd-flow"><ol>'+(b.items||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('<li class="kd-fa" aria-hidden="true">‹</li>')+'</ol><p>'+rt(b.text)+'</p></div>';
             case 'tash': return /^https:\/\//.test(D.tashTouchUrl||'') ? '<a class="cta kp-tash" href="'+esc(D.tashTouchUrl)+'" target="_blank" rel="noopener">'+esc(b.label)+'</a><p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>' : '';
-            case 'faq': return '<div class="kp-faq">'+(b.items||[]).map(function(f){ return '<details class="kp-fq"><summary><span>'+esc(f.q)+'</span>'+CHEV+'</summary><p>'+esc(f.a)+'</p></details>'; }).join('')+'</div>';
-            case 'ptr': return '<aside class="kp-ptr"><b class="kp-pt">'+esc(b.title)+'</b><p>'+esc(b.text)+'</p><button type="button" class="err-more" data-know-open="'+esc(b.page)+'">'+esc(b.btn)+ARR+'</button></aside>';
-            case 'pagebtn': return '<button type="button" class="ent-go kp-pagebtn" data-know-open="'+esc(b.page)+'"><span class="ent-l">'+esc(b.label)+'</span><span aria-hidden="true" dir="ltr">‹</span></button>';
-            case 'big': return '<div class="kp-big"><b class="kp-num">'+esc(b.num)+'</b><span class="kp-what">'+esc(b.what)+'</span><span class="kp-from">'+esc(b.from)+'</span>'+(b.note?'<p class="kp-bnote">'+esc(b.note)+'</p>':'')+'</div>';
-            case 'more': return '<details class="more-d"><summary>'+esc(b.title)+'</summary>'+ul(b.items,'crit')+'</details>';
-            case 'times': return '<div class="kp-times">'+(b.items||[]).map(timeItem).join('')+'</div>';
-            case 'group': return '<section class="kp-group"><h4 class="kp-h4">'+esc(b.title)+'</h4><div class="kp-times">'+(b.items||[]).map(timeItem).join('')+'</div>'+(b.notes||[]).map(function(x){ return '<p class="kp-small">'+esc(x)+'</p>'; }).join('')+reqLink(b)+'</section>';
+            case 'faq': return '<div class="kd-faq">'+(b.items||[]).map(function(f){ return '<details class="kd-fq kd-anim"><summary><span>'+esc(f.q)+'</span>'+CHEV+'</summary><div class="kd-ab"><p>'+rt(f.a)+'</p></div></details>'; }).join('')+'</div>';
+            case 'ptr': return '<aside class="kd-ptr">'+(b.il?ilImg(b.il,'kd-ptr-il'):'')+'<div><b class="kd-pt">'+esc(b.title)+'</b><p>'+esc(b.text)+'</p><button type="button" class="err-more" data-know-open="'+esc(b.page)+'">'+esc(b.btn)+ARR+'</button></div></aside>';
+            case 'big': return '<div class="kd-big"><b class="kd-bn">'+esc(b.num)+'</b><span class="kd-bw">'+esc(b.what)+'</span><span class="kd-bf">'+ico('clock')+'<span>'+esc(b.from)+'</span></span>'+(b.note?'<p class="kd-bnote">'+rt(b.note)+'</p>':'')+'</div>';
+            case 'times': return '<div class="kd-times'+(b.stages?' kd-stages':'')+'">'+(b.items||[]).map(timeRow).join('')+'</div>';
           }
           return '';
         }
+        /* עמוד ימי סידורים */
+        var erb=page('errands',ER.title,esc(ER.intro),ER.il||'errands-page');
+        var KL=ER.knowLone;
+        erb.innerHTML=
+          topic({icon:'who',title:ER.whoTitle},
+            '<div class="kd-epops">'+(ER.pops||[]).map(function(p){
+              return '<article class="kd-epop"><h4>'+esc(p.who)+'</h4>'+(p.note?'<p class="kd-small">'+esc(p.note)+'</p>':'')+
+                '<ul>'+p.rows.map(function(x){ return '<li><span class="kd-ew">'+esc(x[0])+'</span><mark class="kd-hl kd-freq">'+esc(x[1])+'</mark></li>'; }).join('')+'</ul></article>';
+            }).join('')+'</div>','errands')+
+          topic({icon:'know',title:ER.knowTitle},
+            (KL?'<article class="kd-lone"><h4>'+esc(KL.who)+'</h4><p class="kd-p">'+rt(KL.text)+'</p><p class="kd-small">'+esc(KL.cap)+'</p>'+
+              '<ol class="kd-mini">'+KL.steps.map(function(x){ return '<li><span class="kd-mi" aria-hidden="true">'+EV(x.icon)+'</span><b>'+esc(x.when)+'</b><span>'+esc(x.what)+'</span></li>'; }).join('')+'</ol>'+
+              '<p class="kd-small kd-only">'+esc(KL.only)+'</p></article>':'')+
+            '<div class="kd-rows">'+(ER.knowRows||[]).map(function(r){ return '<div class="kd-row"><b>'+esc(r.who)+'</b><p>'+rt(r.text)+'</p></div>'; }).join('')+'</div>','errands')+
+          noteCard(ER.howTitle, ER.noteHtml||ER.note);
+        function openErr(){ if(track()!=='סדיר' && window.__tashPick) window.__tashPick('סדיר'); openPage('errands'); }
+        window.__tashErrands=openErr;
+        window.__tashKnow=function(){ openPage('know'); };
+        /* עמודי המידע ב"חשוב לדעת" – נבנים מ-data.knowPages (מקור תוכן אחד) */
         Object.keys(KP).forEach(function(id){
           var P=KP[id]; var body=page(id, P.title, esc(P.intro||''), id);
-          body.innerHTML=(P.blocks||[]).map(blk).join('');
+          var tops=(P.blocks||[]).filter(function(x){ return x.type==='topic' && x.id; });
+          var jump=P.jump && tops.length ? '<nav class="kd-jump" aria-label="קפיצה לנושא">'+tops.map(function(x){ return '<button type="button" data-kd-jump="kd-'+id+'-'+x.id+'"><span class="kd-ji" aria-hidden="true">'+EV(x.icon)+'</span><span>'+esc(x.title)+'</span></button>'; }).join('')+'</nav>' : '';
+          body.innerHTML=jump+(P.blocks||[]).map(function(x){ return blk(x,id); }).join('');
         });
         function openInfo(id){ if(!KP[id]) return; if(track()!=='סדיר' && window.__tashPick) window.__tashPick('סדיר'); openPage(id); }
-        window.__tashKnowOpen=function(id){ if(id==='errands') openErr(); else openInfo(id); };
+          window.__tashKnowOpen=function(id){ if(id==='errands') openErr(); else openInfo(id); };
+        /* קפיצה לנושא בתוך העמוד */
+        document.addEventListener('click', function(e){
+          var j=e.target.closest && e.target.closest('[data-kd-jump]'); if(!j) return;
+          var t=document.getElementById(j.getAttribute('data-kd-jump')); if(!t) return;
+          var y=t.getBoundingClientRect().top+window.scrollY-12, rm=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({top:y, behavior: rm?'auto':'smooth'});
+          var h=t.querySelector('h3'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+        });
+        /* פתיחה וסגירה רכה של כרטיסים נפתחים (כל שורת הכותרת לחיצה) */
+        document.addEventListener('click', function(e){
+          var sm=e.target.closest && e.target.closest('.kd-page details.kd-anim > summary'); if(!sm) return;
+          var det=sm.parentNode, body=det.querySelector(':scope > .kd-ab'); if(!body || !body.animate) return;
+          if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          e.preventDefault(); if(det._anim) det._anim.cancel();
+          body.style.overflow='hidden';
+          if(!det.open){
+            det.open=true; var h=body.scrollHeight;
+            det._anim=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:230,easing:'cubic-bezier(.2,.7,.3,1)'});
+            det._anim.onfinish=det._anim.oncancel=function(){ body.style.overflow=''; det._anim=null; };
+          } else {
+            var h2=body.scrollHeight;
+            det._anim=body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:180,easing:'ease-in'});
+            det._anim.onfinish=function(){ det.open=false; body.style.overflow=''; det._anim=null; };
+            det._anim.oncancel=function(){ body.style.overflow=''; det._anim=null; };
+          }
+        });
       }
 
       /* ===================== משפחת גולני ===================== */
