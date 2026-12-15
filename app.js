@@ -1285,8 +1285,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=986b26c41b')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=986b26c41b&t=' + Date.now()); }); })
+  get('data.json?v=09cf08e094')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=09cf08e094&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1631,7 +1631,7 @@ function sanitizeData(d){
           return '<button type="button" class="g-know-t" data-know="'+esc(t.id)+'"><span class="g-know-il" style="background-image:url('+esc(t.il)+')" aria-hidden="true"></span><span class="g-know-n">'+esc(t.title)+'</span><span class="g-know-s">'+esc(t.sub)+'</span></button>';
         }).join('')+'</div>';
         knb.addEventListener('click', function(e){ var b=e.target.closest('[data-know]'); if(b && b.dataset.know==='errands') openErr(); });
-        var erb=page('errands',ER.title,esc(ER.intro),'errands');
+        var erb=page('errands',ER.title,esc(ER.intro),'errands-page');
         erb.innerHTML=
           '<h3 class="err-h">'+esc(ER.whoTitle)+'</h3>'+
           '<div class="err-pops">'+(ER.pops||[]).map(function(p){
