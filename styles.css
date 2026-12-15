@@ -1605,3 +1605,61 @@ html.hc .card-b .rich-table th,html.hc .card-b .rich-table td{background:#fff;co
 
 .rich-box .pr-list + ul.rich-lines,.rich-box .rt-wrap + ul.rich-lines,.rich-box .pr-note + ul.rich-lines{margin-top:.9rem}
 @media (max-width:360px){.rt-wrap{padding:4px}.card-b .rich-table{font-size:.8rem;border-spacing:3px;margin:-3px 0}.card-b .rich-table th,.card-b .rich-table td{padding:.35rem .25rem}.card-b .rich-table thead th{font-size:1rem}.card-b .rich-table tbody th{font-size:.8rem}}
+
+/* ===== כרטיסי זכאות (חופשות דרך משרד המשא"ן) וימי סידורים ===== */
+html.theme-olive:not(.hc) article.card.ent .card-h .t::after{content:"לכל פרטי הזכאות  ⌄"}
+html.theme-olive:not(.hc) article.card.ent .card-h[aria-expanded="true"] .t::after{content:"סגירת הפרטים  ⌃"}
+.grp-intro{margin:-.2rem 0 .8rem;color:#5a4636;font-size:.98rem;line-height:1.55}
+.ent-h{display:flex;align-items:center;gap:.5rem}
+.ent-i{display:inline-flex;flex:none;width:30px;height:30px;border-radius:50%;background:#f1e9db;color:#6B513B;align-items:center;justify-content:center}
+.ent-i svg{width:19px;height:19px}
+.ent-s+.ent-s{border-top:1px solid #E9DFCF;padding-top:.85rem}
+.ent-give{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.4rem}
+.ent-give li{display:flex;justify-content:space-between;align-items:center;gap:.8rem;background:#f6f0e4;border:1px solid #ebe0cc;border-radius:10px;padding:.55rem .8rem;line-height:1.45}
+.eg-t{flex:1}
+.eg-v{flex:none;white-space:nowrap;color:#493C2E;font-weight:800}
+.ent-p{margin:.3rem 0 0;line-height:1.6}
+.ent-note{color:#5a4636;font-size:.95rem}
+.ent-rel{display:grid;gap:.45rem;margin-top:.35rem}
+.ent-go{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;text-align:start;background:#f6f0e4;border:1px solid #e3d6bf;border-radius:10px;padding:.6rem .8rem;font:inherit;font-weight:700;color:#493C2E;cursor:pointer;line-height:1.4}
+.ent-go:hover{background:#efe5d3}
+.ent-go:focus-visible{outline:3px solid #6B513B;outline-offset:2px}
+.ent-go .ent-i{width:26px;height:26px;background:#fff8ec}
+.ent-l{flex:1}
+.ent-more{margin:.4rem 0 .9rem}
+.err-box{margin:1.2rem 0;background:#FAF8F3;border:1px solid #e3d6bf;border-radius:16px;padding:.9rem 1rem 1rem}
+.err-box h3{margin:0 0 .55rem;font-size:1.1rem;color:#493C2E}
+.err-box ul{list-style:none;margin:0 0 .7rem;padding:0;display:grid;gap:.55rem}
+.err-box li{display:grid;gap:.15rem;line-height:1.5}
+.err-who{color:#493C2E}
+.err-rows{color:#5a4636;font-size:.95rem}
+.err-ptr{display:flex;align-items:center;gap:.7rem;margin:0 0 1rem;background:#FAF8F3;border:1px solid #e3d6bf;border-radius:14px;padding:.75rem .85rem}
+.err-ptr-t{flex:1;display:grid;line-height:1.4}
+.err-ptr-t b{color:#493C2E}
+.err-ptr-t span{font-size:.92rem;color:#5a4636}
+.g-know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.4rem}
+.g-know-t{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;background:#FAF8F3;border:1px solid #e3d6bf;border-radius:16px;padding:1.1rem .7rem 1rem;font:inherit;color:#493C2E;cursor:pointer;box-shadow:0 1px 0 rgba(62,44,31,.06)}
+.g-know-t:hover{background:#f6f0e4}
+.g-know-t:focus-visible{outline:3px solid #6B513B;outline-offset:2px}
+.g-know-i{width:54px;height:54px;border-radius:50%;background:#f1e9db;color:#6B513B;display:flex;align-items:center;justify-content:center}
+.g-know-i svg{width:30px;height:30px}
+.g-know-n{font-weight:800;font-size:1.08rem}
+.g-know-s{font-size:.88rem;color:#5a4636;line-height:1.4}
+.err-what{display:flex;gap:.7rem;align-items:flex-start;background:#FAF8F3;border:1px solid #e3d6bf;border-radius:14px;padding:.85rem .9rem;line-height:1.6}
+.err-what p{margin:0}
+.err-note{margin:.9rem 0 0}
+.err-h{margin:1.3rem 0 .6rem;font-size:1.2rem;color:#493C2E}
+.err-pops{display:grid;gap:.65rem}
+.err-pop{background:#FAF8F3;border:1px solid #e3d6bf;border-radius:14px;padding:.8rem .9rem}
+.err-pop h4{margin:0 0 .45rem;font-size:1.02rem;color:#493C2E;line-height:1.45}
+.err-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.err-pop li{display:flex;justify-content:space-between;gap:.8rem;background:#f6f0e4;border-radius:9px;padding:.45rem .7rem}
+.err-pop li b{white-space:nowrap;color:#493C2E}
+.err-x{margin:.45rem 0 0;font-size:.93rem;color:#5a4636}
+.err-know ul{margin:.4rem 0 0}
+html.hc .ent-give li,html.hc .ent-go,html.hc .err-box,html.hc .err-ptr,html.hc .g-know-t,html.hc .err-what,html.hc .err-pop,html.hc .err-pop li{background:#000;color:#fff;border-color:#fff}
+html.hc .ent-i,html.hc .g-know-i{background:#000;color:#fff;border:1px solid #fff}
+
+html.i18n-en.theme-olive:not(.hc) article.card.ent:is(:not([data-he]),[data-short]) .card-h .t::after{content:"All entitlement details  ⌄"}
+html.i18n-ru.theme-olive:not(.hc) article.card.ent:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Все детали права  ⌄"}
+html.i18n-fr.theme-olive:not(.hc) article.card.ent:is(:not([data-he]),[data-short]) .card-h .t::after{content:"Tous les détails du droit  ⌄"}
