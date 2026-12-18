@@ -899,6 +899,8 @@ window.__tashBoot = function(data){
       if(!list.length) el.innerHTML = '';
       el.insertAdjacentHTML('afterbegin', KM.map(knowCard).join(''));
     }
+    /* פרסומים ממאגר החידודים והעדכונים – בקבוצה נפרדת מתחת לבקשות והזכויות */
+    if(mode==='search' && window.__tashLib){ try{ var LH = window.__tashLib.searchHTML(state.q, state.track); if(LH) el.insertAdjacentHTML('beforeend', LH); }catch(e){} }
     document.getElementById('count').textContent = (mode==='home' || mode==='section' || mode==='faq' || !list.length) ? '' : (list.length===1?'בקשה אחת':list.length+' בקשות וזכויות');
     wire(el); renderUpdates();
   }
@@ -976,7 +978,8 @@ window.__tashBoot = function(data){
     if(!ups.length || document.body.getAttribute('data-mode')!=='home'){ box.hidden = true; return; }
     box.hidden = false;
     document.getElementById('updates').innerHTML = ups.map(function(u){
-      return '<div class="upd"><b>'+esc(u.title)+'</b>'+(u.date?'<small>'+esc(u.date)+'</small>':'')+'<p>'+esc(u.text)+'</p></div>';
+      var pub = (u.pub && window.__tashLib && window.__tashLib.has(String(u.pub))) ? '<button type="button" class="upd-pub" data-lib-view="'+esc(String(u.pub))+'">לצפייה בפרסום המלא</button>' : '';
+      return '<div class="upd"><b>'+esc(u.title)+'</b>'+(u.date?'<small>'+esc(u.date)+'</small>':'')+'<p>'+esc(u.text)+'</p>'+pub+'</div>';
     }).join('');
   }
 
@@ -1318,8 +1321,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=21677b05b4')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=21677b05b4&t=' + Date.now()); }); })
+  get('data.json?v=0772a2f9ae')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=0772a2f9ae&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
