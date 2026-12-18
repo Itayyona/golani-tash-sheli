@@ -131,9 +131,15 @@
     el('libvBackT').textContent = vFromLib ? 'חזרה למאגר' : 'חזרה';
     var dl = el('libvDl'); dl.href = pdfHref(x); dl.setAttribute('download', x.file || x.id+'.pdf'); dl.setAttribute('data-lib-dl', x.id);
     var dims = x.dims || [], n = x.pages || dims.length || 1, h = '';
+    var links = Array.isArray(x.links) ? x.links : [];
     for(var i=1;i<=n;i++){
       var d = dims[i-1] || [1600, 2263];
-      h += '<img src="library/p/'+esc(x.id)+'-'+i+'.webp" width="'+d[0]+'" height="'+d[1]+'" alt="עמוד '+i+' מתוך '+n+'" loading="'+(i<3?'eager':'lazy')+'" decoding="async">';
+      /* הקישורים שבתוך ה-PDF (הגשת בקשה, שובר, חיוג) – באותו מקום על תמונת העמוד */
+      var lk = links.filter(function(l){ return Array.isArray(l) && l[0] === i && /^(https:\/\/|tel:|mailto:)/.test(String(l[5])); }).map(function(l){
+        var u = String(l[5]), tel = /^tel:/.test(u);
+        return '<a class="libv-lnk" href="'+esc(u)+'"'+(tel?'':' target="_blank" rel="noopener noreferrer"')+' style="left:'+(+l[1])+'%;top:'+(+l[2])+'%;width:'+(+l[3])+'%;height:'+(+l[4])+'%" aria-label="'+(tel?'חיוג ל-'+esc(u.slice(4)):'קישור מתוך הפרסום (נפתח בחלון חדש)')+'"></a>';
+      }).join('');
+      h += '<div class="libv-pg"><img src="library/p/'+esc(x.id)+'-'+i+'.webp" width="'+d[0]+'" height="'+d[1]+'" alt="עמוד '+i+' מתוך '+n+'" loading="'+(i<3?'eager':'lazy')+'" decoding="async">'+lk+'</div>';
     }
     var box = el('libvPages'); box.innerHTML = h; zi = 0; box.style.setProperty('--z', 1); box.classList.remove('zoomed'); el('libvZ').textContent = '100%';
     [].forEach.call(el('libv').querySelectorAll('[data-z]'), function(b){ b.disabled = +b.getAttribute('data-z') < 0; });
