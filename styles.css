@@ -2147,7 +2147,7 @@ html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg{order:3 !import
 html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg button{min-height:36px !important;padding:0 .7rem !important}
 html.theme-olive:not(.hc) body.in-app:not(.at-start) header .lang-btn{order:4 !important;margin:0 !important;min-height:40px;flex:none}
 html.theme-olive:not(.hc) body.in-app:not(.at-start) header .g-menu-btn{order:5 !important;width:40px !important;height:40px !important;flex:none}
-@media (max-width:374px){
+@media (max-width:380px){
   html.theme-olive:not(.hc) body.in-app:not(.at-start) header{padding:.4rem .5rem !important}
   html.theme-olive:not(.hc) body.in-app:not(.at-start) header .top{gap:.3rem !important}
   html.theme-olive:not(.hc) body.in-app:not(.at-start) header .bar-name{font-size:1.35rem !important}
@@ -2209,7 +2209,7 @@ html.theme-olive:not(.hc) #topicHead .g-th-count{border-top:0 !important;margin-
 html.theme-olive:not(.hc) #topicHead .crumbs{font-size:.85rem}
 html.theme-olive:not(.hc) #topicHead .crumbs button{min-height:28px}
 html.theme-olive:not(.hc) #topicHead:not([hidden]){padding:.55rem 1rem .6rem !important;gap:.15rem !important}
-@media (max-width:374px){
+@media (max-width:380px){
   html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg button{min-width:0 !important;padding:0 .45rem !important;font-size:.92rem !important}
   html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg{padding:2px !important}
 }
@@ -2288,3 +2288,70 @@ html.theme-olive:not(.hc) .card.v2 .hb-centers .hb-lead{font-weight:800 !importa
 .v2-ot .v2-ai{width:22px !important;height:22px !important}
 .v2-one .v2-in > :first-child{margin-top:0}
 html.hc .v2-one{background:#000;border:1px solid #fff}
+
+/* ================= ליטוש v5 – מערכת עיצוב אחידה (תצוגה מקדימה) ================= */
+:root{--d-ink:#49392A;--d-h2:#604B35;--d-sub:#79634D;--d-cream:#F9F5EB;--d-band:#EAE1CF;--d-line:#DED3BF;--d-olive:#505942;--d-pur:#71547E;--d-pur-bg:#F0E8F5;--d-pur-band:#E5D7EE}
+/* מעטפת המידע המרכזי: בלוקים נפרדים בלי מסגרת חיצונית נוספת */
+html.theme-olive:not(.hc) .card.v2 .v2-key{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:.55rem 0 0 !important;display:flex;flex-direction:column;gap:.55rem}
+/* בלוק מידע + כותרת אזור (רמה 2) */
+.v2-blk{background:var(--d-cream);border-radius:14px;padding:.5rem .5rem .65rem;margin:0}
+.v2-key + .v2-blk,.v2-blk + .v2-blk,.v2-blk + .v2-or,.v2-or + .v2-blk{margin-top:.55rem}
+.v2-bh,.v2-ot{display:block;margin:0 0 .45rem !important;padding:.38rem .7rem;background:var(--d-band);border-radius:9px;color:var(--d-h2);font-size:1rem !important;font-weight:800;line-height:1.35}
+.v2-bb{padding:0 .45rem;color:var(--d-ink);line-height:1.6}
+.v2-bb p{margin:.25rem 0 0}
+.v2-bb p:first-child{margin-top:0}
+.v2-bb .v2-kp{margin:0;color:var(--d-ink)}
+.v2-bb .v2-kn{margin:.45rem 0 0;font-size:.88rem;color:var(--d-sub)}
+/* הנחיית מימוש – סגול */
+.v2-blk.purple{background:var(--d-pur-bg)}
+.v2-blk.purple .v2-bh{background:var(--d-pur-band);color:var(--d-pur)}
+.v2-blk.purple .v2-bb{color:#5E4669}
+.v2-blk.purple .v2-bb b{color:var(--d-pur)}
+.route-blk{margin:0 0 .1rem}
+/* רשימות סוגים ואוכלוסיות – שורות עם קווי הפרדה, לא תגיות */
+.v2-rows{list-style:none;margin:.35rem 0 0;padding:0}
+.v2-rows li{padding:.42rem .1rem;border-top:1px solid var(--d-line);margin:0}
+.v2-rows li:first-child{border-top:0;padding-top:.1rem}
+.v2-rows li::before{display:none !important}
+/* זכאות לפי מקרים – מקרה מימין, נתון משמאל */
+.v2-eg{list-style:none;margin:0;padding:0}
+.v2-eg li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.5rem .1rem;border-top:1px solid var(--d-line);margin:0}
+.v2-eg li:first-child{border-top:0;padding-top:.15rem}
+.v2-eg li::before{display:none !important}
+.v2-el{color:var(--d-ink);line-height:1.45}
+.v2-ev{flex:none;white-space:nowrap;background:var(--d-band);color:var(--d-ink);border-radius:8px;padding:.15rem .55rem;font-weight:800;font-size:1rem}
+/* נתונים מספריים */
+.v2-blk .v2-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 !important;margin:.1rem 0 0;padding:0;list-style:none}
+.v2-blk .v2-stats.one{grid-template-columns:minmax(0,1fr)}
+.v2-blk .v2-stats li{display:flex !important;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:.12rem !important;padding:.2rem .5rem !important;background:none !important;margin:0}
+.v2-blk .v2-stats li::before{display:none !important}
+.v2-blk .v2-stats li + li{border-inline-start:1px solid var(--d-line)}
+.v2-blk .v2-sl{order:1;font-size:.86rem !important;font-weight:600;color:var(--d-sub)}
+.v2-blk .v2-sv{order:2;font-size:1.5rem !important;font-weight:800;color:var(--d-ink);line-height:1.15;white-space:nowrap}
+.v2-blk .v2-sn{order:3;font-size:.82rem;color:var(--d-sub);line-height:1.4}
+.v2-sx{margin:.55rem 0 0 !important;padding-top:.45rem;border-top:1px solid var(--d-line);font-size:.88rem;color:var(--d-sub);line-height:1.5}
+.v2-sx b{color:var(--d-h2)}
+@media (max-width:340px){.v2-blk .v2-stats{grid-template-columns:minmax(0,1fr)}.v2-blk .v2-stats li + li{border-inline-start:0;border-top:1px solid var(--d-line);padding-top:.45rem !important;margin-top:.3rem}.v2-blk .v2-sv{white-space:normal}}
+/* "או" בין מסלולים חלופיים */
+.v2-or{display:flex;align-items:center;gap:.7rem;margin:.55rem .4rem 0;color:var(--d-pur);font-weight:800}
+.v2-or::before,.v2-or::after{content:"";flex:1;height:1px;background:#CDB9DA}
+/* מרכזים במסלול ההגשה העצמאית */
+.v2-ctrs{list-style:none;margin:0;padding:0}
+.v2-ctrs li{padding:.6rem 0 .1rem;border-top:1px solid var(--d-line);margin:0}
+.v2-ctrs li:first-child{border-top:0;padding-top:.1rem}
+.v2-ctrs li::before{display:none !important}
+.v2-ch{margin:0 0 .15rem;font-size:.98rem;font-weight:800;color:var(--d-h2)}
+.v2-ctrs p{margin:0 0 .45rem}
+.v2-ctrs .cta{margin:0 !important;min-height:44px}
+.v2-bb .hb-wa{margin-top:.5rem}
+/* כותרת משנה (רמה 3) בתוך התוכן */
+.card.v2 .v2-in h5,.card.v2 .v2-sh{color:var(--d-h2) !important;font-weight:800}
+/* אזור יחיד מוצג ישירות */
+.v2-one{background:var(--d-cream) !important;padding:.5rem .5rem .65rem !important}
+.v2-one .v2-in{padding:0 .45rem}
+.v2-ot .v2-ai{display:none !important}
+/* ניגודיות גבוהה */
+html.hc .v2-blk{background:#000;border:1px solid #fff}
+html.hc .v2-bh,html.hc .v2-ot{background:#000;color:#fff;border-bottom:1px solid #fff;border-radius:0}
+html.hc .v2-bb,html.hc .v2-ev,html.hc .v2-sv,html.hc .v2-sl,html.hc .v2-sn,html.hc .v2-or{color:#fff}
+html.hc .v2-ev{background:#000;border:1px solid #fff}

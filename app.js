@@ -645,6 +645,7 @@ window.__tashBoot = function(data){
      התוכנית לכל כרטיס: data.cardV2.plans[id]; בלי תוכנית – תוכנית אוטומטית.
      ================================================================ */
   var V2NUM = /^(?:יש\s+)?((?:עד|לפחות|תוך|מעל)?\s*\d[\d,.]*(?:-\d[\d,.]*)?\s*(?:₪|%|ימי עבודה|ימים|יום|שעות|שעה|חודשים|חודש|שנים|שנה|לילות|בחינות|פעמים)(?![\u0590-\u05FF]))(.*)$/;
+  var V2STATT = {'היקף הזכאות':'משך החופשה','זמן טיפול':'זמן טיפול','תקופת ההחזר':'תקופת ההחזר'};
   var V2OPEN = {};   // אזורים פתוחים לכל כרטיס – בזיכרון בלבד, כדי שחזרה לכרטיס תשמור את המצב
   function v2On(r){ var C = data.cardV2; return !!(C && (C.all || (Array.isArray(C.ids) && C.ids.indexOf(r.id) > -1))); }
   /* נתיב לשדה: "guide/0/a", "rich/blocks/0/lines/1/text", "notes#מילים מתוך משפט" */
@@ -712,47 +713,49 @@ window.__tashBoot = function(data){
   function v2Body(r){
     var P = v2Plan(r), id = esc(r.id), h = '';
     if(r.subtitle) h += '<p class="v2-subt">'+esc(r.subtitle)+'</p>';
-    /* ---- רובד 1: המידע המרכזי ---- */
-    var key = '';
+    /* ---- רובד 1: המידע המרכזי – בלוקים עם כותרת אזור (רמה 2) ---- */
+    var key = '', nBlk = 0;
+    function blk(t, body, cls){ nBlk++; return '<section class="v2-blk'+(cls?' '+cls:'')+'">'+(t?'<h4 class="v2-bh">'+esc(t)+'</h4>':'')+'<div class="v2-bb">'+body+'</div></section>'; }
     var give = P.give && v2Get(r, P.give.from);
     /* תרגום מקוצר: הכרטיס בעברית, והתקציר בשפה שנבחרה – באותו כיוון כמו בכרטיס הרגיל */
     var SLg = (r._short && P.give && P.give.from==='summary') ? ' lang="'+esc(r._short)+'" dir="ltr"' : '';
-    if(give) key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.give.title||'מה הבקשה נותנת?')+'</h4><p class="v2-kp"'+SLg+'>'+hl(give)+'</p></div>';
-    if(P.who){
-      var whoT = v2Get(r, P.who.from), leads = [];
-      if(P.who.leadsOf) (P.who.pick||[]).forEach(function(i){ var x = ((r[P.who.leadsOf]||[])[i]); var sp = x && splitLead(x); if(sp) leads.push(sp[0]); });
-      if(Array.isArray(P.who.chips)) leads = leads.concat(P.who.chips.map(String));
-      if(whoT || leads.length) key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.who.title||'למי הבקשה מתאימה?')+'</h4>'+
-        (whoT?'<p class="v2-kp">'+hl(whoT)+'</p>':'')+
-        (leads.length?'<ul class="v2-chips">'+leads.map(function(l){ return '<li>'+hl(l)+'</li>'; }).join('')+'</ul>':'')+
-        (P.who.note?'<p class="v2-kn">'+esc(P.who.note)+'</p>':'')+'</div>';
-    }
     var facts = (P.facts||[]).map(function(f){ var t = v2Get(r, f.from); return t ? {l:f.label, t:t, ns:!!f.noStat} : null; }).filter(Boolean);
-    if(P.entGive && r.ent && (r.ent.give||[]).length){
-      key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.entGive.title||'מה הזכאות נותנת?')+'</h4><ul class="v2-facts v2-eg">'+r.ent.give.map(function(g){ return '<li><span class="v2-fl">'+hl(g.t)+'</span><span class="v2-fv"><b>'+esc(g.v)+'</b></span></li>'; }).join('')+'</ul>'+(r.ent.giveNote?'<p class="v2-kn">'+hl(r.ent.giveNote)+'</p>':'')+'</div>';
-    }
+    var hasEnt = !!(P.entGive && r.ent && (r.ent.give||[]).length);
     var STAT = [], REST = [];
-    facts.forEach(function(f){ var tx = String(f.t).replace(/\*\*/g,''), k = tx.indexOf(';'), hd = k > -1 ? tx.slice(0,k) : tx; if(f.l && !f.ns && V2NUM.test(tx.trim())){ f.v = k > -1 ? String(f.t).slice(0, String(f.t).indexOf(';')) : f.t; f.n = k > -1 ? String(f.t).slice(String(f.t).indexOf(';')+1).trim() : ''; STAT.push(f); } else REST.push(f); });
+    facts.forEach(function(f){ var tx = String(f.t).replace(/\*\*/g,''), k = tx.indexOf(';'); if(f.l && !f.ns && V2NUM.test(tx.trim())){ f.v = k > -1 ? String(f.t).slice(0, String(f.t).indexOf(';')) : f.t; f.n = k > -1 ? String(f.t).slice(String(f.t).indexOf(';')+1).trim() : ''; STAT.push(f); } else REST.push(f); });
+    var whoT = P.who ? v2Get(r, P.who.from) : '', leads = [];
+    if(P.who && P.who.leadsOf) (P.who.pick||[]).forEach(function(i){ var x = ((r[P.who.leadsOf]||[])[i]); var sp = x && splitLead(x); if(sp) leads.push(sp[0]); });
+    if(P.who && Array.isArray(P.who.chips)) leads = leads.concat(P.who.chips.map(String));
+    var onlyGive = give && !(whoT || leads.length) && !facts.length && !hasEnt;
+    if(onlyGive) key += '<p class="v2-plain"'+SLg+'>'+hl(give)+'</p>';
+    else if(give) key += blk(P.give.title||'מה הבקשה נותנת?', '<p class="v2-kp"'+SLg+'>'+hl(give)+'</p>');
+    if(whoT || leads.length) key += blk(P.who.title||'למי הבקשה מתאימה?',
+        (whoT?'<p class="v2-kp">'+hl(whoT)+'</p>':'')+
+        (leads.length?'<ul class="v2-rows">'+leads.map(function(l){ return '<li>'+hl(l)+'</li>'; }).join('')+'</ul>':'')+
+        (P.who.note?'<p class="v2-kn">'+esc(P.who.note)+'</p>':''));
+    if(hasEnt) key += blk(P.entGive.title||'מה הזכאות נותנת?', '<ul class="v2-eg">'+r.ent.give.map(function(g){ return '<li><span class="v2-el">'+hl(g.t)+'</span><b class="v2-ev">'+esc(g.v)+'</b></li>'; }).join('')+'</ul>'+(r.ent.giveNote?'<p class="v2-kn">'+hl(r.ent.giveNote)+'</p>':''));
     if(STAT.length){
-      key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.factsTitle||'נתונים מרכזיים')+'</h4><ul class="v2-stats'+(STAT.length===1?' one':'')+'">'+STAT.map(function(f){
-        var ic = /זמן|לוחות|מתי מגישים/.test(f.l) ? 'clock' : /₪|סכום|מענק/.test(f.t+f.l) ? 'coins' : /גיל/.test(f.l) ? 'who' : 'when';
+      var one = STAT.length === 1;
+      var sT = P.factsTitle || (one ? (V2STATT[STAT[0].l] || STAT[0].l) : (STAT.every(function(f){ return /זמן|תוקף|לוחות/.test(f.l); }) ? 'זמני טיפול ותוקף' : 'נתונים מרכזיים'));
+      var longN = [];
+      var cells = STAT.map(function(f){
         var raw = String(f.v||f.t).replace(/\*\*/g,'').trim(), mm = raw.match(V2NUM);
         var val = mm ? mm[1].trim() : raw, rest = mm ? mm[2].replace(/^[\s,–-]+/,'').trim() : '';
         var note = [rest, f.n].filter(Boolean).join('; ');
-        return '<li><span class="v2-si" aria-hidden="true">'+esvg(ic)+'</span><span class="v2-sl">'+esc(f.l)+'</span><span class="v2-sv">'+esc(val)+'</span>'+(note?'<span class="v2-sn">'+hl(note)+'</span>':'')+'</li>';
-      }).join('')+'</ul></div>';
+        if(note.length > 34){ longN.push([f.l, note]); note = ''; }
+        return '<li>'+(one && sT === f.l ? '' : '<span class="v2-sl">'+esc(f.l)+'</span>')+'<span class="v2-sv">'+esc(val)+'</span>'+(note?'<span class="v2-sn">'+hl(note)+'</span>':'')+'</li>';
+      }).join('');
+      key += blk(sT, '<ul class="v2-stats'+(one?' one':'')+'">'+cells+'</ul>'+longN.map(function(x){ return '<p class="v2-sx">'+(one?'':'<b>'+esc(x[0])+':</b> ')+hl(x[1])+'</p>'; }).join(''), 'stats');
     }
-    facts = REST;
-    if(facts.length) key += '<div class="v2-k">'+(STAT.length?'':'<h4 class="v2-kt">'+esc(P.factsTitle||'נתונים מרכזיים')+'</h4>')+'<ul class="v2-facts">'+facts.map(function(f){
-      if(f.l) return '<li><span class="v2-fl">'+esc(f.l)+'</span><span class="v2-fv">'+hl(f.t)+'</span></li>';
+    REST.forEach(function(f){
+      if(f.l){ key += blk(f.l, '<p class="v2-kp">'+hl(f.t)+'</p>', 'note'); return; }
       var sp = splitLead(f.t);
-      return sp ? '<li><span class="v2-fl">'+hl(sp[0])+'</span><span class="v2-fv">'+subFmt(sp[1])+'</span></li>' : '<li><span class="v2-fv">'+hl(f.t)+'</span></li>';
-    }).join('')+'</ul></div>';
-    var onlyGive = give && !P.who && !facts.length && !STAT.length && !(P.entGive && r.ent && (r.ent.give||[]).length);
-    if(onlyGive) h += '<p class="v2-plain"'+SLg+'>'+hl(give)+'</p>';
-    else if(key) h += '<section class="v2-key" aria-label="המידע המרכזי">'+key+'</section>';
+      key += sp ? blk(sp[0], '<div class="v2-kp">'+subFmt(sp[1])+'</div>', 'note') : blk('', '<p class="v2-kp">'+hl(f.t)+'</p>', 'note');
+    });
+    facts = REST;
+    if(key) h += '<section class="v2-key" aria-label="המידע המרכזי">'+key+'</section>';
     h += infoLinksHTML(r);
-    h += howBoxHTML(r);
+    h += howBoxV2(r);
     /* בדיקת ההתאמה – מיד אחרי המידע המרכזי */
     if((r.questions||[]).length) h += '<div class="v2-quiz"><button class="cta" data-quiz="'+id+'">בדיקת התאמה לקריטריונים</button><p class="v2-qn">הבדיקה עוזרת להתמצא, והיא לא אישור זכאות.</p><div id="qz-'+id+'" aria-live="polite"></div></div>';
     /* ---- רובד 2: אזורים נפתחים ---- */
@@ -887,6 +890,24 @@ window.__tashBoot = function(data){
       return '<article class="card"><div class="card-h" style="cursor:default"><span class="t"><h3>'+esc(r && r.title)+'</h3><span class="lede">לא הצלחנו להציג את הבקשה הזו כרגע. לפרטים אפשר לפנות למרכז פרט גולני או לסגל הת"ש ביחידה.</span></span></div></article>';
     }
   }
+  /* ההנחיה הסגולה כבלוק: כותרת קצרה ואותו נוסח בדיוק */
+  var ROUTE_T = {self:'הגשה עצמית בת"ש בטאץ\'', kself:'הגשה עצמית באתר', other:'דרך ההגשה והמימוש', info:'למי פונים', auto:'מימוש אוטומטי'};
+  function routeBlock(r){
+    var t = '', body = '';
+    if(ROUTE_BOX[r.route]){ t = ROUTE_BOX[r.route][0]; body = ROUTE_BOX[r.route].slice(1).map(function(l){ return '<p>'+l+'</p>'; }).join(''); }
+    else if(r.route==='other'){ t = ROUTE_T.other; body = '<p>'+esc(r.routeTo||'')+'</p>'; }
+    else { t = ROUTE_T[r.route] || ''; body = '<p>'+String(ROUTE[r.route]||'').replace(/^[^\u0590-\u05FF<]+/,'')+'</p>'; }
+    return '<section class="v2-blk purple route-blk r-'+esc(r.route)+'"><h4 class="v2-bh">'+esc(t)+'</h4><div class="v2-bb">'+body+'</div></section>';
+  }
+  function howBoxV2(r){
+    var hb = r.howBox; if(!hb) return ''; var d = hb.direct || {};
+    return '<section class="v2-blk purple"><h4 class="v2-bh">איך מממשים את ההטבה?</h4><div class="v2-bb"><p>יש שתי דרכים – בוחרים אחת:</p></div></section>'+
+      '<section class="v2-blk"><h4 class="v2-bh">פנייה ישירה למרכז פרט גולני</h4><div class="v2-bb"><p>'+esc(d.text)+'</p>'+(safeUrl(d.url)?'<a class="hb-wa" href="'+esc(d.url)+'" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> '+esc(d.label)+'</a>':'')+'</div></section>'+
+      '<p class="v2-or"><span>או</span></p>'+
+      '<section class="v2-blk"><h4 class="v2-bh">הגשה עצמאית במופת – דרך המרכז שמתאים לך</h4><div class="v2-bb"><ul class="v2-ctrs">'+(hb.centers||[]).map(function(c){
+        return '<li><h5 class="v2-ch">'+esc(c.name)+'</h5><p>'+(c.whoLead?'<b>'+esc(c.whoLead)+'</b> ':'')+esc(c.who)+'</p>'+(safeUrl(c.url)?'<a class="cta" href="'+esc(c.url)+'" target="_blank" rel="noopener" aria-label="להגשה דרך '+esc(c.name)+'">להגשה ↗</a>':'')+'</li>';
+      }).join('')+'</ul></div></section>';
+  }
   function howBoxHTML(r){
     var id = esc(r.id), h = '';
     if(r.howBox){
@@ -921,7 +942,8 @@ window.__tashBoot = function(data){
         '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
       '</button>'+
       '<div class="card-b" id="b-'+id+'" role="region" aria-labelledby="h-'+id+'" hidden>';
-    if(CP && r.route) h += '<div class="crow-route">'+(ROUTE_BOX[r.route] ? '<span class="route r-'+esc(r.route)+' rbox">'+'<b class="rb-t">'+ROUTE_BOX[r.route][0]+'</b>'+ROUTE_BOX[r.route].slice(1).map(function(l){ return '<span class="rb-l">'+l+'</span>'; }).join('')+'</span>' : routeHTML(r))+'</div>';
+    if(CP && r.route && v2On(r)){ if(!r.howBox) h += routeBlock(r); }
+    else if(CP && r.route) h += '<div class="crow-route">'+(ROUTE_BOX[r.route] ? '<span class="route r-'+esc(r.route)+' rbox">'+'<b class="rb-t">'+ROUTE_BOX[r.route][0]+'</b>'+ROUTE_BOX[r.route].slice(1).map(function(l){ return '<span class="rb-l">'+l+'</span>'; }).join('')+'</span>' : routeHTML(r))+'</div>';
     if(r._short && r._shortNote) h += '<p class="he-only short-note"'+SL+'>'+esc(r._shortNote)+'</p>';
     var sn = 0;
     if(!v2On(r)) h += howBoxHTML(r);
@@ -1619,8 +1641,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=30e9141e8b')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=30e9141e8b&t=' + Date.now()); }); })
+  get('data.json?v=4462b42709')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4462b42709&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
