@@ -819,6 +819,9 @@ window.__tashBoot = function(data){
       if(q.length) secs.forEach(function(s){ var t = norm(String(s.body+' '+s.title).replace(/<[^>]+>/g,' ')).replace(/["'׳״]/g,''); if(q.some(function(w){ return t.indexOf(w) > -1; })) open[s.key] = 1; });
       var all = secs.every(function(s){ return open[s.key]; });
       var one = secs.length === 1;
+      if(one){
+        h += '<section class="v2-one" aria-labelledby="v2o-'+id+'"><h4 class="v2-ot" id="v2o-'+id+'"><span class="v2-ai" aria-hidden="true">'+v2Svg(secs[0].ic)+'</span>'+esc(secs[0].title)+'</h4><div class="v2-in">'+secs[0].body+'</div></section>';
+      } else {
       h += '<section class="v2-more'+(one?' one':'')+'" aria-label="'+esc(one ? secs[0].title : 'כל מה שצריך לדעת')+'">'+(one ? '' : '<div class="v2-mh"><h4 class="v2-mt" id="v2h-'+id+'">כל מה שצריך לדעת</h4>'+
         '<button type="button" class="v2-all" data-v2-all="'+id+'" aria-expanded="'+all+'">'+(all?'סגירת כל המידע':'הצגת כל המידע')+'</button></div>')+'<div class="v2-list">'+
         secs.map(function(s){
@@ -829,6 +832,7 @@ window.__tashBoot = function(data){
               '<svg class="v2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
             '</button></h5><div class="v2-ab-b" id="'+sid+'" role="region" aria-label="'+esc(s.title)+'"'+(o?'':' hidden')+'><div class="v2-in">'+s.body+'</div></div></div>';
         }).join('')+'</div></section>';
+      }
     }
     /* ---- כפתור ההגשה / המימוש – מחוץ לאזורים ---- */
     var sb = (r.ent || P.noAct) ? '' : submitBtn(r);
@@ -1615,8 +1619,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=22256b3378')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=22256b3378&t=' + Date.now()); }); })
+  get('data.json?v=30e9141e8b')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=30e9141e8b&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;

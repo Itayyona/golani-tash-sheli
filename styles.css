@@ -2283,3 +2283,8 @@ html.theme-olive:not(.hc) .row-i,.v2-ai,.v2-si{color:var(--p3-icon) !important}
 .card.v2 .v2-eg .v2-fv{flex:none;font-size:1.1rem;color:#49392A}
 html.theme-olive:not(.hc) .card.v2 .hb-opt p,html.theme-olive:not(.hc) .card.v2 .hb-centers span{font-weight:500 !important}
 html.theme-olive:not(.hc) .card.v2 .hb-centers .hb-lead{font-weight:800 !important}
+.v2-one{margin-top:.7rem;background:var(--p4-inner);border-radius:14px;padding:.75rem .9rem}
+.v2-ot{display:flex;align-items:center;gap:.5rem;margin:0 0 .45rem;font-size:1rem;font-weight:800;color:#49392A}
+.v2-ot .v2-ai{width:22px !important;height:22px !important}
+.v2-one .v2-in > :first-child{margin-top:0}
+html.hc .v2-one{background:#000;border:1px solid #fff}
