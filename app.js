@@ -387,13 +387,6 @@ window.__tashBoot = function(data){
     kself: '💻 <b>כל הבקשה מתבצעת באתר</b> – מגישים בעצמך דרך הקישור שבסוף הבקשה.',
     info: 'ℹ️ <b>את הבקשה הזו לא מגישים דרך האתר.</b> לפרטים ולעזרה – מרכז פרט גולני או סגל הת"ש ביחידה.'
   };
-  var ROUTE_SHORT = {self:'הגשה עצמית בת"ש בטאץ\'', open:'פתיחה בת"ש בטאץ\' והמשך מול המש"קית', staff:'מול מש"קית הת"ש', auto:'לא צריך להגיש', kself:'הגשה עצמית באתר', info:'לא מגישים דרך האתר', other:'דרך הגשה אחרת – פירוט בבקשה'};
-  function rowMeta(r, p){
-    var bits = [];
-    if(r.route && ROUTE_SHORT[r.route]) bits.push('<span class="rm-r rm-'+esc(r.route)+'">'+ROUTE_SHORT[r.route]+'</span>');
-    if(p && p.n) bits.push('<span class="rm-d">'+(p.n===1?'מסמך אחד':p.n+' מסמכים')+'</span>');
-    return bits.length ? '<span class="rmeta"'+(r._short?' data-i18n-ok':'')+'>'+bits.join('<span class="rm-s" aria-hidden="true"> · </span>')+'</span>' : '';
-  }
   function routeHTML(r, cls){
     if(!r.route) return '';
     var txt = r.route==='other' ? '📍 <b>'+esc(r.routeTo||'')+'</b>' : ROUTE[r.route];
@@ -610,7 +603,7 @@ window.__tashBoot = function(data){
      התוכנית לכל כרטיס: data.cardV2.plans[id]; בלי תוכנית – תוכנית אוטומטית.
      ================================================================ */
   var V2OPEN = {};   // אזורים פתוחים לכל כרטיס – בזיכרון בלבד, כדי שחזרה לכרטיס תשמור את המצב
-  function v2On(r){ var C = data.cardV2; return !!(C && Array.isArray(C.ids) && C.ids.indexOf(r.id) > -1 && !r.ent); }
+  function v2On(r){ var C = data.cardV2; return !!(C && (C.all || (Array.isArray(C.ids) && C.ids.indexOf(r.id) > -1))); }
   /* נתיב לשדה: "guide/0/a", "rich/blocks/0/lines/1/text", "notes#מילים מתוך משפט" */
   function v2Get(r, path){
     if(!path) return null;
@@ -620,6 +613,7 @@ window.__tashBoot = function(data){
     return (typeof v === 'string' && v) ? v : null;
   }
   /* פיצול טקסט ארוך לרשימת משפטים – רק בגבול משפט ברור (נקודה ורווח לפני אות) */
+  function v2Get2(r, path){ var v = r; String(path||'').split('/').forEach(function(k){ if(v != null) v = v[/^\d+$/.test(k) ? +k : k]; }); return v; }
   function v2Sentences(t){
     if(typeof t !== 'string' || !t) return [];
     var out = [], last = 0, re = /\.\s+(?=[\u0590-\u05FFA-Za-z(])/g, m;
@@ -674,6 +668,7 @@ window.__tashBoot = function(data){
   function v2Svg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(V2IC[k]||V2IC.info)+'</svg>'; }
   function v2Body(r){
     var P = v2Plan(r), id = esc(r.id), h = '';
+    if(r.subtitle) h += '<p class="v2-subt">'+esc(r.subtitle)+'</p>';
     /* ---- רובד 1: המידע המרכזי ---- */
     var key = '';
     var give = P.give && v2Get(r, P.give.from);
@@ -690,12 +685,16 @@ window.__tashBoot = function(data){
         (P.who.note?'<p class="v2-kn">'+esc(P.who.note)+'</p>':'')+'</div>';
     }
     var facts = (P.facts||[]).map(function(f){ var t = v2Get(r, f.from); return t ? {l:f.label, t:t} : null; }).filter(Boolean);
+    if(P.entGive && r.ent && (r.ent.give||[]).length){
+      key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.entGive.title||'מה הזכאות נותנת?')+'</h4><ul class="v2-facts">'+r.ent.give.map(function(g){ return '<li><span class="v2-fl">'+hl(g.t)+'</span><span class="v2-fv"><b>'+esc(g.v)+'</b></span></li>'; }).join('')+'</ul>'+(r.ent.giveNote?'<p class="v2-kn">'+hl(r.ent.giveNote)+'</p>':'')+'</div>';
+    }
     if(facts.length) key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.factsTitle||'נתונים מרכזיים שכדאי להכיר')+'</h4><ul class="v2-facts">'+facts.map(function(f){
       if(f.l) return '<li><span class="v2-fl">'+esc(f.l)+'</span><span class="v2-fv">'+hl(f.t)+'</span></li>';
       var sp = splitLead(f.t);
       return sp ? '<li><span class="v2-fl">'+hl(sp[0])+'</span><span class="v2-fv">'+subFmt(sp[1])+'</span></li>' : '<li><span class="v2-fv">'+hl(f.t)+'</span></li>';
     }).join('')+'</ul></div>';
     if(key) h += '<section class="v2-key" aria-label="המידע המרכזי">'+key+'</section>';
+    h += infoLinksHTML(r);
     /* בדיקת ההתאמה – מיד אחרי המידע המרכזי */
     if((r.questions||[]).length) h += '<div class="v2-quiz"><button class="cta" data-quiz="'+id+'">בדיקה אם אני עומד/ת בקריטריונים</button><p class="v2-qn">הבדיקה עוזרת להתמצא, והיא לא אישור זכאות.</p><div id="qz-'+id+'" aria-live="polite"></div></div>';
     /* ---- רובד 2: אזורים נפתחים ---- */
@@ -737,6 +736,16 @@ window.__tashBoot = function(data){
       } else if(g.k==='rich'){
         var B = (r.rich && r.rich.blocks) || [];
         (g.blocks||[]).forEach(function(bi, n){ var bk = B[bi]; if(!bk) return; if(n===0 && !g.title && bk.title){ var tl = String(bk.title).split('\n'); title = tl[0]; if(g.sub == null) sub = tl[1] || ''; body += richBlock(bk, true); } else body += richBlock(bk); });
+      } else if(g.k==='text'){
+        var tx = v2Get(r, g.from); if(tx) body = '<p class="v2-p">'+hl(tx)+'</p>';
+      } else if(g.k==='list'){
+        var LL = v2Get2(r, g.from); if(Array.isArray(LL) && LL.length) body = '<ul class="crit">'+LL.map(critItem).join('')+'</ul>';
+      } else if(g.k==='related'){
+        var RL = (r.related||[]).filter(function(x){ var o = byId(x.id); return o && inTrack(o); });
+        if(RL.length) body = '<div class="ent-rel">'+RL.map(function(x){ return '<button type="button" class="ent-go" data-faq-open="'+esc(x.id)+'"><span class="ent-l">'+esc(x.label||byId(x.id).title)+'</span><span aria-hidden="true">‹</span></button>'; }).join('')+'</div>';
+      } else if(g.k==='calc'){
+        body = calcHTML(r).replace(/<h3 class="plain-h"[^>]*>[\s\S]*?<\/h3>/,'');
+        if(!g.title && r.calc) title = r.calc.title || 'מחשבון';
       } else if(g.k==='faq'){
         var F = (Array.isArray(data.faq)?data.faq:[]).filter(function(f){ return f && f.q && f.a && Array.isArray(f.ids) && f.ids.indexOf(r.id) > -1; });
         if(F.length) body = '<dl class="v2-qa v2-faq">'+F.map(function(f){
@@ -762,7 +771,8 @@ window.__tashBoot = function(data){
         }).join('')+'</div></section>';
     }
     /* ---- כפתור ההגשה / המימוש – מחוץ לאזורים ---- */
-    var sb = submitBtn(r);
+    var sb = (r.ent || P.noAct) ? '' : submitBtn(r);
+    if(sb && sb.indexOf('class="route-again"') > -1) sb = '';   /* ההנחיה הסגולה כבר מופיעה בראש הכרטיס */
     if(sb) h += '<div class="v2-act">'+sb+'</div>';
     if(r.updated) h += '<p class="count" style="margin-top:.8rem">עודכן: '+esc(r.updated)+'</p>';
     return h;
@@ -807,7 +817,8 @@ window.__tashBoot = function(data){
     var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
     /* תרגום מקוצר: הכרטיס בעברית, והכותרת והתקציר בשפה שנבחרה */
     var SL = r._short ? ' lang="'+esc(r._short)+'" dir="ltr"' : '';
-    var CP = compactNow, RI = CP ? ((data.rowIcons||{})[r.id]||'') : '', ONE = CP;
+    var CP = compactNow, RI = '', ONE = CP, LEDE = CP ? (((data.cardV2||{}).ledes||{})[r.id] || '') : '';
+    var LEDE_T = LEDE && window.__tashT ? window.__tashT(LEDE) : LEDE, LEDE_A = (LEDE_T !== LEDE && window.__tashI18n) ? ' lang="'+esc(window.__tashI18n.lang)+'" dir="ltr" data-i18n-ok' : '';
     var h = '<article class="card'+(r.ent?' ent':'')+(CP?' crow':'')+(ONE?' one':'')+(v2On(r)?' v2':'')+'"'+(r._he?' lang="he" dir="rtl" data-he="1"':'')+(r._short?' data-short="1"':'')+'>'+
       '<button class="card-h" aria-expanded="false" aria-controls="b-'+id+'" id="h-'+id+'"'+(CP && r._short ? ' dir="ltr"' : '')+'>'+
         (RI?'<span class="row-i" aria-hidden="true">'+esvg(RI)+'</span>':'')+
@@ -815,7 +826,7 @@ window.__tashBoot = function(data){
           (r.category && !grouped && !state.cat?'<span class="tag">'+esc(r.category)+'</span>':'')+
           (p.n?'<span class="tag">'+(p.n===1?'מסמך אחד':p.n+' מסמכים')+'</span>':(hasDocs(r)?'<span class="tag">מסמכים לפי מצב</span>':''))+(r.selfSubmit?'<span class="tag self">אפשר להגיש בעצמך</span>':'')+
           (r.example?'<span class="tag ex">דוגמה</span>':'')+
-        '</span>'+(CP?rowMeta(r,p):'')+(r.summary?'<span class="lede"'+SL+'>'+esc(String(ONE?String(r.summary).replace(/^\*\*[^*]*\?\*\*\s*/,''):r.summary).replace(/\*\*/g,''))+'</span>':'')+(state.needIds && state.needWhy[r.id] ? '<span class="why" style="display:block">קשור ל: '+esc(state.needWhy[r.id].join(', '))+'</span>' : '')+'<span>'+
+        '</span>'+(LEDE?'<span class="lede"'+LEDE_A+'>'+esc(LEDE_T)+'</span>':'')+(!LEDE && r.summary?'<span class="lede"'+SL+'>'+esc(String(ONE?String(r.summary).replace(/^\*\*[^*]*\?\*\*\s*/,''):r.summary).replace(/\*\*/g,''))+'</span>':'')+(state.needIds && state.needWhy[r.id] ? '<span class="why" style="display:block">קשור ל: '+esc(state.needWhy[r.id].join(', '))+'</span>' : '')+'<span>'+
         '</span></span>'+
         '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
       '</button>'+
@@ -1529,8 +1540,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=ef5c12aceb')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=ef5c12aceb&t=' + Date.now()); }); })
+  get('data.json?v=82412edbe9')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=82412edbe9&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
