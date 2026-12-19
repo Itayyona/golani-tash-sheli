@@ -2281,3 +2281,5 @@ html.theme-olive:not(.hc) .row-i,.v2-ai,.v2-si{color:var(--p3-icon) !important}
 .card.v2 .v2-eg .v2-fl{font-weight:600 !important;color:#49392A}
 .card.v2 .v2-eg .v2-fl::after{content:none}
 .card.v2 .v2-eg .v2-fv{flex:none;font-size:1.1rem;color:#49392A}
+html.theme-olive:not(.hc) .card.v2 .hb-opt p,html.theme-olive:not(.hc) .card.v2 .hb-centers span{font-weight:500 !important}
+html.theme-olive:not(.hc) .card.v2 .hb-centers .hb-lead{font-weight:800 !important}
