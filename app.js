@@ -399,7 +399,7 @@ window.__tashBoot = function(data){
       links = [{label:'להגשת הבקשה בת"ש בטאץ\'', url:data.tashTouchUrl}].concat(links);
     }
     if(links.length){
-      return links.map(function(l,i){ return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>'; }).join('')
+      return links.map(function(l,i){ var lb = String(l.label||''); if(r.route==='open' && lb.indexOf('להגשת הבקשה בת"ש בטאץ')===0) lb = lb.replace('להגשת הבקשה','לפתיחת הבקשה'); return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(lb)+'</a>'; }).join('')
         + (state.track==='קבע' ? '<p class="login-note">🔒 הקישור נפתח באתר הרשמי של צה"ל ויבקש קודם הזדהות עם המשתמש האישי שלך.</p>' : '<p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>');
     }
     var keva = state.track==='קבע';
@@ -411,6 +411,43 @@ window.__tashBoot = function(data){
 
   /* ---------- כרטיס זכאות (חופשה שמממשים מול המפקד/ת – לא בקשת ת"ש) ---------- */
   var EI = {
+    baby:'<path d="M9 12h.01M15 12h.01M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>',
+    wallet:'<path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14.5A1.5 1.5 0 0 1 21 9.5V12h-3.5a2 2 0 0 0 0 4H21v2.5a1.5 1.5 0 0 1-1.5 1.5H5a2 2 0 0 1-2-2V6"/>',
+    handcoin:'<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+    banknote:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6 12h.01M18 12h.01"/>',
+    sofa:'<path d="M20 9V6.5A2.5 2.5 0 0 0 17.5 4h-11A2.5 2.5 0 0 0 4 6.5V9"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2M19 18v2"/>',
+    bed:'<path d="M3 5v15"/><path d="M3 9h15a3 3 0 0 1 3 3v8"/><path d="M3 16h18"/><path d="M7 9v7"/>',
+    key:'<circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 9.65-9.65"/><path d="m18 5 2.5 2.5"/><path d="m15 8 2 2"/>',
+    homecoin:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h6.5"/><circle cx="17.5" cy="16.5" r="3.8"/><path d="M17.5 14.8v3.4"/>',
+    truck:'<path d="M14 17V6.5A1.5 1.5 0 0 0 12.5 5h-9A1.5 1.5 0 0 0 2 6.5V17h2"/><path d="M14 9h3.5l3.5 4.2V17h-2"/><path d="M9.5 17h5"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    box:'<path d="M21 8.2v7.6a1.5 1.5 0 0 1-.8 1.3l-7.4 4.1a1.6 1.6 0 0 1-1.6 0l-7.4-4.1a1.5 1.5 0 0 1-.8-1.3V8.2a1.5 1.5 0 0 1 .8-1.3l7.4-4.1a1.6 1.6 0 0 1 1.6 0l7.4 4.1a1.5 1.5 0 0 1 .8 1.3z"/><path d="M3.3 7.4 12 12.2l8.7-4.8M12 22V12.2M7.5 4.9l9 5"/>',
+    car:'<path d="M5 17H3.5a1 1 0 0 1-1-1v-3.3a2 2 0 0 1 .3-1L4.6 8a2 2 0 0 1 1.7-1h8.9a2 2 0 0 1 1.5.7l2.6 3.1 2.1.6a1.5 1.5 0 0 1 1.1 1.4V16a1 1 0 0 1-1 1H19"/><path d="M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 11h16"/>',
+    bus:'<rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M4 11h16M8 3v8M16 3v8"/><path d="M7 18v2.5M17 18v2.5"/><path d="M7.5 14.5h.01M16.5 14.5h.01"/>',
+    luggage:'<rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M9 11v4M15 11v4"/><path d="M8 19v2M16 19v2"/>',
+    briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/>',
+    calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
+    receipt:'<path d="M5 2.5v19l2.3-1.4 2.4 1.4 2.3-1.4 2.3 1.4 2.4-1.4 2.3 1.4v-19l-2.3 1.4-2.4-1.4L12 3.9 9.7 2.5 7.3 3.9z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',
+    shirt:'<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/>',
+    chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 9.6 9.6 0 0 1-3.6-.7L3 20.5l1.5-4.2A7.9 7.9 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8.3 8.4 8.4 0 0 1 9 8.3z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+    book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    tooth:'<path d="M7.5 3C5 3 3.5 4.8 3.5 7.2c0 2.8 1.4 4.2 1.9 6.6.4 2 .9 7.2 2.6 7.2 1.5 0 1.6-3.9 2.6-5.4.6-.8 2.2-.8 2.8 0 1 1.5 1.1 5.4 2.6 5.4 1.7 0 2.2-5.2 2.6-7.2.5-2.4 1.9-3.8 1.9-6.6C20.5 4.8 19 3 16.5 3c-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>',
+    wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+    shield:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+    mountain:'<path d="M8 4 2.5 19h19L15.5 9l-3.2 4.6z"/>',
+    thermo:'<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/><path d="M12 15v-4"/>',
+    blocks:'<rect x="3.5" y="12.5" width="7.5" height="7.5" rx="1.2"/><rect x="13" y="12.5" width="7.5" height="7.5" rx="1.2"/><rect x="8.2" y="3.5" width="7.5" height="7.5" rx="1.2"/>',
+    handheart:'<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.9l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.7 2.7 0 0 0 16 4a2.8 2.8 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12z"/>',
+    parent:'<circle cx="9" cy="6" r="2.7"/><path d="M4.5 21v-5.5a4.5 4.5 0 0 1 9 0"/><circle cx="17" cy="12" r="2"/><path d="M14.2 21v-2.6a2.8 2.8 0 0 1 5.6 0V21"/>',
+    idcard:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5a3.4 3.4 0 0 1 6.4 0M14.5 9.5h3.5M14.5 13h3.5"/>',
+    building:'<rect x="4.5" y="2.5" width="15" height="19" rx="1.5"/><path d="M10 21.5v-4h4v4"/><path d="M8.5 6.5h.01M12 6.5h.01M15.5 6.5h.01M8.5 10h.01M12 10h.01M15.5 10h.01M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01"/>',
+    sprout:'<path d="M12 21v-9"/><path d="M12 12C12 8 9.5 5.5 5 5.5c0 4.5 2.5 6.5 7 6.5z"/><path d="M12 14.5c0-3.3 2.2-5.5 6-5.5 0 3.8-2.2 5.5-6 5.5z"/><path d="M8 21h8"/>',
+    bolt:'<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11H12z"/>',
+    store:'<path d="M3.5 9 5 4h14l1.5 5"/><path d="M3.5 9h17v1.5a2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.8 0z"/><path d="M5 13.2V20h14v-6.8"/><path d="M10 20v-4h4v4"/>',
+    hourglass:'<path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.6a4 4 0 0 0 1.2 2.8L12 12l3.3-3.1a4 4 0 0 0 1.2-2.8V2.5M7.5 21.5v-3.6a4 4 0 0 1 1.2-2.8L12 12l3.3 3.1a4 4 0 0 1 1.2 2.8v3.6"/>',
+    steer:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2V21M9.8 12H3M14.2 12H21"/>',
+    backpack:'<path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20z"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"/><path d="M8.5 21.5v-5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v5M9 10.5h6"/>',
     give:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0"/>',
     who:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5M14.5 14.3c.8-.5 1.7-.8 2.6-.8 2.4 0 4.4 1.9 4.4 5"/>',
     when:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -640,14 +677,14 @@ window.__tashBoot = function(data){
     return {give:{from:'summary'}, groups:g};
   }
   var V2T = {
-    elig:   ['תנאי הזכאות המלאים', 'כל הקריטריונים והתנאים לקבלת הזכאות', 'check'],
-    guide:  ['מה כוללת הזכאות?', 'מה מקבלים ואיך זה עובד', 'give'],
-    docs:   ['אישורים ומסמכים נדרשים', 'כל מה שצריך להכין מראש', 'docs'],
-    how:    ['איך מגישים את הבקשה?', 'שלבי ההגשה והגורם שאליו פונים', 'route'],
-    notes:  ['חשוב לדעת', 'דגשים, מגבלות וחריגים', 'know'],
+    elig:   ['תנאי הזכאות', '', 'check'],
+    guide:  ['מה כוללת הזכאות?', '', 'give'],
+    docs:   ['אישורים ומסמכים נדרשים', '', 'docs'],
+    how:    ['איך מגישים את הבקשה?', '', 'route'],
+    notes:  ['חשוב לדעת', '', 'know'],
     tables: ['סכומים והיקף הסיוע', 'התקרות החודשיות', 'coins'],
     rich:   ['', '', 'info'],
-    faq:    ['שאלות נפוצות', 'תשובות לשאלות שחוזרות', 'q']
+    faq:    ['שאלות נפוצות', '', 'q']
   };
   var V2IC = {
     check:'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.6"/>',
@@ -688,7 +725,16 @@ window.__tashBoot = function(data){
     if(P.entGive && r.ent && (r.ent.give||[]).length){
       key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.entGive.title||'מה הזכאות נותנת?')+'</h4><ul class="v2-facts">'+r.ent.give.map(function(g){ return '<li><span class="v2-fl">'+hl(g.t)+'</span><span class="v2-fv"><b>'+esc(g.v)+'</b></span></li>'; }).join('')+'</ul>'+(r.ent.giveNote?'<p class="v2-kn">'+hl(r.ent.giveNote)+'</p>':'')+'</div>';
     }
-    if(facts.length) key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.factsTitle||'נתונים מרכזיים שכדאי להכיר')+'</h4><ul class="v2-facts">'+facts.map(function(f){
+    var STAT = [], REST = [];
+    facts.forEach(function(f){ var tx = String(f.t).replace(/\*\*/g,''), k = tx.indexOf(';'), hd = k > -1 ? tx.slice(0,k) : tx; if(f.l && /\d/.test(hd) && hd.length <= 40 && hd.indexOf(':') < 0){ f.v = k > -1 ? String(f.t).slice(0, String(f.t).indexOf(';')) : f.t; f.n = k > -1 ? String(f.t).slice(String(f.t).indexOf(';')+1).trim() : ''; STAT.push(f); } else REST.push(f); });
+    if(STAT.length){
+      key += '<div class="v2-k"><h4 class="v2-kt">'+esc(P.factsTitle||'נתונים מרכזיים שכדאי להכיר')+'</h4><ul class="v2-stats'+(STAT.length===1?' one':'')+'">'+STAT.map(function(f){
+        var ic = /זמן|לוחות|מתי מגישים/.test(f.l) ? 'clock' : /₪|סכום|מענק/.test(f.t+f.l) ? 'coins' : /גיל/.test(f.l) ? 'who' : 'when';
+        return '<li><span class="v2-st"><span class="v2-si" aria-hidden="true">'+esvg(ic)+'</span><span class="v2-sv">'+hl(f.v||f.t)+'</span></span><span class="v2-sl">'+esc(f.l)+'</span>'+(f.n?'<span class="v2-sn">'+hl(f.n)+'</span>':'')+'</li>';
+      }).join('')+'</ul></div>';
+    }
+    facts = REST;
+    if(facts.length) key += '<div class="v2-k">'+(STAT.length?'':'<h4 class="v2-kt">'+esc(P.factsTitle||'נתונים מרכזיים שכדאי להכיר')+'</h4>')+'<ul class="v2-facts">'+facts.map(function(f){
       if(f.l) return '<li><span class="v2-fl">'+esc(f.l)+'</span><span class="v2-fv">'+hl(f.t)+'</span></li>';
       var sp = splitLead(f.t);
       return sp ? '<li><span class="v2-fl">'+hl(sp[0])+'</span><span class="v2-fv">'+subFmt(sp[1])+'</span></li>' : '<li><span class="v2-fv">'+hl(f.t)+'</span></li>';
@@ -817,7 +863,7 @@ window.__tashBoot = function(data){
     var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
     /* תרגום מקוצר: הכרטיס בעברית, והכותרת והתקציר בשפה שנבחרה */
     var SL = r._short ? ' lang="'+esc(r._short)+'" dir="ltr"' : '';
-    var CP = compactNow, RI = '', ONE = CP, LEDE = CP ? (((data.cardV2||{}).ledes||{})[r.id] || '') : '';
+    var CP = compactNow, RI = CP ? ((data.rowIcons||{})[r.id]||'') : '', ONE = CP, LEDE = CP ? (((data.cardV2||{}).ledes||{})[r.id] || '') : '';
     var LEDE_T = LEDE && window.__tashT ? window.__tashT(LEDE) : LEDE, LEDE_A = (LEDE_T !== LEDE && window.__tashI18n) ? ' lang="'+esc(window.__tashI18n.lang)+'" dir="ltr" data-i18n-ok' : '';
     var h = '<article class="card'+(r.ent?' ent':'')+(CP?' crow':'')+(ONE?' one':'')+(v2On(r)?' v2':'')+'"'+(r._he?' lang="he" dir="rtl" data-he="1"':'')+(r._short?' data-short="1"':'')+'>'+
       '<button class="card-h" aria-expanded="false" aria-controls="b-'+id+'" id="h-'+id+'"'+(CP && r._short ? ' dir="ltr"' : '')+'>'+
@@ -1540,8 +1586,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=82412edbe9')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=82412edbe9&t=' + Date.now()); }); })
+  get('data.json?v=4642ac25c6')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4642ac25c6&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;

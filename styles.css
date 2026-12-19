@@ -2134,3 +2134,86 @@ html.hc .crow-route .g-ri{flex:none;width:22px;height:22px}
 html.hc .crow-route .g-ri svg{width:22px;height:22px}
 html.hc .crow-route .route{display:flex;gap:.6rem;align-items:flex-start}
 html.hc .crow-route .route,html.hc .crow-route .route b{color:#fff}
+
+/* ================= ליטוש v3 (תצוגה מקדימה) ================= */
+:root{--p3-page:#F0E6D3;--p3-card:#F9F5EB;--p3-line:#DDD0B9;--p3-ibox:#EAE5D7;--p3-icon:#687057;--p3-title:#49392A;--p3-text:#79634D;--p3-div:#E7DDCB}
+/* 1. כותרת עליונה בשורה אחת */
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header{padding:.4rem .75rem !important}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .top{flex-wrap:nowrap !important;gap:.45rem !important;row-gap:0 !important;min-height:48px !important;align-items:center}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .bar-name{order:1 !important;margin-inline-end:0 !important;font-size:1.6rem !important;white-space:nowrap}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .brand{order:2 !important;margin-inline-end:auto !important;flex:none}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .brand .logo{width:30px !important;height:30px !important}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg{order:3 !important;flex:none}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg button{min-height:36px !important;padding:0 .7rem !important}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .lang-btn{order:4 !important;margin:0 !important;min-height:40px;flex:none}
+html.theme-olive:not(.hc) body.in-app:not(.at-start) header .g-menu-btn{order:5 !important;width:40px !important;height:40px !important;flex:none}
+@media (max-width:374px){
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header{padding:.4rem .5rem !important}
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .top{gap:.3rem !important}
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .bar-name{font-size:1.35rem !important}
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .lang-btn > span{display:none}
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg button{padding:0 .5rem !important}
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .brand .logo{width:26px !important;height:26px !important}
+}
+article.card{scroll-margin-top:72px}
+/* 2. כותרת קטגוריה נמוכה יותר */
+html.theme-olive:not(.hc) #topicHead:not([hidden]){min-height:0 !important;padding:.7rem 1rem .7rem !important;margin-bottom:.8rem !important;border-radius:20px !important;gap:.3rem !important}
+html.theme-olive:not(.hc) #topicHead .crumbs{position:static !important;align-self:flex-start;margin:0 0 .15rem !important}
+html.theme-olive:not(.hc) #topicHead h2{font-size:2.3rem !important;line-height:1 !important}
+html.theme-olive:not(.hc) #topicHead .g-th-count{margin-top:.45rem !important;padding-top:.4rem !important;font-size:.88rem !important}
+/* 3. רקע רגוע במסכי רשימות הבקשות */
+html.theme-olive:not(.hc) body[data-mode="topic"]{background:linear-gradient(rgba(240,230,211,.78),rgba(240,230,211,.78)),#efe2c6 url(img/i-95100a5a4d.webp) center top/100% auto repeat-y !important}
+/* 4. כרטיסיות הבקשות */
+html.theme-olive:not(.hc) article.card.crow{background:var(--p3-card) !important;border:1px solid var(--p3-line) !important;box-shadow:0 1px 2px rgba(73,57,42,.05) !important;border-radius:16px !important;margin-bottom:.5rem}
+html.theme-olive:not(.hc) article.card.crow .card-h{background:transparent !important;padding:.65rem .8rem !important;min-height:56px;gap:.7rem}
+html:not(.hc) article.card.crow .card-h h3{color:var(--p3-title) !important}
+html:not(.hc) article.card.crow .card-h .lede{color:var(--p3-text) !important}
+html.theme-olive:not(.hc) .row-i{width:38px;height:38px;border-radius:11px;background:var(--p3-ibox);color:var(--p3-icon)}
+.row-i svg{width:22px;height:22px}
+html.theme-olive:not(.hc) article.card.crow .card-h .chev{color:#8B7660 !important}
+html.theme-olive:not(.hc) article.card.crow .card-h[aria-expanded="true"]{border-bottom:1px solid var(--p3-div)}
+/* 5. נתונים מרכזיים כאריחים */
+.v2-stats{list-style:none;margin:.2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.v2-stats.one{grid-template-columns:minmax(0,1fr)}
+.v2-stats li{display:flex;flex-direction:column;gap:.15rem;background:#F4EEE2;border-radius:12px;padding:.6rem .7rem}
+.v2-st{display:flex;align-items:flex-start;gap:.4rem}
+.v2-si{flex:none;color:var(--p3-icon);padding-top:.15rem}
+.v2-si svg{width:20px;height:20px}
+.v2-sv{font-weight:800;color:var(--p3-title);font-size:1.02rem;line-height:1.3;overflow-wrap:anywhere}
+.v2-sl{font-size:.8rem;color:var(--p3-text);font-weight:600;line-height:1.3}
+.v2-sn{font-size:.8rem;color:var(--p3-text);line-height:1.35;margin-top:.15rem}
+@media (max-width:340px){.v2-stats{grid-template-columns:minmax(0,1fr)}}
+html.hc .v2-stats li{background:#000;border:1px solid #fff}
+html.hc .v2-sv,html.hc .v2-sl,html.hc .v2-sn,html.hc .v2-si{color:#fff}
+/* 6. "כל מה שצריך לדעת" – רשימה אחת עם קווי הפרדה */
+.v2-list{gap:0 !important;background:var(--p3-card);border:1px solid var(--p3-line);border-radius:16px;overflow:hidden}
+.v2-acc{border:0 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important}
+.v2-acc + .v2-acc{border-top:1px solid var(--p3-div) !important}
+.v2-acc.is-open{background:#FCF9F3 !important}
+.v2-ab{min-height:50px !important;padding:.55rem .85rem !important;gap:.65rem !important}
+.v2-ai{width:24px !important;height:24px !important;background:none !important;color:var(--p3-icon) !important;border-radius:0 !important}
+.v2-ai svg{width:21px !important;height:21px !important}
+.v2-att{font-size:.98rem !important}
+.v2-as{font-size:.8rem !important}
+html.hc .v2-list{background:#000;border-color:#fff}
+/* 7. כפתורי פעולה עם מרווח ברור */
+.v2-act{display:flex;flex-direction:column;gap:.6rem}
+.v2-act .cta.sec{margin-top:0 !important;min-height:46px}
+/* 8. ניווט תחתון מעוגן שלא מסתיר תוכן */
+html.theme-olive:not(.hc) body.has-fab .fab{left:0 !important;right:0 !important;bottom:0 !important;transform:none !important;justify-content:center;gap:.4rem;border-radius:18px 18px 0 0 !important;background:#493C2E !important;padding:.3rem .5rem calc(.3rem + env(safe-area-inset-bottom)) !important;box-shadow:0 -2px 12px rgba(43,33,24,.18) !important}
+html.theme-olive:not(.hc) body.has-fab{padding-bottom:calc(68px + env(safe-area-inset-bottom)) !important}
+html.theme-olive:not(.hc) body.has-fab main{padding-bottom:1.25rem !important}
+html.theme-olive:not(.hc) body.has-fab footer{padding-bottom:1rem !important}
+html.theme-olive:not(.hc) #topicHead h2{font-size:2rem !important}
+html.theme-olive:not(.hc) #topicHead .g-th-count{border-top:0 !important;margin-top:.1rem !important;padding-top:0 !important}
+html.theme-olive:not(.hc) #topicHead .crumbs{font-size:.85rem}
+html.theme-olive:not(.hc) #topicHead .crumbs button{min-height:28px}
+html.theme-olive:not(.hc) #topicHead:not([hidden]){padding:.55rem 1rem .6rem !important;gap:.15rem !important}
+@media (max-width:374px){
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg button{min-width:0 !important;padding:0 .45rem !important;font-size:.92rem !important}
+  html.theme-olive:not(.hc) body.in-app:not(.at-start) header .seg{padding:2px !important}
+}
+.v2-stats{width:100%}.v2-stats li{min-width:0}
+
+html.hc .row-i svg{color:#fff}
+html.hc article.card.crow .card-h .chev{color:#fff !important}
