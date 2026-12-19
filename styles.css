@@ -2355,3 +2355,31 @@ html.hc .v2-blk{background:#000;border:1px solid #fff}
 html.hc .v2-bh,html.hc .v2-ot{background:#000;color:#fff;border-bottom:1px solid #fff;border-radius:0}
 html.hc .v2-bb,html.hc .v2-ev,html.hc .v2-sv,html.hc .v2-sl,html.hc .v2-sn,html.hc .v2-or{color:#fff}
 html.hc .v2-ev{background:#000;border:1px solid #fff}
+
+/* ================= ליטוש v6 ================= */
+/* מעטפת קרם אחת למידע המרכזי; הבלוקים בתוכה נפרדים בפסי כותרת בלבד */
+html.theme-olive:not(.hc) .card.v2 .v2-key{background:var(--d-cream) !important;border:1px solid var(--d-line) !important;border-radius:14px !important;padding:.5rem .5rem .7rem !important;margin:.55rem 0 0 !important;gap:.7rem !important;box-shadow:none !important}
+html.theme-olive:not(.hc) .card.v2 .v2-key.plain{background:none !important;border:0 !important;padding:0 !important}
+.v2-key > .v2-blk{background:none !important;border-radius:0;padding:0;margin:0 !important}
+.v2-key > .v2-blk + .v2-blk{padding-top:0}
+/* ליבת הסגול: מעטפת אחת */
+.v2-ways .v2-ph{margin:.8rem 0 .2rem;font-size:.98rem;font-weight:800;color:var(--d-pur)}
+.v2-ways .v2-bb>p:first-child{margin-bottom:.1rem}
+.v2-ways .v2-or{margin:.8rem 0 0}
+.v2-ways .v2-ctrs li{border-top:1px solid #CDB9DA;padding:.7rem 0 .2rem}
+.v2-ways .v2-ctrs li:first-child{border-top:0;padding-top:.15rem}
+.v2-ways .v2-ch{margin:0 0 .15rem;font-size:.95rem;font-weight:800;color:var(--d-ink)}
+.v2-ways .hb-wa{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;margin:.5rem 0 0}
+/* אוכלוסיות קצרות בשתי עמודות */
+.v2-rows.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem 1.1rem;margin-top:.5rem}
+.v2-rows.cols li{border:0;padding:0 .05rem 0 0;position:relative;padding-inline-start:.9rem;line-height:1.45}
+.v2-rows.cols li::before{display:block !important;content:"";position:absolute;inset-inline-start:.1rem;top:.62em;width:.32rem;height:.32rem;border-radius:50%;background:var(--d-olive);opacity:.7}
+@media (max-width:330px){.v2-rows.cols{grid-template-columns:minmax(0,1fr)}}
+/* כותרת קבוצת טבלה: טקסט בהיר על רקע כהה (לא לדרוס בצבע כותרות המשנה) */
+html:not(.hc) .card.v2 .v2-in h5.tbl-h,html:not(.hc) .card.v2 h5.tbl-h{color:#fbf5e9 !important}
+
+/* טקסט מוגדל (115%/130%): הכותרת העליונה עוברת לשתי שורות במקום לגלוש מהמסך */
+html.big-text:not(.hc) body.in-app header .top{flex-wrap:wrap !important;row-gap:.35rem !important;justify-content:space-between}
+html.big-text body.in-app header .top .bar-name{flex:1 1 100%;order:5;min-width:0}
+html.big-text header .top .lang-btn .lang-chev{display:none}
+html.big-text header .top .seg button{min-width:0 !important;padding:0 .7rem !important}

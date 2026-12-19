@@ -42,7 +42,7 @@ window.__tashBoot = function(data){
   var root = document.documentElement, a11yBtn = document.getElementById('a11yToggle'), a11yPanel = document.getElementById('a11yPanel');
   a11yBtn.addEventListener('click', function(){ var o = a11yPanel.classList.toggle('open'); a11yBtn.setAttribute('aria-expanded', o); });
   var SCALES = ['1','1.15','1.3'];
-  function setScale(s, quiet){ s = String(s); if(SCALES.indexOf(s)===-1) s = '1'; root.style.setProperty('--scale', s); document.querySelectorAll('[data-scale]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s); }); save('tash-scale', s, quiet); }
+  function setScale(s, quiet){ s = String(s); if(SCALES.indexOf(s)===-1) s = '1'; root.style.setProperty('--scale', s); root.classList.toggle('big-text', s!=='1'); document.querySelectorAll('[data-scale]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s); }); save('tash-scale', s, quiet); }
   document.querySelectorAll('[data-scale]').forEach(function(b){ b.addEventListener('click', function(){ setScale(b.dataset.scale); }); });
   var hcBtn = document.getElementById('hcBtn');
   function setHC(on, quiet){ on = on===true; root.classList.toggle('hc', on); hcBtn.setAttribute('aria-pressed', on); save('tash-hc', on, quiet); }
@@ -731,7 +731,7 @@ window.__tashBoot = function(data){
     else if(give) key += blk(P.give.title||'מה הבקשה נותנת?', '<p class="v2-kp"'+SLg+'>'+hl(give)+'</p>');
     if(whoT || leads.length) key += blk(P.who.title||'למי הבקשה מתאימה?',
         (whoT?'<p class="v2-kp">'+hl(whoT)+'</p>':'')+
-        (leads.length?'<ul class="v2-rows">'+leads.map(function(l){ return '<li>'+hl(l)+'</li>'; }).join('')+'</ul>':'')+
+        (leads.length?'<ul class="v2-rows'+(leads.length>=4 && leads.every(function(l){ return String(l).length<=26; })?' cols':'')+'">'+leads.map(function(l){ return '<li>'+hl(l)+'</li>'; }).join('')+'</ul>':'')+
         (P.who.note?'<p class="v2-kn">'+esc(P.who.note)+'</p>':''));
     if(hasEnt) key += blk(P.entGive.title||'מה הזכאות נותנת?', '<ul class="v2-eg">'+r.ent.give.map(function(g){ return '<li><span class="v2-el">'+hl(g.t)+'</span><b class="v2-ev">'+esc(g.v)+'</b></li>'; }).join('')+'</ul>'+(r.ent.giveNote?'<p class="v2-kn">'+hl(r.ent.giveNote)+'</p>':''));
     if(STAT.length){
@@ -748,12 +748,13 @@ window.__tashBoot = function(data){
       key += blk(sT, '<ul class="v2-stats'+(one?' one':'')+'">'+cells+'</ul>'+longN.map(function(x){ return '<p class="v2-sx">'+(one?'':'<b>'+esc(x[0])+':</b> ')+hl(x[1])+'</p>'; }).join(''), 'stats');
     }
     REST.forEach(function(f){
+      if(f.l && f.l.length > 30){ key += blk('', '<p class="v2-kp"><b>'+esc(f.l)+':</b> '+hl(f.t)+'</p>', 'note'); return; }
       if(f.l){ key += blk(f.l, '<p class="v2-kp">'+hl(f.t)+'</p>', 'note'); return; }
       var sp = splitLead(f.t);
       key += sp ? blk(sp[0], '<div class="v2-kp">'+subFmt(sp[1])+'</div>', 'note') : blk('', '<p class="v2-kp">'+hl(f.t)+'</p>', 'note');
     });
     facts = REST;
-    if(key) h += '<section class="v2-key" aria-label="המידע המרכזי">'+key+'</section>';
+    if(key) h += '<section class="v2-key'+(onlyGive?' plain':'')+'" aria-label="המידע המרכזי">'+key+'</section>';
     h += infoLinksHTML(r);
     h += howBoxV2(r);
     /* בדיקת ההתאמה – מיד אחרי המידע המרכזי */
@@ -891,21 +892,36 @@ window.__tashBoot = function(data){
     }
   }
   /* ההנחיה הסגולה כבלוק: כותרת קצרה ואותו נוסח בדיוק */
-  var ROUTE_T = {self:'הגשה עצמית בת"ש בטאץ\'', kself:'הגשה עצמית באתר', other:'דרך ההגשה והמימוש', info:'למי פונים', auto:'מימוש אוטומטי'};
+  var ROUTE_T = {self:'הגשה עצמאית בת"ש בטאץ\'', kself:'הגשה עצמאית באתר', other:'למי פונים?', info:'למי פונים?', auto:'אין צורך להגיש בקשה'};
+  /* כותרת סגולה מדויקת לפי דרך ההגשה בפועל (הנוסח עצמו לא משתנה) */
+  var ROUTE_ID_T = {'s-econ-teeth':'למי פונים?','s-driving':'דרך הטיפול בבקשה','s-transport':'למי פונים?','s-leave-lone-home':'פנייה ישירה למפקד/ת','s-lone-emergency':'למי פונים?','k-loans':'למי פונים?','k-lone-interview':'אין צורך להגיש בקשה','k-lone-kenes':'אין צורך להגיש בקשה','k-lone-rent':'דרך ההגשה לפי שנת השירות בקבע','k-lone-leave':'מי מאשר את החופשה?','k-lone-flight':'הגשה דרך מרכז הבודדים','k-lone-econ':'הגשה עצמאית בצ360','k-lone-holidays':'למי פונים?'};
+  function routeTitle(r){
+    if(ROUTE_ID_T[r.id]) return ROUTE_ID_T[r.id];
+    if(/^s-mash-/.test(r.id)) return 'פנייה ישירה למפקד/ת';
+    if(r.route==='kself'){
+      var u = String(((r.links||[])[0]||{}).url||'');
+      if(/mofet/.test(u)) return 'הגשה עצמאית במופת';
+      if(/nofesh/.test(u)) return 'הזמנה עצמאית באתר הנופש';
+      if(/tash\.digital/.test(u)) return 'הגשה עצמאית בת"ש בטאץ\'';
+      return 'מימוש עצמאי באתר';
+    }
+    return ROUTE_T[r.route] || '';
+  }
   function routeBlock(r){
     var t = '', body = '';
     if(ROUTE_BOX[r.route]){ t = ROUTE_BOX[r.route][0]; body = ROUTE_BOX[r.route].slice(1).map(function(l){ return '<p>'+l+'</p>'; }).join(''); }
-    else if(r.route==='other'){ t = ROUTE_T.other; body = '<p>'+esc(r.routeTo||'')+'</p>'; }
-    else { t = ROUTE_T[r.route] || ''; body = '<p>'+String(ROUTE[r.route]||'').replace(/^[^\u0590-\u05FF<]+/,'')+'</p>'; }
+    else if(r.route==='other'){ t = routeTitle(r); body = '<p>'+esc(r.routeTo||'')+'</p>'; }
+    else { t = routeTitle(r); body = '<p>'+String(ROUTE[r.route]||'').replace(/^[^\u0590-\u05FF<]+/,'')+'</p>'; }
     return '<section class="v2-blk purple route-blk r-'+esc(r.route)+'"><h4 class="v2-bh">'+esc(t)+'</h4><div class="v2-bb">'+body+'</div></section>';
   }
+  /* שתי דרכי מימוש חלופיות – מעטפת סגולה אחת, בלי מספור */
   function howBoxV2(r){
     var hb = r.howBox; if(!hb) return ''; var d = hb.direct || {};
-    return '<section class="v2-blk purple"><h4 class="v2-bh">איך מממשים את ההטבה?</h4><div class="v2-bb"><p>יש שתי דרכים – בוחרים אחת:</p></div></section>'+
-      '<section class="v2-blk"><h4 class="v2-bh">פנייה ישירה למרכז פרט גולני</h4><div class="v2-bb"><p>'+esc(d.text)+'</p>'+(safeUrl(d.url)?'<a class="hb-wa" href="'+esc(d.url)+'" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> '+esc(d.label)+'</a>':'')+'</div></section>'+
+    return '<section class="v2-blk purple v2-ways"><h4 class="v2-bh">איך מממשים את ההטבה?</h4><div class="v2-bb"><p>יש שתי דרכים – בוחרים אחת:</p>'+
+      '<h5 class="v2-ph">פנייה ישירה למרכז פרט גולני</h5><p>'+esc(d.text)+'</p>'+(safeUrl(d.url)?'<a class="hb-wa" href="'+esc(d.url)+'" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> '+esc(d.label)+'</a>':'')+
       '<p class="v2-or"><span>או</span></p>'+
-      '<section class="v2-blk"><h4 class="v2-bh">הגשה עצמאית במופת – דרך המרכז שמתאים לך</h4><div class="v2-bb"><ul class="v2-ctrs">'+(hb.centers||[]).map(function(c){
-        return '<li><h5 class="v2-ch">'+esc(c.name)+'</h5><p>'+(c.whoLead?'<b>'+esc(c.whoLead)+'</b> ':'')+esc(c.who)+'</p>'+(safeUrl(c.url)?'<a class="cta" href="'+esc(c.url)+'" target="_blank" rel="noopener" aria-label="להגשה דרך '+esc(c.name)+'">להגשה ↗</a>':'')+'</li>';
+      '<h5 class="v2-ph">הגשה עצמאית במופת – דרך המרכז שמתאים לך</h5><ul class="v2-ctrs">'+(hb.centers||[]).map(function(c){
+        return '<li><h6 class="v2-ch">'+esc(c.name)+'</h6><p>'+(c.whoLead?'<b>'+esc(c.whoLead)+'</b> ':'')+esc(c.who)+'</p>'+(safeUrl(c.url)?'<a class="cta" href="'+esc(c.url)+'" target="_blank" rel="noopener" aria-label="להגשה דרך '+esc(c.name)+'">להגשה ↗</a>':'')+'</li>';
       }).join('')+'</ul></div></section>';
   }
   function howBoxHTML(r){
@@ -1641,8 +1657,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=4462b42709')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=4462b42709&t=' + Date.now()); }); })
+  get('data.json?v=d06e4018c6')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=d06e4018c6&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
