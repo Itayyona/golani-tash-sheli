@@ -2383,3 +2383,26 @@ html.big-text:not(.hc) body.in-app header .top{flex-wrap:wrap !important;row-gap
 html.big-text body.in-app header .top .bar-name{flex:1 1 100%;order:5;min-width:0}
 html.big-text header .top .lang-btn .lang-chev{display:none}
 html.big-text header .top .seg button{min-width:0 !important;padding:0 .7rem !important}
+
+/* ================= ליטוש v7: איורים קוויים במקום אימוג'ים ================= */
+.eic{display:inline-flex;width:1.15em;height:1.15em;vertical-align:-.2em;margin-inline-end:.4em;flex:none;color:#505942}
+.eic svg{width:100%;height:100%;display:block}
+.small-btn .eic,.copy-top .eic,.fs-btn .eic,.fv-bar .eic,.hb-wa .eic,.faq-wa .eic{color:inherit}
+.hb-wa .eic,.faq-wa .eic{margin-inline-end:0}
+.warnbox .eic,.formwarn .eic{color:currentColor}
+.formdl .ic svg{width:1.25rem;height:1.25rem}
+.formdl .dl .eic{width:1em;height:1em;margin-inline-end:0;margin-inline-start:.25em;color:inherit}
+.login-note .eic{width:1em;height:1em;margin-inline-end:.35em}
+.fs-btn .eic{margin-inline-end:0}
+html.hc .eic{color:#fff}
+/* תשובות מפוצלות לפי נושא (שבע פסקאות ארוכות) */
+.v2-qa .fa-split .fa-sec{display:block;margin-top:.7rem;padding-top:.6rem;border-top:1px solid var(--d-line)}
+.v2-qa .fa-split .fa-sec:first-child{margin-top:.2rem;padding-top:0;border-top:0}
+.v2-qa .fa-split .fa-h{display:block;color:var(--d-h2);font-weight:800;margin-bottom:.15rem}
+.v2-qa .fa-split .fa-b{display:block}
+.crit .sub-cases{list-style:none;margin:.45rem 0 0;padding:0}
+.crit .sub-cases li{padding:.4rem 0;border-top:1px solid var(--d-line);margin:0}
+.crit .sub-cases li:first-child{border-top:0;padding-top:.1rem}
+.crit .sub-cases li::before{display:none !important}
+.cta-for{margin:1.1rem 0 -.7rem;text-align:center;font-weight:800;font-size:.95rem;color:var(--brand,#505942)}
+html.hc .cta-for{color:#fff}
