@@ -42,7 +42,7 @@ window.__tashBoot = function(data){
   var root = document.documentElement, a11yBtn = document.getElementById('a11yToggle'), a11yPanel = document.getElementById('a11yPanel');
   a11yBtn.addEventListener('click', function(){ var o = a11yPanel.classList.toggle('open'); a11yBtn.setAttribute('aria-expanded', o); });
   var SCALES = ['1','1.15','1.3'];
-  function setScale(s, quiet){ s = String(s); if(SCALES.indexOf(s)===-1) s = '1'; root.style.setProperty('--scale', s); document.querySelectorAll('[data-scale]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s); }); save('tash-scale', s, quiet); }
+  function setScale(s, quiet){ s = String(s); if(SCALES.indexOf(s)===-1) s = '1'; root.style.setProperty('--scale', s); root.classList.toggle('big-text', s!=='1'); document.querySelectorAll('[data-scale]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s); }); save('tash-scale', s, quiet); }
   document.querySelectorAll('[data-scale]').forEach(function(b){ b.addEventListener('click', function(){ setScale(b.dataset.scale); }); });
   var hcBtn = document.getElementById('hcBtn');
   function setHC(on, quiet){ on = on===true; root.classList.toggle('hc', on); hcBtn.setAttribute('aria-pressed', on); save('tash-hc', on, quiet); }
@@ -371,6 +371,8 @@ window.__tashBoot = function(data){
   }
   function critItem(x){
     var sp = splitLead(x);
+    var cs = /^\*\*מתי בן\/בת הזוג לא חייב\/ת לעבוד:\*\*\s*(.+)$/.exec(String(x)); /* פיצול פרטני: חמישה מצבים נפרדים, אותו נוסח */
+    if(cs){ var parts = cs[1].split(/\.\s+(?=אשת חייל)/); if(parts.length>=4) return '<li><span class="lead">מתי בן/בת הזוג לא חייב/ת לעבוד</span><ul class="sub-cases">'+parts.map(function(p,i){ return '<li>'+hl(i<parts.length-1 && !/\.$/.test(p) ? p+'.' : p)+'</li>'; }).join('')+'</ul></li>'; }
     return '<li>'+(sp ? '<span class="lead">'+hl(sp[0])+'</span>'+subFmt(sp[1]) : subFmt(x))+'</li>';
   }
   // "פותחים בקשה בת"ש בטאץ'" / "לא פותחים..." – מודגש
@@ -387,6 +389,11 @@ window.__tashBoot = function(data){
     kself: '💻 <b>כל הבקשה מתבצעת באתר</b> – מגישים בעצמך דרך הקישור שבסוף הבקשה.',
     info: 'ℹ️ <b>את הבקשה הזו לא מגישים דרך האתר.</b> לפרטים ולעזרה – מרכז פרט גולני או סגל הת"ש ביחידה.'
   };
+  /* ההנחיה הסגולה במבנה של כותרת ושורות – אותו נוסח בדיוק, מחולק לשורות */
+  var ROUTE_BOX = {
+    open: ['פתיחת הבקשה והמשך טיפול', 'באתר ת"ש בטאץ\' ממלאים רק הצהרה לפתיחת הבקשה.', 'אחרי שחתמת על ההצהרה – פונים למש"קית הת"ש, וכל המשך הטיפול מולה.'],
+    staff: ['הגשה מול סגל הת"ש', 'הבקשה מתבצעת מול מש"קית הת"ש וסגל הת"ש בלבד.', 'מכינים את האישורים ופונים למש"קית.']
+  };
   function routeHTML(r, cls){
     if(!r.route) return '';
     var txt = r.route==='other' ? '📍 <b>'+esc(r.routeTo||'')+'</b>' : ROUTE[r.route];
@@ -399,18 +406,67 @@ window.__tashBoot = function(data){
       links = [{label:'להגשת הבקשה בת"ש בטאץ\'', url:data.tashTouchUrl}].concat(links);
     }
     if(links.length){
-      return links.map(function(l,i){ return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>'; }).join('')
-        + (state.track==='קבע' ? '<p class="login-note">🔒 הקישור נפתח באתר הרשמי של צה"ל ויבקש קודם הזדהות עם המשתמש האישי שלך.</p>' : '<p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>');
+      var forNote = r.id==='k-lone-rent' ? '<p class="cta-for">משנת הקבע השנייה ואילך</p>' : '';
+      return forNote + links.map(function(l,i){ var lb = String(l.label||''); if(r.route==='open' && lb.indexOf('להגשת הבקשה בת"ש בטאץ')===0) lb = lb.replace('להגשת הבקשה','לפתיחת הבקשה'); if(r.id==='s-hatash-builtin' && lb.indexOf('להגשת הבקשה בת"ש בטאץ')===0) lb = 'להעלאת האישורים בת"ש בטאץ\''; return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(lb)+'</a>'; }).join('')
+        + (state.track==='קבע' ? '<p class="login-note'+'">'+eic('lock')+'הקישור נפתח באתר הרשמי של צה"ל ויבקש קודם הזדהות עם המשתמש האישי שלך.</p>' : '<p class="login-note">'+eic('lock')+'הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>');
     }
     var keva = state.track==='קבע';
     var url = safeUrl(r.submitUrl) || safeUrl(keva ? data.kevaUrl : data.tashTouchUrl);
     if(!url) return keva ? '<p class="nosubmit">ℹ️ את הבקשה הזו לא מגישים דרך ת"ש בטאץ\'. לפרטים ולעזרה אפשר לפנות למרכז פרט גולני או לסגל הת"ש ביחידה.</p>' : '';
-    var label = keva ? 'להגשת הבקשה בקבע בטאץ\'' : 'להגשת הבקשה בת"ש בטאץ\'';
-    return '<a class="cta" href="'+esc(url)+'" target="_blank" rel="noopener">'+label+'</a><p class="login-note">🔒 הקישור יבקש קודם להתחבר '+(keva?'לקבע בטאץ\'':'לת"ש בטאץ\'')+' עם המשתמש האישי שלך.</p>';
+    var label = keva ? 'להגשת הבקשה בקבע בטאץ\'' : (r.id==='s-hatash-builtin' ? 'להעלאת האישורים בת"ש בטאץ\'' : 'להגשת הבקשה בת"ש בטאץ\'');
+    return '<a class="cta" href="'+esc(url)+'" target="_blank" rel="noopener">'+label+'</a><p class="login-note">'+eic('lock')+'הקישור יבקש קודם להתחבר '+(keva?'לקבע בטאץ\'':'לת"ש בטאץ\'')+' עם המשתמש האישי שלך.</p>';
   }
 
   /* ---------- כרטיס זכאות (חופשה שמממשים מול המפקד/ת – לא בקשת ת"ש) ---------- */
   var EI = {
+    clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    warn:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',
+    lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+    spk:'<path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/>',
+    stop:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+    note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    next:'<path d="m5 4 10 8-10 8Z"/><path d="M19 5v14"/>',
+    upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+    eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    baby:'<path d="M9 12h.01M15 12h.01M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>',
+    wallet:'<path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14.5A1.5 1.5 0 0 1 21 9.5V12h-3.5a2 2 0 0 0 0 4H21v2.5a1.5 1.5 0 0 1-1.5 1.5H5a2 2 0 0 1-2-2V6"/>',
+    handcoin:'<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+    banknote:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6 12h.01M18 12h.01"/>',
+    sofa:'<path d="M20 9V6.5A2.5 2.5 0 0 0 17.5 4h-11A2.5 2.5 0 0 0 4 6.5V9"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2M19 18v2"/>',
+    bed:'<path d="M3 5v15"/><path d="M3 9h15a3 3 0 0 1 3 3v8"/><path d="M3 16h18"/><path d="M7 9v7"/>',
+    key:'<circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 9.65-9.65"/><path d="m18 5 2.5 2.5"/><path d="m15 8 2 2"/>',
+    homecoin:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h6.5"/><circle cx="17.5" cy="16.5" r="3.8"/><path d="M17.5 14.8v3.4"/>',
+    truck:'<path d="M14 17V6.5A1.5 1.5 0 0 0 12.5 5h-9A1.5 1.5 0 0 0 2 6.5V17h2"/><path d="M14 9h3.5l3.5 4.2V17h-2"/><path d="M9.5 17h5"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    box:'<path d="M21 8.2v7.6a1.5 1.5 0 0 1-.8 1.3l-7.4 4.1a1.6 1.6 0 0 1-1.6 0l-7.4-4.1a1.5 1.5 0 0 1-.8-1.3V8.2a1.5 1.5 0 0 1 .8-1.3l7.4-4.1a1.6 1.6 0 0 1 1.6 0l7.4 4.1a1.5 1.5 0 0 1 .8 1.3z"/><path d="M3.3 7.4 12 12.2l8.7-4.8M12 22V12.2M7.5 4.9l9 5"/>',
+    car:'<path d="M5 17H3.5a1 1 0 0 1-1-1v-3.3a2 2 0 0 1 .3-1L4.6 8a2 2 0 0 1 1.7-1h8.9a2 2 0 0 1 1.5.7l2.6 3.1 2.1.6a1.5 1.5 0 0 1 1.1 1.4V16a1 1 0 0 1-1 1H19"/><path d="M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 11h16"/>',
+    bus:'<rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M4 11h16M8 3v8M16 3v8"/><path d="M7 18v2.5M17 18v2.5"/><path d="M7.5 14.5h.01M16.5 14.5h.01"/>',
+    luggage:'<rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M9 11v4M15 11v4"/><path d="M8 19v2M16 19v2"/>',
+    briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/>',
+    calc:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 6.5h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
+    receipt:'<path d="M5 2.5v19l2.3-1.4 2.4 1.4 2.3-1.4 2.3 1.4 2.4-1.4 2.3 1.4v-19l-2.3 1.4-2.4-1.4L12 3.9 9.7 2.5 7.3 3.9z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',
+    shirt:'<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/>',
+    chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 9.6 9.6 0 0 1-3.6-.7L3 20.5l1.5-4.2A7.9 7.9 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8.3 8.4 8.4 0 0 1 9 8.3z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+    book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    tooth:'<path d="M7.5 3C5 3 3.5 4.8 3.5 7.2c0 2.8 1.4 4.2 1.9 6.6.4 2 .9 7.2 2.6 7.2 1.5 0 1.6-3.9 2.6-5.4.6-.8 2.2-.8 2.8 0 1 1.5 1.1 5.4 2.6 5.4 1.7 0 2.2-5.2 2.6-7.2.5-2.4 1.9-3.8 1.9-6.6C20.5 4.8 19 3 16.5 3c-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1z"/>',
+    wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+    shield:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+    mountain:'<path d="M8 4 2.5 19h19L15.5 9l-3.2 4.6z"/>',
+    thermo:'<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/><path d="M12 15v-4"/>',
+    blocks:'<rect x="3.5" y="12.5" width="7.5" height="7.5" rx="1.2"/><rect x="13" y="12.5" width="7.5" height="7.5" rx="1.2"/><rect x="8.2" y="3.5" width="7.5" height="7.5" rx="1.2"/>',
+    handheart:'<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.9l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.7 2.7 0 0 0 16 4a2.8 2.8 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12z"/>',
+    parent:'<circle cx="9" cy="6" r="2.7"/><path d="M4.5 21v-5.5a4.5 4.5 0 0 1 9 0"/><circle cx="17" cy="12" r="2"/><path d="M14.2 21v-2.6a2.8 2.8 0 0 1 5.6 0V21"/>',
+    idcard:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5a3.4 3.4 0 0 1 6.4 0M14.5 9.5h3.5M14.5 13h3.5"/>',
+    building:'<rect x="4.5" y="2.5" width="15" height="19" rx="1.5"/><path d="M10 21.5v-4h4v4"/><path d="M8.5 6.5h.01M12 6.5h.01M15.5 6.5h.01M8.5 10h.01M12 10h.01M15.5 10h.01M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01"/>',
+    sprout:'<path d="M12 21v-9"/><path d="M12 12C12 8 9.5 5.5 5 5.5c0 4.5 2.5 6.5 7 6.5z"/><path d="M12 14.5c0-3.3 2.2-5.5 6-5.5 0 3.8-2.2 5.5-6 5.5z"/><path d="M8 21h8"/>',
+    bolt:'<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11H12z"/>',
+    store:'<path d="M3.5 9 5 4h14l1.5 5"/><path d="M3.5 9h17v1.5a2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.8 0z"/><path d="M5 13.2V20h14v-6.8"/><path d="M10 20v-4h4v4"/>',
+    hourglass:'<path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.6a4 4 0 0 0 1.2 2.8L12 12l3.3-3.1a4 4 0 0 0 1.2-2.8V2.5M7.5 21.5v-3.6a4 4 0 0 1 1.2-2.8L12 12l3.3 3.1a4 4 0 0 1 1.2 2.8v3.6"/>',
+    steer:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2V21M9.8 12H3M14.2 12H21"/>',
+    backpack:'<path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20z"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"/><path d="M8.5 21.5v-5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v5M9 10.5h6"/>',
     give:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0"/>',
     who:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5M14.5 14.3c.8-.5 1.7-.8 2.6-.8 2.4 0 4.4 1.9 4.4 5"/>',
     when:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -443,7 +499,9 @@ window.__tashBoot = function(data){
     pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
   };
   function esvg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EI[k]||'')+'</svg>'; }
-  window.__tashEsvg = esvg;
+  function eic(k){ return '<span class="eic" aria-hidden="true">'+esvg(k)+'</span>'; }
+  window.__tashEsvg = esvg; window.__tashEic = eic;
+  [['fsIc1','upload'],['fsIc2','eye'],['fsIc3','upload']].forEach(function(p){ var e=document.getElementById(p[0]); if(e){ e.setAttribute('aria-hidden','true'); e.innerHTML=esvg(p[1]); } });
   function entH(k, t){ return '<h3 class="plain-h ent-h" data-ic="'+k+'">'+esc(t)+'</h3>'; }
   function entHTML(r){
     var e = r.ent; if(!e) return '';
@@ -509,6 +567,344 @@ window.__tashBoot = function(data){
     e.preventDefault(); if(window.__tashKnowOpen) window.__tashKnowOpen(b.getAttribute('data-know-open'));
   });
 
+  /* חלקי כרטיס משותפים – אותו HTML לכרטיס הרגיל ולתבנית החדשה (v2) */
+  function docsInner(r){
+    var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
+    var staffDocs = (r.documents||[]).filter(function(d){ return d.staff; });
+    var docLi = function(d,i){ return '<li><label><input type="checkbox" data-r="'+id+'" data-i="'+i+'"'+(c[i]?' checked':'')+'><span><span class="dn">'+esc(d.name)+'</span>'+(d.note?'<span class="dnote">'+hl(d.note)+'</span>':'')+'</span></label></li>'; };
+    var genHtml = '', condHtml = '';
+    var lastG = null, openUl = false;
+    (r.documents||[]).forEach(function(d,i){
+      if(d.staff) return;
+      if(!d.cond){ genHtml += docLi(d,i); return; }
+      var g = d.cgrp || '';
+      if(g !== lastG || !openUl){
+        if(openUl) condHtml += '</ul>';
+        if(g) condHtml += '<h5 class="cond-sub">'+esc(g)+'</h5>';
+        condHtml += '<ul class="docs">'; openUl = true; lastG = g;
+      }
+      condHtml += docLi(d,i);
+    });
+    if(openUl) condHtml += '</ul>';
+    return (p.n?'<div class="prog"><span id="pt-'+id+'">'+p.done+' מתוך '+p.n+' מוכנים</span><span class="bar" aria-hidden="true"><i id="pb-'+id+'" style="width:'+Math.round(p.done/p.n*100)+'%"></i></span></div>':'')+
+      (genHtml?'<ul class="docs">'+genHtml+'</ul>':'')+
+      (condHtml?'<div class="condbox"><h4 class="cond-h">'+(genHtml?'אישורים נוספים (רק אם רלוונטי למצב שלך)':'האישורים תלויים במצב שלך – מביאים רק את מה שרלוונטי')+'</h4>'+condHtml+'</div>':'')+
+      (hasDocs(r)?'<button class="small-btn" data-copy="'+id+'">'+eic('clip')+'העתקת רשימת האישורים</button><span class="sr" aria-live="polite" id="cp-'+id+'"></span>':'')+
+      ((r.later||[]).length?'<div class="laterbox"><b class="k">'+eic('next')+'אחרי האישור</b><ul>'+r.later.map(function(x){ return '<li>'+hl(x)+'</li>'; }).join('')+'</ul></div>':'')+
+      (staffDocs.length?'<div class="staffbox"><b class="k">'+eic('note')+'באחריות סגל הת"ש – לא צריך להביא בעצמך</b><ul>'+staffDocs.map(function(d){ return '<li><b>'+esc(d.name)+'</b>'+(d.note?' – '+hl(d.note):'')+'</li>'; }).join('')+'</ul></div>':'');
+  }
+  function formsInner(r){
+    var anyCmd = r.forms.some(function(f){ return f.cmd; });
+    return (r.formsNote?'<p class="formwarn">'+eic('warn')+'<b>'+esc(r.formsNote)+'</b></p>':'<p>'+(r.forms.length===1?'זה הטופס שצריך למלא לבקשה הזו:':'אלה הטפסים שצריך למלא לבקשה הזו:')+'</p>')+
+      '<ul class="forms">'+r.forms.map(function(f){
+        return '<li><a class="formdl" href="'+esc(f.url)+'" data-name="'+esc(f.dl)+'" target="_blank" rel="noopener">'+
+          '<span class="ic" aria-hidden="true">'+esvg('docs')+'</span><span><span class="fn">'+esc(f.name)+'</span>'+
+          (f.note?'<span class="fnote">'+hl(f.note)+'</span>':'')+
+          '<small>'+(f.who?'ממלא/ת: '+esc(f.who):'ממלא/ת: את/ה')+' · PDF</small></span>'+
+          '<span class="dl">פתיחה '+eic('dl')+'</span></a></li>';
+      }).join('')+'</ul>'+
+      '<p class="formnote">לחיצה על טופס מאפשרת לשמור אותו בטלפון, להדפיס, לשלוח או לצפות בו.</p><p class="formnote"><b>'+eic('pen')+'אחרי שממלאים וחותמים</b> – מעבירים את הטופס למש"קית הת"ש / לסגל הת"ש ביחידה.</p>'+
+      (anyCmd?'<div class="staffbox"><b class="k">'+eic('note')+'חתימת מפקד בטופס – באחריות סגל הת"ש</b>בחלק מהטפסים יש מקום לחתימה או להמלצה של מפקד. את החלק הזה סגל הת"ש משלים – את/ה ממלא/ת וחותם/ת רק על החלק שלך.</div>':'');
+  }
+  function howInner(r, extra){
+    var id = esc(r.id), h = '';
+    if(r.submitTo) h += '<p class="howto">'+boldOpen(hl(r.submitTo))+'</p>';
+    if(extra) h += extra;
+    if(/30 ימים (להביא|להעלות)/.test((r._orig && r._orig.processingTime) || r.processingTime || '')) h += '<div class="icsrow"><b class="ics-h">'+eic('cal')+'תזכורת ביומן להעלאת האישורים</b>'+
+      '<p class="ics-t">יש 30 ימים להעלות את האישורים, <b>מהיום שחתמת על הצהרת פתיחת הבקשה</b>. התזכורת תקפוץ 3 ימים לפני שהזמן נגמר.</p>'+
+      '<label for="icsd-'+id+'">מתי חתמת על הצהרת פתיחת הבקשה?</label><input type="date" id="icsd-'+id+'" value="'+todayISO()+'">'+
+      '<button type="button" class="small-btn" data-ics="'+id+'">הוספת תזכורת ליומן</button><span class="ics-n" id="ics-'+id+'" aria-live="polite"></span></div>';
+    if(r.steps && r.steps.length) h += '<ol class="crit">'+r.steps.map(critItem).join('')+'</ol>';
+    if(r.processingTime || r.validity){
+      h += '<div class="facts">'+
+        (r.processingTime?'<div class="fact"><small>'+eic('clock')+'זמן טיפול</small>'+hl(r.processingTime)+'</div>':'')+
+        (r.validity?'<div class="fact"><small>'+eic('cal')+'תוקף</small>'+hl(r.validity)+'</div>':'')+'</div>';
+    }
+    return h;
+  }
+  function richBlock(bk, noTitle){
+    var h = '';
+    if(bk.title && !noTitle) h += '<h4 class="rich-h">'+esc(bk.title).replace(/\n/g,'<br>')+'</h4>';
+    if(bk.lead) h += '<p class="rich-lead">'+esc(bk.lead)+'</p>';
+    if(bk.type==='prices'){
+      h += '<div class="pr-list">'+(bk.rows||[]).map(function(row){
+        return '<div class="pr-card pr-'+esc(row.tone)+'"><div class="pr-who">'+esc(row.who)+'</div>'+
+          '<div class="pr-grid">'+
+            '<div class="pr-hd"></div><div class="pr-hd">קיץ וחגים</div><div class="pr-hd">שאר השנה</div>'+
+            '<div class="pr-rowh">מלון מבוקש</div><div class="pr-v">'+esc((row.v||[])[0])+'</div><div class="pr-v">'+esc((row.v||[])[1])+'</div>'+
+            '<div class="pr-rowh">מלון רגיל</div><div class="pr-v">'+esc((row.v||[])[2])+'</div><div class="pr-v">'+esc((row.v||[])[3])+'</div>'+
+          '</div>'+(row.note?'<p class="pr-note">'+esc(row.note)+'</p>':'')+'</div>';
+      }).join('')+'</div>';
+    } else if(bk.type==='lines'){
+      h += '<ul class="rich-lines">'+(bk.lines||[]).map(function(ln){
+        var body = esc(ln.text).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>');
+        return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+':</b> '+body+'</li>';
+      }).join('')+'</ul>';
+    } else if(bk.type==='table'){
+      var cell = function(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>'); };
+      h += '<div class="rt-wrap"><table class="rich-table"><thead><tr>'+(bk.head||[]).map(function(c){ return '<th scope="col">'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+        (bk.rows||[]).map(function(row){ return '<tr>'+row.map(function(c,i){ return i===0 ? '<th scope="row">'+cell(c)+'</th>' : '<td>'+cell(c)+'</td>'; }).join('')+'</tr>'; }).join('')+
+        '</tbody></table></div>'+(bk.note?'<p class="pr-note">'+cell(bk.note)+'</p>':'');
+    } else if(bk.type==='items'){
+      h += '<ul class="rich-items">'+(bk.items||[]).map(function(it){
+        return '<li><span class="ri-when">'+esc(it.when)+'</span><span class="ri-what">'+(it.amount?'<b class="ri-amt">'+esc(it.amount)+'</b> ':'')+esc(it.text||'')+'</span></li>';
+      }).join('')+'</ul>';
+    }
+    return h;
+  }
+
+  /* ================================================================
+     תבנית כרטיס v2 – חשיפה הדרגתית (פיילוט)
+     רובד 1: מה זה נותן, למי, נתונים מרכזיים, בדיקת התאמה.
+     רובד 2: אזורים נפתחים ("כל מה שצריך לדעת"), ואז כפתור ההגשה.
+     התוכן נלקח מהשדות הקיימים של הבקשה (שום טקסט מקצועי לא מועתק).
+     התוכנית לכל כרטיס: data.cardV2.plans[id]; בלי תוכנית – תוכנית אוטומטית.
+     ================================================================ */
+  var V2NUM = /^(?:יש\s+)?((?:עד|לפחות|תוך|מעל)?\s*\d[\d,.]*(?:-\d[\d,.]*)?\s*(?:₪|%|ימי עבודה|ימים|יום|שעות|שעה|חודשים|חודש|שנים|שנה|לילות|בחינות|פעמים)(?![\u0590-\u05FF]))(.*)$/;
+  var V2STATT = {'היקף הזכאות':'משך החופשה','זמן טיפול':'זמן טיפול','תקופת ההחזר':'תקופת ההחזר'};
+  var V2OPEN = {};   // אזורים פתוחים לכל כרטיס – בזיכרון בלבד, כדי שחזרה לכרטיס תשמור את המצב
+  function v2On(r){ var C = data.cardV2; return !!(C && (C.all || (Array.isArray(C.ids) && C.ids.indexOf(r.id) > -1))); }
+  /* נתיב לשדה: "guide/0/a", "rich/blocks/0/lines/1/text", "notes#מילים מתוך משפט" */
+  function v2Get(r, path){
+    if(!path) return null;
+    var m = String(path).split('#'), v = r;
+    m[0].split('/').forEach(function(k){ if(v != null) v = v[/^\d+$/.test(k) ? +k : k]; });
+    if(m[1] != null){ var s = v2Sentences(v).filter(function(x){ return x.indexOf(m[1]) > -1; })[0]; return s || null; }
+    return (typeof v === 'string' && v) ? v : null;
+  }
+  /* פיצול טקסט ארוך לרשימת משפטים – רק בגבול משפט ברור (נקודה ורווח לפני אות) */
+  function v2Get2(r, path){ var v = r; String(path||'').split('/').forEach(function(k){ if(v != null) v = v[/^\d+$/.test(k) ? +k : k]; }); return v; }
+  function v2Sentences(t){
+    if(typeof t !== 'string' || !t) return [];
+    var out = [], last = 0, re = /\.\s+(?=[\u0590-\u05FFA-Za-z(])/g, m;
+    while((m = re.exec(t))){
+      var pre = t.slice(Math.max(0, m.index-2), m.index);   /* לא מפצלים אחרי קיצור כמו מ"ב. או אות בודדת */
+      if(pre.length < 2 || /["'׳״.\s]/.test(pre)) continue;
+      out.push(t.slice(last, m.index+1).trim()); last = m.index + m[0].length;
+    }
+    out.push(t.slice(last).trim());
+    return out.filter(Boolean);
+  }
+  function v2Plan(r){
+    var P = ((data.cardV2||{}).plans||{})[r.id];
+    if(P) return P;
+    /* תוכנית אוטומטית – לשימוש עתידי בשאר הכרטיסים */
+    var g = [];
+    if((r.eligibility||[]).length) g.push({k:'elig'});
+    if((r.documents||[]).length || (r.forms||[]).length) g.push({k:'docs'});
+    if(r.submitTo || (r.steps||[]).length || r.processingTime || r.validity) g.push({k:'how'});
+    if(r.tables) g.push({k:'tables'});
+    if(r.rich) (r.rich.blocks||[]).forEach(function(b,i){ if(b.title) g.push({k:'rich', blocks:[i]}); });
+    else if(r.notes) g.push({k:'notes'});
+    g.push({k:'faq'});
+    return {give:{from:'summary'}, groups:g};
+  }
+  var V2T = {
+    elig:   ['תנאי הזכאות', '', 'check'],
+    guide:  ['מה כוללת הזכאות?', '', 'give'],
+    docs:   ['מסמכים נדרשים', '', 'docs'],
+    how:    ['איך מגישים את הבקשה?', '', 'route'],
+    notes:  ['חשוב לדעת', '', 'know'],
+    tables: ['סכומים והיקף הסיוע', 'התקרות החודשיות', 'coins'],
+    rich:   ['', '', 'info'],
+    faq:    ['שאלות נפוצות', '', 'q']
+  };
+  var V2IC = {
+    check:'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.6"/>',
+    give:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0"/>',
+    docs:'<path d="M9 4h6v3H9z"/><path d="M8 5H6v16h12V5h-2"/><path d="M9 11h6M9 14.5h6M9 18h4"/>',
+    route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
+    know:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    info:'<path d="M5 4h11l3 3v13H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
+    coins:'<ellipse cx="12" cy="6.5" rx="6.5" ry="2.5"/><path d="M5.5 6.5v4c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-4M5.5 10.5v4c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-4"/>',
+    table:'<path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/>',
+    when:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    who:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5M14.5 14.3c.8-.5 1.7-.8 2.6-.8 2.4 0 4.4 1.9 4.4 5"/>',
+    cancel:'<circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    star:'<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>',
+    new:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/>',
+    q:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17v.4"/>'
+  };
+  function v2Svg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(V2IC[k]||V2IC.info)+'</svg>'; }
+  function v2Body(r){
+    var P = v2Plan(r), id = esc(r.id), h = '';
+    if(r.subtitle) h += '<p class="v2-subt">'+esc(r.subtitle)+'</p>';
+    /* ---- רובד 1: המידע המרכזי – בלוקים עם כותרת אזור (רמה 2) ---- */
+    var key = '', nBlk = 0;
+    function blk(t, body, cls){ nBlk++; return '<section class="v2-blk'+(cls?' '+cls:'')+'">'+(t?'<h4 class="v2-bh">'+esc(t)+'</h4>':'')+'<div class="v2-bb">'+body+'</div></section>'; }
+    var give = P.give && v2Get(r, P.give.from);
+    /* תרגום מקוצר: הכרטיס בעברית, והתקציר בשפה שנבחרה – באותו כיוון כמו בכרטיס הרגיל */
+    var SLg = (r._short && P.give && P.give.from==='summary') ? ' lang="'+esc(r._short)+'" dir="ltr"' : '';
+    var facts = (P.facts||[]).map(function(f){ var t = v2Get(r, f.from); return t ? {l:f.label, t:t, ns:!!f.noStat} : null; }).filter(Boolean);
+    var hasEnt = !!(P.entGive && r.ent && (r.ent.give||[]).length);
+    var STAT = [], REST = [];
+    facts.forEach(function(f){ var tx = String(f.t).replace(/\*\*/g,''), k = tx.indexOf(';'); if(f.l && !f.ns && V2NUM.test(tx.trim())){ f.v = k > -1 ? String(f.t).slice(0, String(f.t).indexOf(';')) : f.t; f.n = k > -1 ? String(f.t).slice(String(f.t).indexOf(';')+1).trim() : ''; STAT.push(f); } else REST.push(f); });
+    var whoT = P.who ? v2Get(r, P.who.from) : '', leads = [];
+    if(P.who && P.who.leadsOf) (P.who.pick||[]).forEach(function(i){ var x = ((r[P.who.leadsOf]||[])[i]); var sp = x && splitLead(x); if(sp) leads.push(sp[0]); });
+    if(P.who && Array.isArray(P.who.chips)) leads = leads.concat(P.who.chips.map(String));
+    var onlyGive = give && !(whoT || leads.length) && !facts.length && !hasEnt;
+    if(onlyGive) key += '<p class="v2-plain"'+SLg+'>'+hl(give)+'</p>';
+    else if(give) key += blk(P.give.title||'מה הבקשה נותנת?', '<p class="v2-kp"'+SLg+'>'+hl(give)+'</p>');
+    if(whoT || leads.length) key += blk(P.who.title||'למי הבקשה מתאימה?',
+        (whoT?'<p class="v2-kp">'+hl(whoT)+'</p>':'')+
+        (leads.length?'<ul class="v2-rows'+(leads.length>=4 && leads.every(function(l){ return String(l).length<=26; })?' cols':'')+'">'+leads.map(function(l){ return '<li>'+hl(l)+'</li>'; }).join('')+'</ul>':'')+
+        (P.who.note?'<p class="v2-kn">'+esc(P.who.note)+'</p>':''));
+    if(hasEnt) key += blk(P.entGive.title||'מה הזכאות נותנת?', '<ul class="v2-eg">'+r.ent.give.map(function(g){ return '<li><span class="v2-el">'+hl(g.t)+'</span><b class="v2-ev">'+esc(g.v)+'</b></li>'; }).join('')+'</ul>'+(r.ent.giveNote?'<p class="v2-kn">'+hl(r.ent.giveNote)+'</p>':''));
+    if(STAT.length){
+      var one = STAT.length === 1;
+      var sT = P.factsTitle || (one ? (V2STATT[STAT[0].l] || STAT[0].l) : (STAT.every(function(f){ return /זמן|תוקף|לוחות/.test(f.l); }) ? 'זמני טיפול ותוקף' : 'נתונים מרכזיים'));
+      var longN = [];
+      var cells = STAT.map(function(f){
+        var raw = String(f.v||f.t).replace(/\*\*/g,'').trim(), mm = raw.match(V2NUM);
+        var val = mm ? mm[1].trim() : raw, rest = mm ? mm[2].replace(/^[\s,–-]+/,'').trim() : '';
+        var note = [rest, f.n].filter(Boolean).join('; ');
+        if(note.length > 34){ longN.push([f.l, note]); note = ''; }
+        return '<li>'+(one && sT === f.l ? '' : '<span class="v2-sl">'+esc(f.l)+'</span>')+'<span class="v2-sv">'+esc(val)+'</span>'+(note?'<span class="v2-sn">'+hl(note)+'</span>':'')+'</li>';
+      }).join('');
+      key += blk(sT, '<ul class="v2-stats'+(one?' one':'')+'">'+cells+'</ul>'+longN.map(function(x){ return '<p class="v2-sx">'+(one?'':'<b>'+esc(x[0])+':</b> ')+hl(x[1])+'</p>'; }).join(''), 'stats');
+    }
+    REST.forEach(function(f){
+      if(f.l && f.l.length > 30){ key += blk('', '<p class="v2-kp"><b>'+esc(f.l)+':</b> '+hl(f.t)+'</p>', 'note'); return; }
+      if(f.l){ key += blk(f.l, '<p class="v2-kp">'+hl(f.t)+'</p>', 'note'); return; }
+      var sp = splitLead(f.t);
+      key += sp ? blk(sp[0], '<div class="v2-kp">'+subFmt(sp[1])+'</div>', 'note') : blk('', '<p class="v2-kp">'+hl(f.t)+'</p>', 'note');
+    });
+    facts = REST;
+    if(key) h += '<section class="v2-key'+(onlyGive?' plain':'')+'" aria-label="המידע המרכזי">'+key+'</section>';
+    h += infoLinksHTML(r);
+    h += howBoxV2(r);
+    /* בדיקת ההתאמה – מיד אחרי המידע המרכזי */
+    if((r.questions||[]).length) h += '<div class="v2-quiz"><button class="cta" data-quiz="'+id+'">בדיקת התאמה לקריטריונים</button><p class="v2-qn">הבדיקה עוזרת להתמצא, והיא לא אישור זכאות.</p><div id="qz-'+id+'" aria-live="polite"></div></div>';
+    /* ---- רובד 2: אזורים נפתחים ---- */
+    var used = {}, secs = [];
+    (P.groups||[]).forEach(function(g, gi){
+      var T = V2T[g.k] || V2T.notes, title = g.title || T[0], sub = g.sub != null ? g.sub : T[1], ic = g.ic || T[2], body = '';
+      if(g.k==='elig'){
+        if(g.lead && v2Get(r, g.lead)) body += '<p class="v2-lead">'+esc(v2Get(r, g.lead))+'</p>';
+        body += '<ul class="crit">'+(r.eligibility||[]).map(critItem).join('')+'</ul>';
+        if(g.withMore && r.more && (r.more.items||[]).length) body += '<h5 class="v2-sh">'+esc(r.more.title||'פירוט נוסף')+'</h5><ul class="crit">'+r.more.items.map(critItem).join('')+'</ul>';
+        if(!(r.eligibility||[]).length) body = '';
+      } else if(g.k==='more'){
+        if(r.more && (r.more.items||[]).length) body = '<ul class="crit">'+r.more.items.map(critItem).join('')+'</ul>';
+        if(!g.title && r.more) title = r.more.title;
+      } else if(g.k==='guide'){
+        var G = (r.guide||[]).filter(function(x,i){ return !g.idx || g.idx.indexOf(i) > -1; });
+        if(G.length) body = '<dl class="v2-qa">'+G.map(function(x){ return '<div><dt>'+esc(x.q)+'</dt><dd>'+hl(x.a)+'</dd></div>'; }).join('')+'</dl>';
+      } else if(g.k==='docs'){
+        if(!g.title && (r.forms||[]).length) title = 'מסמכים וטפסים';
+        if(hasDocs(r) || (r.documents||[]).some(function(d){ return d.staff; })) body += docsInner(r);
+        if((r.forms||[]).length) body += '<h5 class="v2-sh">טפסים למילוי – להורדה</h5>'+formsInner(r);
+      } else if(g.k==='how'){
+        var extra = '';
+        if(g.fromNotes){ var S = v2Sentences(r.notes).filter(function(x){ return g.fromNotes.some(function(m){ return x.indexOf(m) > -1; }); }); S.forEach(function(x){ used[x] = 1; }); if(S.length) extra = '<ul class="crit">'+S.map(critItem).join('')+'</ul>'; }
+        if(r.submitTo || extra || (r.steps||[]).length || r.processingTime || r.validity) body = howInner(r, extra);
+        if(g.notesAll && r.notes){ body += '<p class="warnbox"><b class="k">'+eic('warn')+'חשוב לדעת</b>'+hl(r.notes)+'</p>'; used.__all = 1; }
+      } else if(g.k==='notes'){
+        if(r.notes && !used.__all){
+          var L = v2Sentences(r.notes).filter(function(x){ return !used[x]; });
+          if(L.length > 1) body = '<ul class="crit">'+L.map(critItem).join('')+'</ul>';
+          else if(L.length) body = '<p class="v2-p">'+hl(L[0])+'</p>';
+        }
+        if(g.withValidity && r.validity) body = '<div class="facts"><div class="fact"><small>'+eic('cal')+'תוקף</small>'+hl(r.validity)+'</div></div>' + body;
+      } else if(g.k==='tables'){
+        var TB = r.tables;
+        if(TB && TB.groups){
+          if(!g.title && TB.title) title = TB.title;
+          body = (TB.note?'<p class="tbl-note">'+hl(TB.note)+'</p>':'')+TB.groups.map(function(x){ return '<h5 class="tbl-h">'+esc(x.title)+'</h5><img class="tbl-img" src="'+esc(x.img)+'" alt="'+esc(x.alt||x.title)+'" loading="lazy">'; }).join('');
+        }
+      } else if(g.k==='rich'){
+        var B = (r.rich && r.rich.blocks) || [];
+        (g.blocks||[]).forEach(function(bi, n){ var bk = B[bi]; if(!bk) return; if(n===0 && !g.title && bk.title){ var tl = String(bk.title).split('\n'); title = tl[0]; if(g.sub == null) sub = tl[1] || ''; body += richBlock(bk, true); } else body += richBlock(bk); });
+      } else if(g.k==='text'){
+        var tx = v2Get(r, g.from); if(tx) body = '<p class="v2-p">'+hl(tx)+'</p>';
+      } else if(g.k==='list'){
+        var LL = v2Get2(r, g.from); if(Array.isArray(LL) && LL.length) body = '<ul class="crit">'+LL.map(critItem).join('')+'</ul>';
+      } else if(g.k==='related'){
+        var RL = (r.related||[]).filter(function(x){ var o = byId(x.id); return o && inTrack(o); });
+        if(RL.length) body = '<div class="ent-rel">'+RL.map(function(x){ return '<button type="button" class="ent-go" data-faq-open="'+esc(x.id)+'"><span class="ent-l">'+esc(x.label||byId(x.id).title)+'</span><span aria-hidden="true">‹</span></button>'; }).join('')+'</div>';
+      } else if(g.k==='calc'){
+        body = calcHTML(r).replace(/<h3 class="plain-h"[^>]*>[\s\S]*?<\/h3>/,'');
+        if(!g.title && r.calc) title = r.calc.title || 'מחשבון';
+      } else if(g.k==='faq'){
+        var F = (Array.isArray(data.faq)?data.faq:[]).filter(function(f){ return f && f.q && f.a && Array.isArray(f.ids) && f.ids.indexOf(r.id) > -1; });
+        if(F.length) body = '<dl class="v2-qa v2-faq">'+F.map(function(f){
+          var lines = String(f.a).split('\n');
+          if(f.split && lines.length>1 && lines.every(function(l){ return /^\*\*[^*]+\*\*/.test(l); })){
+            return '<div><dt>'+esc(f.q)+'</dt><dd class="fa-split">'+lines.map(function(l){
+              var m = l.match(/^\*\*([^*]+?)\*\*\s*(.*)$/); var h = m[1].replace(/[:：]\s*$/,'');
+              return '<span class="fa-sec"><b class="fa-h">'+hl(h)+'</b><span class="fa-b">'+hl(m[2])+'</span></span>';
+            }).join('')+'</dd></div>';
+          }
+          return '<div><dt>'+esc(f.q)+'</dt><dd>'+lines.map(function(l){ return '<span class="fa-l">'+hl(l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</span>'; }).join('')+'</dd></div>';
+        }).join('')+'</dl>';
+      }
+      if(body) secs.push({key: g.k+(g.blocks?g.blocks.join('-'):'')+'-'+gi, title:title, sub:sub, ic:ic, body:body});
+    });
+    if(secs.length){
+      var open = Object.assign({}, V2OPEN[r.id] || {}), q = state.q && state.q.trim() ? norm(state.q).replace(/["'׳״]/g,'').split(/\s+/).filter(function(w){ return w.length > 1; }) : [];
+      /* מגיעים מחיפוש: נפתחים האזורים שבהם נמצאו מילות החיפוש */
+      if(q.length) secs.forEach(function(s){ var t = norm(String(s.body+' '+s.title).replace(/<[^>]+>/g,' ')).replace(/["'׳״]/g,''); if(q.some(function(w){ return t.indexOf(w) > -1; })) open[s.key] = 1; });
+      var all = secs.every(function(s){ return open[s.key]; });
+      var one = secs.length === 1;
+      if(one){
+        h += '<section class="v2-one" aria-labelledby="v2o-'+id+'"><h4 class="v2-ot" id="v2o-'+id+'"><span class="v2-ai" aria-hidden="true">'+v2Svg(secs[0].ic)+'</span>'+esc(secs[0].title)+'</h4><div class="v2-in">'+secs[0].body+'</div></section>';
+      } else {
+      h += '<section class="v2-more'+(one?' one':'')+'" aria-label="'+esc(one ? secs[0].title : 'כל מה שצריך לדעת')+'">'+(one ? '' : '<div class="v2-mh"><h4 class="v2-mt" id="v2h-'+id+'">כל מה שצריך לדעת</h4>'+
+        '<button type="button" class="v2-all" data-v2-all="'+id+'" aria-expanded="'+all+'">'+(all?'סגירת כל המידע':'הצגת כל המידע')+'</button></div>')+'<div class="v2-list">'+
+        secs.map(function(s){
+          var o = !!open[s.key], sid = 'v2-'+id+'-'+esc(s.key);
+          return '<div class="v2-acc'+(o?' is-open':'')+'" data-v2-key="'+esc(s.key)+'">'+
+            '<h5 class="v2-ah"><button type="button" class="v2-ab" aria-expanded="'+o+'" aria-controls="'+sid+'" data-v2-acc="'+id+'">'+
+              '<span class="v2-ai">'+v2Svg(s.ic)+'</span><span class="v2-at"><span class="v2-att">'+esc(s.title)+'</span>'+(s.sub?'<span class="v2-as">'+esc(s.sub)+'</span>':'')+'</span>'+
+              '<svg class="v2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
+            '</button></h5><div class="v2-ab-b" id="'+sid+'" role="region" aria-label="'+esc(s.title)+'"'+(o?'':' hidden')+'><div class="v2-in">'+s.body+'</div></div></div>';
+        }).join('')+'</div></section>';
+      }
+    }
+    /* ---- כפתור ההגשה / המימוש – מחוץ לאזורים ---- */
+    var sb = (r.ent || P.noAct) ? '' : submitBtn(r);
+    if(sb && sb.indexOf('class="route-again"') > -1) sb = '';   /* ההנחיה הסגולה כבר מופיעה בראש הכרטיס */
+    if(sb) h += '<div class="v2-act">'+sb+'</div>';
+    if(r.updated) h += '<p class="count" style="margin-top:.8rem">עודכן: '+esc(r.updated)+'</p>';
+    h += '<button type="button" class="v2-close" data-v2-close="'+id+'"><span>סגירת הבקשה</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>';
+    return h;
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-v2-close]'); if(!b) return;
+    var hd = document.getElementById('h-'+b.getAttribute('data-v2-close')); if(!hd) return;
+    if(hd.getAttribute('aria-expanded')==='true') hd.click();
+    var rm = false; try{ rm = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+    var art = hd.closest('article') || hd, top = art.getBoundingClientRect().top;
+    if(top < 70 || top > innerHeight - 120) art.scrollIntoView({behavior: rm?'auto':'smooth', block:'start'});
+    try{ hd.focus({preventScroll:true}); }catch(_){ hd.focus(); }
+  });
+  /* פתיחה וסגירה – בתנועה עדינה, כמה אזורים במקביל */
+  function v2Toggle(acc, open, animate){
+    var btn = acc.querySelector('.v2-ab'), body = acc.querySelector('.v2-ab-b'), rid = btn.getAttribute('data-v2-acc'), key = acc.getAttribute('data-v2-key');
+    var O = V2OPEN[rid] || (V2OPEN[rid] = {}); if(open) O[key] = 1; else delete O[key];
+    btn.setAttribute('aria-expanded', String(open)); acc.classList.toggle('is-open', open);
+    var reduce = false; try{ reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(!animate || reduce || !body.animate){ body.hidden = !open; return; }
+    if(open){ body.hidden = false; var hh = body.scrollHeight; body.animate([{height:'0px', opacity:0},{height:hh+'px', opacity:1}],{duration:200, easing:'ease-out'}); }
+    else { var h0 = body.scrollHeight; var an = body.animate([{height:h0+'px', opacity:1},{height:'0px', opacity:0}],{duration:160, easing:'ease-in'}); an.onfinish = function(){ if(acc.getAttribute('aria-busy')!=='x' && btn.getAttribute('aria-expanded')==='false') body.hidden = true; }; }
+  }
+  function v2SyncAll(card){
+    var b = card.querySelector('[data-v2-all]'); if(!b) return;
+    var all = [].every.call(card.querySelectorAll('.v2-ab'), function(x){ return x.getAttribute('aria-expanded')==='true'; });
+    b.setAttribute('aria-expanded', String(all)); b.textContent = all ? 'סגירת כל המידע' : 'הצגת כל המידע';
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-v2-acc],[data-v2-all]'); if(!t) return;
+    var card = t.closest('.card'); if(!card) return;
+    if(t.hasAttribute('data-v2-all')){
+      var openAll = t.getAttribute('aria-expanded')!=='true';
+      card.querySelectorAll('.v2-acc').forEach(function(a){ if((a.querySelector('.v2-ab').getAttribute('aria-expanded')==='true') !== openAll) v2Toggle(a, openAll, false); });
+    } else {
+      var acc = t.closest('.v2-acc'); v2Toggle(acc, t.getAttribute('aria-expanded')!=='true', true);
+    }
+    v2SyncAll(card);
+  });
+
   var grouped = false, compactNow = false;
   // כרטיס אחד עם נתונים שבורים לא מפיל את כל הרשימה
   function cardHTML(r){
@@ -518,44 +914,86 @@ window.__tashBoot = function(data){
       return '<article class="card"><div class="card-h" style="cursor:default"><span class="t"><h3>'+esc(r && r.title)+'</h3><span class="lede">לא הצלחנו להציג את הבקשה הזו כרגע. לפרטים אפשר לפנות למרכז פרט גולני או לסגל הת"ש ביחידה.</span></span></div></article>';
     }
   }
-  function cardHTMLRaw(r){
-    var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
-    /* תרגום מקוצר: הכרטיס בעברית, והכותרת והתקציר בשפה שנבחרה */
-    var SL = r._short ? ' lang="'+esc(r._short)+'" dir="ltr"' : '';
-    var CP = compactNow, RI = CP ? ((data.rowIcons||{})[r.id]||'cal') : '';
-    var h = '<article class="card'+(r.ent?' ent':'')+(CP?' crow':'')+'"'+(r._he?' lang="he" dir="rtl" data-he="1"':'')+(r._short?' data-short="1"':'')+'>'+
-      '<button class="card-h" aria-expanded="false" aria-controls="b-'+id+'" id="h-'+id+'"'+(CP && r._short ? ' dir="ltr"' : '')+'>'+
-        (CP?'<span class="row-i" aria-hidden="true">'+esvg(RI)+'</span>':'')+
-        '<span class="t"><h3'+SL+'>'+esc(r.title)+'</h3>'+(r.subtitle?'<span class="subt">'+esc(r.subtitle)+'</span>':'')+routeHTML(r)+'<span class="meta"'+(r._short?' data-i18n-ok':'')+'>'+
-          (r.category && !grouped && !state.cat?'<span class="tag">'+esc(r.category)+'</span>':'')+
-          (p.n?'<span class="tag">'+(p.n===1?'מסמך אחד':p.n+' מסמכים')+'</span>':(hasDocs(r)?'<span class="tag">מסמכים לפי מצב</span>':''))+(r.selfSubmit?'<span class="tag self">אפשר להגיש בעצמך</span>':'')+
-          (r.example?'<span class="tag ex">דוגמה</span>':'')+
-        '</span>'+(r.summary?'<span class="lede"'+SL+'>'+esc(String(r.summary).replace(/\*\*/g,''))+'</span>':'')+(state.needIds && state.needWhy[r.id] ? '<span class="why" style="display:block">קשור ל: '+esc(state.needWhy[r.id].join(', '))+'</span>' : '')+'<span>'+
-        '</span></span>'+
-        '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
-      '</button>'+
-      '<div class="card-b" id="b-'+id+'" role="region" aria-labelledby="h-'+id+'" hidden>';
-    if(CP && r.route) h += '<div class="crow-route">'+routeHTML(r)+'</div>';
-    if(r._short && r._shortNote) h += '<p class="he-only short-note"'+SL+'>'+esc(r._shortNote)+'</p>';
-    var sn = 0;
+  /* ההנחיה הסגולה כבלוק: כותרת קצרה ואותו נוסח בדיוק */
+  var ROUTE_T = {self:'הגשה עצמאית בת"ש בטאץ\'', kself:'הגשה עצמאית באתר', other:'למי פונים?', info:'למי פונים?', auto:'אין צורך להגיש בקשה'};
+  /* כותרת סגולה מדויקת לפי דרך ההגשה בפועל (הנוסח עצמו לא משתנה) */
+  var ROUTE_ID_T = {'s-econ-teeth':'למי פונים?','s-driving':'דרך הטיפול בבקשה','s-transport':'למי פונים?','s-leave-lone-home':'פנייה ישירה למפקד/ת','s-lone-emergency':'למי פונים?','k-loans':'למי פונים?','k-lone-interview':'אין צורך להגיש בקשה','k-lone-kenes':'אין צורך להגיש בקשה','k-lone-rent':'דרך ההגשה לפי שנת השירות בקבע','k-lone-leave':'מי מאשר את החופשה?','k-lone-flight':'הגשה דרך מרכז הבודדים','k-lone-econ':'הגשה עצמאית בצ360','k-lone-holidays':'למי פונים?'};
+  function routeTitle(r){
+    if(ROUTE_ID_T[r.id]) return ROUTE_ID_T[r.id];
+    if(/^s-mash-/.test(r.id)) return 'פנייה ישירה למפקד/ת';
+    if(r.route==='kself'){
+      var u = String(((r.links||[])[0]||{}).url||'');
+      if(/mofet/.test(u)) return 'הגשה עצמאית במופת';
+      if(/nofesh/.test(u)) return 'הזמנה עצמאית באתר הנופש';
+      if(/tash\.digital/.test(u)) return 'הגשה עצמאית בת"ש בטאץ\'';
+      return 'מימוש עצמאי באתר';
+    }
+    return ROUTE_T[r.route] || '';
+  }
+  function routeBlock(r){
+    var t = '', body = '';
+    if(r.id==='s-hatash-builtin'){ t = 'פתיחת הבקשה והמשך טיפול'; body = '<p>פונים למש"קית הת"ש לצורך פתיחת הבקשה ומעלים את האישורים הנדרשים בת"ש בטאץ\'. המשך הטיפול מתבצע מול סגל הת"ש.</p>'; }
+    else if(ROUTE_BOX[r.route]){ t = ROUTE_BOX[r.route][0]; body = ROUTE_BOX[r.route].slice(1).map(function(l){ return '<p>'+l+'</p>'; }).join(''); }
+    else if(r.route==='other'){ t = routeTitle(r); body = '<p>'+esc(r.routeTo||'')+'</p>'; }
+    else { t = routeTitle(r); body = '<p>'+String(ROUTE[r.route]||'').replace(/^[^\u0590-\u05FF<]+/,'')+'</p>'; }
+    return '<section class="v2-blk purple route-blk r-'+esc(r.route)+'"><h4 class="v2-bh">'+esc(t)+'</h4><div class="v2-bb">'+body+'</div></section>';
+  }
+  /* שתי דרכי מימוש חלופיות – מעטפת סגולה אחת, בלי מספור */
+  function howBoxV2(r){
+    var hb = r.howBox; if(!hb) return ''; var d = hb.direct || {};
+    return '<section class="v2-blk purple v2-ways"><h4 class="v2-bh">איך מממשים את ההטבה?</h4><div class="v2-bb"><p>יש שתי דרכים – בוחרים אחת:</p>'+
+      '<h5 class="v2-ph">פנייה ישירה למרכז פרט גולני</h5><p>'+esc(d.text)+'</p>'+(safeUrl(d.url)?'<a class="hb-wa" href="'+esc(d.url)+'" target="_blank" rel="noopener">'+eic('chat')+esc(d.label)+'</a>':'')+
+      '<p class="v2-or"><span>או</span></p>'+
+      '<h5 class="v2-ph">הגשה עצמאית במופת – דרך המרכז שמתאים לך</h5><ul class="v2-ctrs">'+(hb.centers||[]).map(function(c){
+        return '<li><h6 class="v2-ch">'+esc(c.name)+'</h6><p>'+(c.whoLead?'<b>'+esc(c.whoLead)+'</b> ':'')+esc(c.who)+'</p>'+(safeUrl(c.url)?'<a class="cta" href="'+esc(c.url)+'" target="_blank" rel="noopener" aria-label="להגשה דרך '+esc(c.name)+'">להגשה ↗</a>':'')+'</li>';
+      }).join('')+'</ul></div></section>';
+  }
+  function howBoxHTML(r){
+    var id = esc(r.id), h = '';
     if(r.howBox){
       var hb = r.howBox; hb.direct = hb.direct || {};
       h += '<section class="howbox" aria-labelledby="hb-'+id+'"><h3 class="howbox-h" id="hb-'+id+'">איך מגישים ומקבלים את ההטבה?</h3>'+
         '<p class="howbox-lead">יש שתי דרכים – בוחרים אחת:</p>'+
         '<div class="hb-opt"><h4 class="hb-t"><span class="hb-n" aria-hidden="true">1</span>פנייה ישירה למרכז פרט גולני</h4>'+
           '<p>'+esc(hb.direct.text)+'</p>'+
-          (safeUrl(hb.direct.url)?'<a class="hb-wa" href="'+esc(hb.direct.url)+'" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> '+esc(hb.direct.label)+'</a>':'')+'</div>'+
+          (safeUrl(hb.direct.url)?'<a class="hb-wa" href="'+esc(hb.direct.url)+'" target="_blank" rel="noopener">'+eic('chat')+esc(hb.direct.label)+'</a>':'')+'</div>'+
         '<div class="hb-opt"><h4 class="hb-t"><span class="hb-n" aria-hidden="true">2</span>הגשה עצמאית במופת – דרך המרכז שמתאים לך</h4>'+
           '<ul class="hb-centers">'+(hb.centers||[]).map(function(c){
             return '<li><b>'+esc(c.name)+'</b><span>'+(c.whoLead?'<strong class="hb-lead">'+esc(c.whoLead)+'</strong> ':'')+esc(c.who)+'</span>'+(safeUrl(c.url)?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener" aria-label="להגשה דרך '+esc(c.name)+'">להגשה ↗</a>':'')+'</li>';
           }).join('')+'</ul></div></section>';
     }
-    if(TTS) h += '<div class="ttsbar"><button type="button" class="small-btn tts" data-tts="'+id+'" aria-pressed="false"><span aria-hidden="true">🔊</span> הקראה</button></div>';
+    return h;
+  }
+  function cardHTMLRaw(r){
+    var p = docProgress(r), c = (isObj(checks[r.id]) && checks[r.id])||{}, id = esc(r.id);
+    /* תרגום מקוצר: הכרטיס בעברית, והכותרת והתקציר בשפה שנבחרה */
+    var SL = r._short ? ' lang="'+esc(r._short)+'" dir="ltr"' : '';
+    var CP = compactNow, RI = CP ? ((data.rowIcons||{})[r.id]||'') : '', ONE = CP, LEDE = CP ? (((data.cardV2||{}).ledes||{})[r.id] || '') : '';
+    var LEDE_T = LEDE && window.__tashT ? window.__tashT(LEDE) : LEDE, LEDE_A = (LEDE_T !== LEDE && window.__tashI18n) ? ' lang="'+esc(window.__tashI18n.lang)+'" dir="ltr" data-i18n-ok' : '';
+    var h = '<article class="card'+(r.ent?' ent':'')+(CP?' crow':'')+(ONE?' one':'')+(v2On(r)?' v2':'')+'"'+(r._he?' lang="he" dir="rtl" data-he="1"':'')+(r._short?' data-short="1"':'')+'>'+
+      '<button class="card-h" aria-expanded="false" aria-controls="b-'+id+'" id="h-'+id+'"'+(CP && r._short ? ' dir="ltr"' : '')+'>'+
+        (RI?'<span class="row-i" aria-hidden="true">'+esvg(RI)+'</span>':'')+
+        '<span class="t"><h3'+SL+'>'+esc(r.title)+'</h3>'+(r.subtitle?'<span class="subt">'+esc(r.subtitle)+'</span>':'')+routeHTML(r)+'<span class="meta"'+(r._short?' data-i18n-ok':'')+'>'+
+          (r.category && !grouped && !state.cat?'<span class="tag">'+esc(r.category)+'</span>':'')+
+          (p.n?'<span class="tag">'+(p.n===1?'מסמך אחד':p.n+' מסמכים')+'</span>':(hasDocs(r)?'<span class="tag">מסמכים לפי מצב</span>':''))+(r.selfSubmit?'<span class="tag self">אפשר להגיש בעצמך</span>':'')+
+          (r.example?'<span class="tag ex">דוגמה</span>':'')+
+        '</span>'+(LEDE?'<span class="lede"'+LEDE_A+'>'+esc(LEDE_T)+'</span>':'')+(!LEDE && r.summary?'<span class="lede"'+SL+'>'+esc(String(ONE?String(r.summary).replace(/^\*\*[^*]*\?\*\*\s*/,''):r.summary).replace(/\*\*/g,''))+'</span>':'')+(state.needIds && state.needWhy[r.id] ? '<span class="why" style="display:block">קשור ל: '+esc(state.needWhy[r.id].join(', '))+'</span>' : '')+'<span>'+
+        '</span></span>'+
+        '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'+
+      '</button>'+
+      '<div class="card-b" id="b-'+id+'" role="region" aria-labelledby="h-'+id+'" hidden>';
+    if(CP && r.route && v2On(r)){ if(!r.howBox) h += routeBlock(r); }
+    else if(CP && r.route) h += '<div class="crow-route">'+(ROUTE_BOX[r.route] ? '<span class="route r-'+esc(r.route)+' rbox">'+'<b class="rb-t">'+ROUTE_BOX[r.route][0]+'</b>'+ROUTE_BOX[r.route].slice(1).map(function(l){ return '<span class="rb-l">'+l+'</span>'; }).join('')+'</span>' : routeHTML(r))+'</div>';
+    if(r._short && r._shortNote) h += '<p class="he-only short-note"'+SL+'>'+esc(r._shortNote)+'</p>';
+    var sn = 0;
+    if(!v2On(r)) h += howBoxHTML(r);
+    if(TTS) h += '<div class="ttsbar"><button type="button" class="small-btn tts" data-tts="'+id+'" aria-pressed="false">'+eic('spk')+'הקראה</button></div>';
+    if(v2On(r)){ h += v2Body(r); return h + '</div></article>'; }
     if(r.ent && r.summary) h += '<p class="callout"><b class="k">הסבר על הזכאות</b>'+hl(r.summary)+'</p>';
     h += entHTML(r);
     if(r.summary && !r.ent) h += '<p class="callout"><b class="k">הסבר על הבקשה</b>'+(r._short ? '<span'+SL+' style="display:block">'+hl(r.summary)+'</span>' : hl(r.summary))+'</p>';
     if(r.guide && r.guide.length) h += '<section class="sec guide"><dl class="guide-l">'+r.guide.map(function(g){ return '<div class="guide-i"><dt>'+esc(g.q)+'</dt><dd>'+hl(g.a)+'</dd></div>'; }).join('')+'</dl></section>';
-    if(hasDocs(r)) h += '<div class="copybar"><button class="copy-top" data-copy="'+id+'"><span aria-hidden="true">📋</span> העתקת רשימת האישורים להודעה</button></div>';
+    if(hasDocs(r)) h += '<div class="copybar"><button class="copy-top" data-copy="'+id+'">'+eic('clip')+'העתקת רשימת האישורים להודעה</button></div>';
     if(r.eligibility && r.eligibility.length) h += '<section class="sec">'+(r.eligTitle ? '<h3 class="plain-h">'+esc(r.eligTitle)+'</h3>' : secH(++sn,'מה צריך כדי לעמוד בבקשה ולהגיש אותה'))+'<ul class="crit">'+r.eligibility.map(critItem).join('')+'</ul></section>';
     h += infoLinksHTML(r);
     if(r.more && r.more.items && r.more.items.length) h += '<details class="more-d"><summary>'+esc(r.more.title||'פירוט נוסף')+'</summary><ul class="crit">'+r.more.items.map(critItem).join('')+'</ul></details>';
@@ -564,95 +1002,15 @@ window.__tashBoot = function(data){
       h += '<section class="sec"><h3 class="plain-h">'+esc(r.tables.title)+'</h3>'+(r.tables.note?'<p class="tbl-note">'+hl(r.tables.note)+'</p>':'')+
         r.tables.groups.map(function(g){ return '<h4 class="tbl-h">'+esc(g.title)+'</h4><img class="tbl-img" src="'+esc(g.img)+'" alt="'+esc(g.alt||g.title)+'" loading="lazy">'; }).join('')+'</section>';
     }
-    var staffDocs = (r.documents||[]).filter(function(d){ return d.staff; });
-    if(hasDocs(r) || staffDocs.length){
-      var docLi = function(d,i){ return '<li><label><input type="checkbox" data-r="'+id+'" data-i="'+i+'"'+(c[i]?' checked':'')+'><span><span class="dn">'+esc(d.name)+'</span>'+(d.note?'<span class="dnote">'+hl(d.note)+'</span>':'')+'</span></label></li>'; };
-      var genHtml = '', condHtml = '';
-      var lastG = null, openUl = false;
-      (r.documents||[]).forEach(function(d,i){
-        if(d.staff) return;
-        if(!d.cond){ genHtml += docLi(d,i); return; }
-        var g = d.cgrp || '';
-        if(g !== lastG || !openUl){
-          if(openUl) condHtml += '</ul>';
-          if(g) condHtml += '<h5 class="cond-sub">'+esc(g)+'</h5>';
-          condHtml += '<ul class="docs">'; openUl = true; lastG = g;
-        }
-        condHtml += docLi(d,i);
-      });
-      if(openUl) condHtml += '</ul>';
-      h += '<section class="sec">'+secH(++sn,'אישורים ומסמכים שצריך לצרף')+
-        (p.n?'<div class="prog"><span id="pt-'+id+'">'+p.done+' מתוך '+p.n+' מוכנים</span><span class="bar" aria-hidden="true"><i id="pb-'+id+'" style="width:'+Math.round(p.done/p.n*100)+'%"></i></span></div>':'')+
-        (genHtml?'<ul class="docs">'+genHtml+'</ul>':'')+
-        (condHtml?'<div class="condbox"><h4 class="cond-h">'+(genHtml?'אישורים נוספים (רק אם רלוונטי למצב שלך)':'האישורים תלויים במצב שלך – מביאים רק את מה שרלוונטי')+'</h4>'+condHtml+'</div>':'')+
-        (hasDocs(r)?'<button class="small-btn" data-copy="'+id+'">📋 העתקת רשימת האישורים</button><span class="sr" aria-live="polite" id="cp-'+id+'"></span>':'')+
-        ((r.later||[]).length?'<div class="laterbox"><b class="k">⏭ אחרי האישור</b><ul>'+r.later.map(function(x){ return '<li>'+hl(x)+'</li>'; }).join('')+'</ul></div>':'')+
-        (staffDocs.length?'<div class="staffbox"><b class="k">📌 באחריות סגל הת"ש – לא צריך להביא בעצמך</b><ul>'+staffDocs.map(function(d){ return '<li><b>'+esc(d.name)+'</b>'+(d.note?' – '+hl(d.note):'')+'</li>'; }).join('')+'</ul></div>':'')+
-        '</section>';
-    }
-    if(r.forms && r.forms.length){
-      var anyCmd = r.forms.some(function(f){ return f.cmd; });
-      h += '<section class="sec">'+secH(++sn,'טפסים למילוי – להורדה')+
-        (r.formsNote?'<p class="formwarn">⚠️ <b>'+esc(r.formsNote)+'</b></p>':'<p>'+(r.forms.length===1?'זה הטופס שצריך למלא לבקשה הזו:':'אלה הטפסים שצריך למלא לבקשה הזו:')+'</p>')+
-        '<ul class="forms">'+r.forms.map(function(f){
-          return '<li><a class="formdl" href="'+esc(f.url)+'" data-name="'+esc(f.dl)+'" target="_blank" rel="noopener">'+
-            '<span class="ic" aria-hidden="true">📄</span><span><span class="fn">'+esc(f.name)+'</span>'+
-            (f.note?'<span class="fnote">'+hl(f.note)+'</span>':'')+
-            '<small>'+(f.who?'ממלא/ת: '+esc(f.who):'ממלא/ת: את/ה')+' · PDF</small></span>'+
-            '<span class="dl">פתיחה ⬇</span></a></li>';
-        }).join('')+'</ul>'+
-        '<p class="formnote">לחיצה על טופס מאפשרת לשמור אותו בטלפון, להדפיס, לשלוח או לצפות בו.</p><p class="formnote"><b>✍️ אחרי שממלאים וחותמים</b> – מעבירים את הטופס למש"קית הת"ש / לסגל הת"ש ביחידה.</p>'+
-        (anyCmd?'<div class="staffbox"><b class="k">📌 חתימת מפקד בטופס – באחריות סגל הת"ש</b>בחלק מהטפסים יש מקום לחתימה או להמלצה של מפקד. את החלק הזה סגל הת"ש משלים – את/ה ממלא/ת וחותם/ת רק על החלק שלך.</div>':'')+
-        '</section>';
-    }
-    if(r.submitTo || (r.steps && r.steps.length) || r.processingTime || r.validity){
-      h += '<section class="sec">'+secH(++sn,'למי מגישים ואיך');
-      if(r.submitTo) h += '<p class="howto">'+boldOpen(hl(r.submitTo))+'</p>';
-      if(/30 ימים (להביא|להעלות)/.test((r._orig && r._orig.processingTime) || r.processingTime || '')) h += '<div class="icsrow"><b class="ics-h">📅 תזכורת ביומן להעלאת האישורים</b>'+
-        '<p class="ics-t">יש 30 ימים להעלות את האישורים, <b>מהיום שחתמת על הצהרת פתיחת הבקשה</b>. התזכורת תקפוץ 3 ימים לפני שהזמן נגמר.</p>'+
-        '<label for="icsd-'+id+'">מתי חתמת על הצהרת פתיחת הבקשה?</label><input type="date" id="icsd-'+id+'" value="'+todayISO()+'">'+
-        '<button type="button" class="small-btn" data-ics="'+id+'">הוספת תזכורת ליומן</button><span class="ics-n" id="ics-'+id+'" aria-live="polite"></span></div>';
-      if(r.steps && r.steps.length) h += '<ol class="crit">'+r.steps.map(critItem).join('')+'</ol>';
-      if(r.processingTime || r.validity){
-        h += '<div class="facts">'+
-          (r.processingTime?'<div class="fact"><small>⏱ זמן טיפול</small>'+hl(r.processingTime)+'</div>':'')+
-          (r.validity?'<div class="fact"><small>📅 תוקף</small>'+hl(r.validity)+'</div>':'')+'</div>';
-      }
-      h += '</section>';
-    }
+    if(hasDocs(r) || (r.documents||[]).some(function(d){ return d.staff; })) h += '<section class="sec">'+secH(++sn,'אישורים ומסמכים שצריך לצרף')+docsInner(r)+'</section>';
+    if(r.forms && r.forms.length) h += '<section class="sec">'+secH(++sn,'טפסים למילוי – להורדה')+formsInner(r)+'</section>';
+    if(r.submitTo || (r.steps && r.steps.length) || r.processingTime || r.validity) h += '<section class="sec">'+secH(++sn,'למי מגישים ואיך')+howInner(r)+'</section>';
     if(r.rich){
       var R2 = r.rich;
-      h += '<section class="sec rich"><div class="warnbox rich-box"><b class="k">⚠ חשוב לדעת</b>';
-      (R2.blocks||[]).forEach(function(bk){
-        if(bk.title) h += '<h4 class="rich-h">'+esc(bk.title).replace(/\n/g,'<br>')+'</h4>';
-        if(bk.lead) h += '<p class="rich-lead">'+esc(bk.lead)+'</p>';
-        if(bk.type==='prices'){
-          h += '<div class="pr-list">'+(bk.rows||[]).map(function(row){
-            return '<div class="pr-card pr-'+esc(row.tone)+'"><div class="pr-who">'+esc(row.who)+'</div>'+
-              '<div class="pr-grid">'+
-                '<div class="pr-hd"></div><div class="pr-hd">קיץ וחגים</div><div class="pr-hd">שאר השנה</div>'+
-                '<div class="pr-rowh">מלון מבוקש</div><div class="pr-v">'+esc((row.v||[])[0])+'</div><div class="pr-v">'+esc((row.v||[])[1])+'</div>'+
-                '<div class="pr-rowh">מלון רגיל</div><div class="pr-v">'+esc((row.v||[])[2])+'</div><div class="pr-v">'+esc((row.v||[])[3])+'</div>'+
-              '</div>'+(row.note?'<p class="pr-note">'+esc(row.note)+'</p>':'')+'</div>';
-          }).join('')+'</div>';
-        } else if(bk.type==='lines'){
-          h += '<ul class="rich-lines">'+(bk.lines||[]).map(function(ln){
-            var body = esc(ln.text).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>');
-            return '<li class="rl'+(ln.tone?' pr-'+esc(ln.tone):'')+'"><b class="rl-lab">'+esc(ln.label)+':</b> '+body+'</li>';
-          }).join('')+'</ul>';
-        } else if(bk.type==='table'){
-          var cell = function(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="rl-b">$1</b>'); };
-          h += '<div class="rt-wrap"><table class="rich-table"><thead><tr>'+(bk.head||[]).map(function(c){ return '<th scope="col">'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
-            (bk.rows||[]).map(function(row){ return '<tr>'+row.map(function(c,i){ return i===0 ? '<th scope="row">'+cell(c)+'</th>' : '<td>'+cell(c)+'</td>'; }).join('')+'</tr>'; }).join('')+
-            '</tbody></table></div>'+(bk.note?'<p class="pr-note">'+cell(bk.note)+'</p>':'');
-        } else if(bk.type==='items'){
-          h += '<ul class="rich-items">'+(bk.items||[]).map(function(it){
-            return '<li><span class="ri-when">'+esc(it.when)+'</span><span class="ri-what">'+(it.amount?'<b class="ri-amt">'+esc(it.amount)+'</b> ':'')+esc(it.text||'')+'</span></li>';
-          }).join('')+'</ul>';
-        }
-      });
+      h += '<section class="sec rich"><div class="warnbox rich-box"><b class="k">'+eic('warn')+'חשוב לדעת</b>';
+      (R2.blocks||[]).forEach(function(bk){ h += richBlock(bk); });
       h += '</div></section>';
-    } else if(r.notes) h += '<section class="sec"><p class="warnbox"><b class="k">⚠ חשוב לדעת</b>'+hl(r.notes)+'</p></section>';
+    } else if(r.notes) h += '<section class="sec"><p class="warnbox"><b class="k">'+eic('warn')+'חשוב לדעת</b>'+hl(r.notes)+'</p></section>';
     h += '<div id="qz-'+id+'" aria-live="polite"></div>';
     if(r.ent){ h += relatedHTML(r); return h + '</div></article>'; }
     h += (r.questions && r.questions.length)
@@ -684,7 +1042,7 @@ window.__tashBoot = function(data){
     }
     function pass(){
       box.innerHTML = '<div class="quiz"><div class="result ok" tabindex="-1" id="res-'+esc(r.id)+'"><b>נראה שאת/ה עומד/ת בקריטריונים ✓</b>'+
-        ((r.documents||[]).length?'<p>לפני ההגשה, ודא/י שכל המסמכים מהרשימה למעלה מוכנים.</p>':'')+'</div>'+(submitBtn(r) || (r.submitTo?'<p><b>איך מגישים:</b> '+esc(r.submitTo)+'</p>':''))+
+        ((r.documents||[]).length?(v2On(r)?'<p>לפני ההגשה, ודא/י שכל המסמכים ברשימת האישורים מוכנים.</p>':'<p>לפני ההגשה, ודא/י שכל המסמכים מהרשימה למעלה מוכנים.</p>'):'')+'</div>'+(submitBtn(r) || (r.submitTo?'<p><b>איך מגישים:</b> '+esc(r.submitTo)+'</p>':''))+
         '<button class="small-btn" data-again>לענות שוב על השאלות</button></div>';
       finish();
     }
@@ -711,12 +1069,12 @@ window.__tashBoot = function(data){
     var b = e.target.closest && e.target.closest('[data-tts]'); if(!b || !TTS) return;
     var speaking = b.getAttribute('aria-pressed')==='true';
     window.speechSynthesis.cancel();
-    document.querySelectorAll('[data-tts][aria-pressed="true"]').forEach(function(x){ x.setAttribute('aria-pressed','false'); x.innerHTML='<span aria-hidden="true">🔊</span> הקראה'; });
+    document.querySelectorAll('[data-tts][aria-pressed="true"]').forEach(function(x){ x.setAttribute('aria-pressed','false'); x.innerHTML=eic('spk')+'הקראה'; });
     if(speaking) return;
     var u = new SpeechSynthesisUtterance(ttsText(byId(b.getAttribute('data-tts'))||{}));
     u.lang = ({en:'en-US',ru:'ru-RU',fr:'fr-FR'})[window.__tashLang] || 'he-IL'; u.rate = 0.95;
-    u.onend = u.onerror = function(){ b.setAttribute('aria-pressed','false'); b.innerHTML='<span aria-hidden="true">🔊</span> הקראה'; };
-    b.setAttribute('aria-pressed','true'); b.innerHTML='<span aria-hidden="true">⏹</span> עצירה';
+    u.onend = u.onerror = function(){ b.setAttribute('aria-pressed','false'); b.innerHTML=eic('spk')+'הקראה'; };
+    b.setAttribute('aria-pressed','true'); b.innerHTML=eic('stop')+'עצירה';
     window.speechSynthesis.speak(u);
   });
 
@@ -748,7 +1106,7 @@ window.__tashBoot = function(data){
   function calcHTML(r){
     var c = r.calc; if(!c || !Array.isArray(c.caps) || !c.caps.length) return '';
     var id = esc(r.id);
-    return '<section class="sec calc" aria-labelledby="cl-'+id+'"><h3 class="plain-h" id="cl-'+id+'">🧮 '+esc(c.title||'מחשבון')+'</h3>'+
+    return '<section class="sec calc" aria-labelledby="cl-'+id+'"><h3 class="plain-h" id="cl-'+id+'">'+eic('calc')+esc(c.title||'מחשבון')+'</h3>'+
       '<div class="calc-f"><label for="cs-'+id+'">'+esc(c.capLabel||'סוג')+'</label><select id="cs-'+id+'" data-calc="'+id+'">'+
         c.caps.map(function(x,i){ return '<option value="'+i+'">'+esc(x.label)+' '+(window.__tashMsg||function(k,v,he){ return he.replace(/\{(\w+)\}/g,function(_,n){ return v[n]; }); })('calcCap',{n:Number(x.cap).toLocaleString(window.__tashLoc||'he-IL')},'(תקרה {n} ₪)')+'</option>'; }).join('')+'</select></div>'+
       '<div class="calc-f"><label for="ca-'+id+'">'+esc(c.amountLabel||'סכום חודשי')+'</label><input id="ca-'+id+'" data-calc="'+id+'" type="number" inputmode="numeric" min="0" placeholder="למשל 1,200"></div>'+
@@ -781,8 +1139,8 @@ window.__tashBoot = function(data){
     out += '<div class="faq-tabs" role="group" aria-label="שאלות נפוצות לפי מסלול">'+[['סדיר','חובה'],['קבע','קבע']].map(function(x){
       return '<button type="button" class="faq-tab" data-faq-track="'+x[0]+'" aria-pressed="'+(state.track===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div>';
     out += '<div class="faq-intro"><p><b>לא בטוחים במשהו? משהו לא ברור?</b> ריכזנו כאן את השאלות שהכי חוזרות, עם תשובות קצרות וקישור ישיר לבקשה המלאה.</p>'+
-      '<p>רוצים לברר עוד משהו? סגל הת"ש ביחידה ומרכז פרט גולני כאן בשבילכם 🤎</p>'+
-      '<a class="faq-wa" href="https://wa.me/972529411561" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> פנייה למרכז הפרט בוואטסאפ</a></div>';
+      '<p>רוצים לברר עוד משהו? סגל הת"ש ביחידה ומרכז פרט גולני כאן בשבילכם '+eic('heart')+'</p>'+
+      '<a class="faq-wa" href="https://wa.me/972529411561" target="_blank" rel="noopener">'+eic('chat')+'פנייה למרכז הפרט בוואטסאפ</a></div>';
     if(!all.length) return out+'<div class="empty">עדיין אין שאלות נפוצות כאן.</div>';
     out += '<p class="faq-hint">לוחצים על נושא ונפתחות כל השאלות שלו:</p>';
     topics.forEach(function(t){
@@ -864,6 +1222,7 @@ window.__tashBoot = function(data){
         if(tIntro.listTitle) out += '<h2 class="grp">'+esc(tIntro.listTitle)+' <span>'+list.length+'</span></h2>';
       }
       if(exG && exG.groups){
+        compactNow = true;
         exG.groups.forEach(function(g){
           var gl = (g.ids||[]).map(byId).filter(function(r){ return r && inTrack(r); });
           if(!gl.length) return;
@@ -871,10 +1230,11 @@ window.__tashBoot = function(data){
           gl.forEach(function(r){ out += cardHTML(r); });
           if(exG.errands && exG.errands.after===g.title) out += errandsCard(exG.errands.brief);
         });
+        compactNow = false;
 
       } else {
-        compactNow = mode==='topic' && (data.compactCats||[]).indexOf(state.cat)>-1;
-        var subOf = function(x){ return x.subgroup || (compactNow ? ((data.subgroupDefault||{})[state.cat]||'') : ''); };
+        compactNow = mode==='topic';
+        var subOf = function(x){ return x.subgroup || (compactNow && list.some(function(y){ return y.subgroup; }) ? ((data.subgroupDefault||{})[state.cat]||'') : ''); };
         list.forEach(function(r){
         var key = grouped ? r.category : (mode==='topic' ? subOf(r) : null);
         if((grouped || mode==='topic') && key!==last){
@@ -899,6 +1259,8 @@ window.__tashBoot = function(data){
       if(!list.length) el.innerHTML = '';
       el.insertAdjacentHTML('afterbegin', KM.map(knowCard).join(''));
     }
+    /* פרסומים ממאגר החידודים והעדכונים – בקבוצה נפרדת מתחת לבקשות והזכויות */
+    if(mode==='search' && window.__tashLib){ try{ var LH = window.__tashLib.searchHTML(state.q, state.track); if(LH) el.insertAdjacentHTML('beforeend', LH); }catch(e){} }
     document.getElementById('count').textContent = (mode==='home' || mode==='section' || mode==='faq' || !list.length) ? '' : (list.length===1?'בקשה אחת':list.length+' בקשות וזכויות');
     wire(el); renderUpdates();
   }
@@ -976,7 +1338,8 @@ window.__tashBoot = function(data){
     if(!ups.length || document.body.getAttribute('data-mode')!=='home'){ box.hidden = true; return; }
     box.hidden = false;
     document.getElementById('updates').innerHTML = ups.map(function(u){
-      return '<div class="upd"><b>'+esc(u.title)+'</b>'+(u.date?'<small>'+esc(u.date)+'</small>':'')+'<p>'+esc(u.text)+'</p></div>';
+      var pub = (u.pub && window.__tashLib && window.__tashLib.has(String(u.pub))) ? '<button type="button" class="upd-pub" data-lib-view="'+esc(String(u.pub))+'">לצפייה בפרסום המלא</button>' : '';
+      return '<div class="upd"><b>'+esc(u.title)+'</b>'+(u.date?'<small>'+esc(u.date)+'</small>':'')+'<p>'+esc(u.text)+'</p>'+pub+'</div>';
     }).join('');
   }
 
@@ -1318,8 +1681,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=21677b05b4')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=21677b05b4&t=' + Date.now()); }); })
+  get('data.json?v=067d5b2408')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=067d5b2408&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
@@ -1723,7 +2086,7 @@ function sanitizeData(d){
           return '<button type="button" class="g-know-t" data-know="'+esc(t.id)+'"><span class="g-know-il" aria-hidden="true"><img src="'+esc(/^img\/il-[a-z-]+\.webp$/.test(t.il||'') ? t.il : 'img/il-errands-page.webp')+'" alt="" width="480" height="360" decoding="async" onerror="this.onerror=null;this.src=\'img/il-errands-page.webp\'"></span><span class="g-know-n">'+esc(t.title)+'</span><span class="g-know-s">'+esc(t.sub)+'</span></button>';
         }).join('')+'</div>';
         knb.addEventListener('click', function(e){ var b=e.target.closest('[data-know]'); if(!b) return; if(b.dataset.know==='errands') openErr(); else openInfo(b.dataset.know); });
-        var KP=D.knowPages||{}, EV=window.__tashEsvg||function(){ return ''; };
+        var KP=D.knowPages||{}, EV=window.__tashEsvg||function(){ return ''; }, eic=window.__tashEic||function(){ return ''; };
         var CHEV='<svg class="kp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
         var ARR=' <span aria-hidden="true" dir="ltr">‹</span>';
         /* **מילה** = מודגש, ==נתון== = הדגשה ברקע בז' */
@@ -1763,7 +2126,7 @@ function sanitizeData(d){
                   '</div></li>';
               }).join('')+'</ol>';
             case 'flow': return '<div class="kd-flow"><ol>'+(b.items||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('<li class="kd-fa" aria-hidden="true">‹</li>')+'</ol><p>'+rt(b.text)+'</p></div>';
-            case 'tash': return /^https:\/\//.test(D.tashTouchUrl||'') ? '<a class="cta kp-tash" href="'+esc(D.tashTouchUrl)+'" target="_blank" rel="noopener">'+esc(b.label)+'</a><p class="login-note">🔒 הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>' : '';
+            case 'tash': return /^https:\/\//.test(D.tashTouchUrl||'') ? '<a class="cta kp-tash" href="'+esc(D.tashTouchUrl)+'" target="_blank" rel="noopener">'+esc(b.label)+'</a><p class="login-note">'+eic('lock')+'הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>' : '';
             case 'faq': return '<div class="kd-faq">'+(b.items||[]).map(function(f){ return '<details class="kd-fq kd-anim"><summary><span>'+esc(f.q)+'</span>'+CHEV+'</summary><div class="kd-ab"><p>'+rt(f.a)+'</p></div></details>'; }).join('')+'</div>';
             case 'ptr': return '<aside class="kd-ptr">'+(b.il?ilImg(b.il,'kd-ptr-il'):'')+'<div><b class="kd-pt">'+esc(b.title)+'</b><p>'+esc(b.text)+'</p><button type="button" class="err-more" data-know-open="'+esc(b.page)+'">'+esc(b.btn)+ARR+'</button></div></aside>';
             case 'big': return '<div class="kd-big"><b class="kd-bn">'+esc(b.num)+'</b><span class="kd-bw">'+esc(b.what)+'</span><span class="kd-bf">'+ico('clock')+'<span>'+esc(b.from)+'</span></span>'+(b.note?'<p class="kd-bnote">'+rt(b.note)+'</p>':'')+'</div>';
