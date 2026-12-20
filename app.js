@@ -407,13 +407,13 @@ window.__tashBoot = function(data){
     }
     if(links.length){
       var forNote = r.id==='k-lone-rent' ? '<p class="cta-for">משנת הקבע השנייה ואילך</p>' : '';
-      return forNote + links.map(function(l,i){ var lb = String(l.label||''); if(r.route==='open' && lb.indexOf('להגשת הבקשה בת"ש בטאץ')===0) lb = lb.replace('להגשת הבקשה','לפתיחת הבקשה'); return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(lb)+'</a>'; }).join('')
+      return forNote + links.map(function(l,i){ var lb = String(l.label||''); if(r.route==='open' && lb.indexOf('להגשת הבקשה בת"ש בטאץ')===0) lb = lb.replace('להגשת הבקשה','לפתיחת הבקשה'); if(r.id==='s-hatash-builtin' && lb.indexOf('להגשת הבקשה בת"ש בטאץ')===0) lb = 'להעלאת האישורים בת"ש בטאץ\''; return '<a class="cta'+(i?' sec':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(lb)+'</a>'; }).join('')
         + (state.track==='קבע' ? '<p class="login-note'+'">'+eic('lock')+'הקישור נפתח באתר הרשמי של צה"ל ויבקש קודם הזדהות עם המשתמש האישי שלך.</p>' : '<p class="login-note">'+eic('lock')+'הקישור יבקש קודם להתחבר לת"ש בטאץ\' עם המשתמש האישי שלך.</p>');
     }
     var keva = state.track==='קבע';
     var url = safeUrl(r.submitUrl) || safeUrl(keva ? data.kevaUrl : data.tashTouchUrl);
     if(!url) return keva ? '<p class="nosubmit">ℹ️ את הבקשה הזו לא מגישים דרך ת"ש בטאץ\'. לפרטים ולעזרה אפשר לפנות למרכז פרט גולני או לסגל הת"ש ביחידה.</p>' : '';
-    var label = keva ? 'להגשת הבקשה בקבע בטאץ\'' : 'להגשת הבקשה בת"ש בטאץ\'';
+    var label = keva ? 'להגשת הבקשה בקבע בטאץ\'' : (r.id==='s-hatash-builtin' ? 'להעלאת האישורים בת"ש בטאץ\'' : 'להגשת הבקשה בת"ש בטאץ\'');
     return '<a class="cta" href="'+esc(url)+'" target="_blank" rel="noopener">'+label+'</a><p class="login-note">'+eic('lock')+'הקישור יבקש קודם להתחבר '+(keva?'לקבע בטאץ\'':'לת"ש בטאץ\'')+' עם המשתמש האישי שלך.</p>';
   }
 
@@ -932,7 +932,8 @@ window.__tashBoot = function(data){
   }
   function routeBlock(r){
     var t = '', body = '';
-    if(ROUTE_BOX[r.route]){ t = ROUTE_BOX[r.route][0]; body = ROUTE_BOX[r.route].slice(1).map(function(l){ return '<p>'+l+'</p>'; }).join(''); }
+    if(r.id==='s-hatash-builtin'){ t = 'פתיחת הבקשה והמשך טיפול'; body = '<p>פונים למש"קית הת"ש לצורך פתיחת הבקשה ומעלים את האישורים הנדרשים בת"ש בטאץ\'. המשך הטיפול מתבצע מול סגל הת"ש.</p>'; }
+    else if(ROUTE_BOX[r.route]){ t = ROUTE_BOX[r.route][0]; body = ROUTE_BOX[r.route].slice(1).map(function(l){ return '<p>'+l+'</p>'; }).join(''); }
     else if(r.route==='other'){ t = routeTitle(r); body = '<p>'+esc(r.routeTo||'')+'</p>'; }
     else { t = routeTitle(r); body = '<p>'+String(ROUTE[r.route]||'').replace(/^[^\u0590-\u05FF<]+/,'')+'</p>'; }
     return '<section class="v2-blk purple route-blk r-'+esc(r.route)+'"><h4 class="v2-bh">'+esc(t)+'</h4><div class="v2-bb">'+body+'</div></section>';
@@ -1680,8 +1681,8 @@ function sanitizeData(d){
   // בקליטה חלשה מאוד הבקשה יכולה להיתקע – אחרי 15 שניות עוברים לעותק השמור, ואם אין – הודעה עם "לנסות שוב"
   var timer = setTimeout(function(){ fail(); }, 15000);
   function get(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-  get('data.json?v=cd3d039ce9')
-    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=cd3d039ce9&t=' + Date.now()); }); })
+  get('data.json?v=067d5b2408')
+    .catch(function(e){ console.warn('data.json retry', e); return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return get('data.json?v=067d5b2408&t=' + Date.now()); }); })
     .then(function(text){ return (window.__tashI18nReady||Promise.resolve()).then(function(){ return text; }, function(){ return text; }); })
     .then(function(text){
       if(done) return;
